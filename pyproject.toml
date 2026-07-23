@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yaversub"
+version = "0.1.0"
+description = "Local-first video transcription, translation, subtitle editing, and rendering application."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "vibeeeng" }]
+requires-python = ">=3.11"
+keywords = ["subtitle", "transcription", "translation", "video", "fastapi", "electron", "ffmpeg"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+]
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.30.0",
+  "python-dotenv>=1.0.1",
+  "python-multipart>=0.0.9",
+  "groq>=0.11.0",
+  "pydantic>=2.8.0",
+  "numpy>=1.26.0",
+  "soundfile>=0.12.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/vibeeeng/YaverSub"
+Repository = "https://github.com/vibeeeng/YaverSub"
+Issues = "https://github.com/vibeeeng/YaverSub/issues"
+
+[project.scripts]
+yaversub-dev = "app.cli:dev"
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.27.0",
+  "pytest>=8.3.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

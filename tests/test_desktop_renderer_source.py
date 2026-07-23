@@ -1,0 +1,214 @@
+from pathlib import Path
+
+
+RENDERER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "main.jsx"
+RENDERER_STYLE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "styles.css"
+MAIN_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "main" / "main.js"
+PRELOAD_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "preload" / "preload.js"
+WEB_SOURCE = Path(__file__).resolve().parents[1] / "app" / "static" / "index.html"
+
+
+def test_subtitle_preview_tracks_video_metadata():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "const [videoNaturalSize, setVideoNaturalSize] = useState(null)" in source
+    assert "onLoadedMetadata={handleLoadedMetadata}" in source
+    assert "setVideoNaturalSize({ width: videoWidth, height: videoHeight })" in source
+
+
+def test_project_name_typing_does_not_update_app_state():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert 'const projectNameRef = useRef("")' in source
+    assert 'projectName: ""' not in source
+    assert "value={form.projectName}" not in source
+    assert "projectNameRef.current = event.target.value" in source
+    assert 'body.append("project_name", projectNameRef.current)' in source
+
+
+def test_subtitle_preview_uses_contain_content_rect_for_overlay():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "function computeContainRect(frameRect, mediaSize)" in source
+    assert "const contentRect = videoUrl && videoNaturalSize" in source
+    assert "computeContainRect(frameRect, videoNaturalSize)" in source
+    assert "left: `${rect.left + (rect.width * style.position_x) / 100}px`" in source
+    assert "top: `${rect.top + (rect.height * style.position_y) / 100}px`" in source
+
+
+def test_subtitle_preview_limits_text_to_visible_video_width():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "const maxTextWidth = Math.max(40, rect.width * 0.88)" in source
+    assert "maxWidth: `${maxTextWidth}px`" in source
+    assert "resolvePreviewPlayRes(previewMediaSize)" in source
+    assert "scalePreviewFontSize(style.font_size, previewPlayRes.width)" in source
+
+
+def test_subtitle_preview_text_is_single_line_in_react_and_web():
+    renderer_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    renderer_style = RENDERER_STYLE.read_text(encoding="utf-8")
+    web_source = WEB_SOURCE.read_text(encoding="utf-8")
+
+    react_block = renderer_style[
+        renderer_style.index(".subtitlePreviewText {") : renderer_style.index(".subtitlePreviewOverlay", renderer_style.index(".subtitlePreviewText {"))
+    ]
+    web_block = web_source[
+        web_source.index(".subtitle-preview-text {") : web_source.index(".subtitle-preview-frame:focus-visible", web_source.index(".subtitle-preview-text {"))
+    ]
+
+    for block in (react_block, web_block):
+        assert "white-space: nowrap" in block
+        assert "overflow-wrap: normal" in block
+        assert "word-break: normal" in block
+        assert "overflow-wrap: anywhere" not in block
+
+    assert "function fitSingleLinePreviewFontSize" in renderer_source
+    assert "fitSingleLinePreviewFontSize(baseFontSize, sampleOrDefault, maxTextWidth)" in renderer_source
+    assert "function fitSingleLinePreviewFontSize" in web_source
+    assert "previewFontSizeForElement(preview, previewText)" in web_source
+    assert 'replace(/\\s+/g, " ").trim()' in renderer_source
+    assert 'replace(/\\s+/g, " ").trim()' in web_source
+
+
+def test_ui_default_classic_white_style_matches_backend_default():
+    renderer_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    web_source = WEB_SOURCE.read_text(encoding="utf-8")
+
+    for source in (renderer_source, web_source):
+        classic_start = source.index('style_preset: "classic_white"')
+        classic_block = source[classic_start : classic_start + 240]
+        assert "position_x: 50" in classic_block
+        assert "position_y: 86" in classic_block
+        assert "font_size: 36" in classic_block
+        assert 'text_color: "#ffffff"' in classic_block
+        assert 'outline_color: "#000000"' in classic_block
+        assert "box_enabled: false" in classic_block
+
+
+def test_video_edit_uses_hash_route_and_isolated_view():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "function parseHashRoute(hash = window.location.hash)" in source
+    assert 'return { view: "edit", jobId, lang }' in source
+    assert "window.addEventListener(\"hashchange\", handleHashChange)" in source
+    assert "setEditHash(activeJob.job_id, lang)" in source
+    assert "setJobHash(activeJob?.job_id || route.jobId)" in source
+    assert "panelVideoEditEntry" in source
+    assert "editEntryLanguages" in source
+    assert "Videoyu düzenle" in source
+    assert "Render hazır" in source
+    assert "Düzenlenmiş video var" in source
+    assert "Edit devam ediyor" in source
+    assert "<span>Edit</span>" not in source
+    assert "window.confirm(confirmMessage)" in source
+
+    studio_start = source.index('<div className="studioSettingsArea">')
+    studio_end = source.index('<div className="panel panelEditor wide">', studio_start)
+    studio_settings = source[studio_start:studio_end]
+    assert "panelVideoEditEntry" in studio_settings
+    assert "SubtitleStyleControls" in studio_settings
+    assert "setEditHash(activeJob.job_id, lang)" in source
+    assert "renderActionItem" in source
+    assert "Yeniden render" not in source
+
+    edit_start = source.index("function renderEditView")
+    edit_end = source.index('if (route.view === "edit")', edit_start)
+    edit_view = source[edit_start:edit_end]
+    assert "panelEditVideo" in edit_view
+    assert "panelPreview" not in edit_view
+    assert "panelEditor" not in edit_view
+
+
+def test_video_edit_preview_version_uses_edit_metadata():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "function editVideoVersion(job, lang)" in source
+    assert "job?.files?.edited_videos?.[lang]" in source
+    assert "job?.extra?.edit_settings?.[lang]" in source
+    assert "buildEditPreviewUrl(apiBaseUrl, activeJob.job_id, lang, editVideoVersion(activeJob, lang))" in source
+
+
+def test_video_edit_polling_continues_while_edit_stage_runs():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "function isEditProgressRunning(job)" in source
+    assert "job?.extra?.progress?.stages?.edit?.state === \"running\"" in source
+    assert "function shouldContinuePolling(job)" in source
+    assert "!terminalStatuses.has(job.status) || isEditProgressRunning(job)" in source
+
+
+def test_render_failure_uses_progress_stage_detail():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "function isRenderProgressRunning(job)" in source
+    assert "job?.extra?.progress?.stages?.render?.state === \"running\"" in source
+    assert "function renderProgressFailure(job)" in source
+    assert "renderStage?.state !== \"failed\"" in source
+    assert "renderStage.detail || job?.error || \"Render failed\"" in source
+    assert "const renderFailure = renderError || renderProgressFailure(activeJob)" in source
+    assert "renderFailure || activeJob?.error" in source
+    assert "isRenderProgressRunning(job)" in source
+
+
+def test_video_edit_separates_trim_and_speed_actions():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "Kes / hiz" not in source
+    assert "function hasEditGpuEncoder(healthPayload)" in source
+    assert "async function confirmEditCpuFallbackIfNeeded()" in source
+    assert "GPU bulunamadı, CPU ile devam etmek istiyor musunuz?" in source
+    assert "setEditTransformMode" in source
+    assert 'editTransformMode === "trim"' in source
+    assert 'editTransformMode === "speed"' in source
+    assert "function applyTrimEditVideo(lang)" in source
+    assert "body: JSON.stringify({ start_seconds: start, end_seconds: end, speed: 1, allow_cpu_fallback: allowCpuFallback })" in source
+    assert "function applySpeedEditVideo(lang)" in source
+    assert "body: JSON.stringify({ start_seconds: null, end_seconds: null, speed, allow_cpu_fallback: allowCpuFallback })" in source
+    assert "Tum video seciliyken kesme uygulanmaz." in source
+    assert "1x hiz zaten mevcut hizdir." in source
+    edit_start = source.index("function renderEditView")
+    edit_end = source.index('if (route.view === "edit")', edit_start)
+    edit_view = source[edit_start:edit_end]
+    assert 'type="number"' not in edit_view
+
+
+def test_video_edit_imports_clips_before_concat_apply():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "const [importedEditClips, setImportedEditClips] = useState([])" in source
+    assert "function importConcatEditVideos" in source
+    assert "onChange={(event) => importConcatEditVideos(Array.from(event.target.files || []))}" in source
+    assert "async function concatEditVideos(lang)" in source
+    assert "async function selectImportedClip(lang, clip)" in source
+    assert "activeImportId(activeJob, lang)" in source
+    assert "/imports" in source
+    assert "files.forEach((file) => body.append(\"files\", file))" in source
+    assert "moveImportedClip" in source
+    assert "reorderImportedClip" in source
+    assert "draggable" in source
+    assert "Uygulamak icin once video ice aktar." in source
+
+
+def test_electron_groq_key_onboarding_uses_secure_ipc_and_never_prefills_the_key():
+    renderer_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    renderer_style = RENDERER_STYLE.read_text(encoding="utf-8")
+    main_source = MAIN_SOURCE.read_text(encoding="utf-8")
+    preload_source = PRELOAD_SOURCE.read_text(encoding="utf-8")
+
+    assert "Groq API anahtarı gerekli" in renderer_source
+    assert "Groq API anahtarı tanımlı" in renderer_source
+    assert 'type="password"' in renderer_source
+    assert 'autoComplete="new-password"' in renderer_source
+    assert 'event.key === "Escape" && !required' in renderer_source
+    assert 'event.key !== "Tab"' in renderer_source
+    assert "groqDialogRef" in renderer_source
+    assert "window.yaversub.saveGroqApiKey(groqApiKey)" in renderer_source
+    assert "window.yaversub.removeGroqApiKey()" in renderer_source
+    assert "groqKeyDialogBackdrop" in renderer_style
+    assert "safeStorage" in main_source
+    assert 'ipcMain.handle("groq-key:save"' in main_source
+    assert 'ipcMain.handle("groq-key:remove"' in main_source
+    assert 'ipcRenderer.invoke("groq-key:status")' in preload_source
+    assert 'ipcRenderer.invoke("groq-key:save", apiKey)' in preload_source
+    assert 'ipcRenderer.invoke("groq-key:remove")' in preload_source

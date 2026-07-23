@@ -1,0 +1,76 @@
+* text=auto eol=lf
+
+# Windows scripts.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Images.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.bmp binary
+*.ico binary
+*.svgz binary
+
+# Audio and video.
+*.wav binary
+*.mp3 binary
+*.m4a binary
+*.aac binary
+*.flac binary
+*.ogg binary
+*.opus binary
+*.wma binary
+*.mp4 binary
+*.mov binary
+*.webm binary
+*.mkv binary
+*.avi binary
+
+# Fonts.
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+
+# Archives and platform packages.
+*.zip binary
+*.7z binary
+*.rar binary
+*.tar binary
+*.gz binary
+*.bz2 binary
+*.xz binary
+*.dmg binary
+*.deb binary
+*.rpm binary
+*.msi binary
+
+# Executables and native libraries.
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.bin binary
+*.AppImage binary
+
+# Models, data, and document binaries.
+*.onnx binary
+*.pt binary
+*.pth binary
+*.safetensors binary
+*.gguf binary
+*.npy binary
+*.npz binary
+*.db binary
+*.sqlite binary
+*.sqlite3 binary
+*.pdf binary
+*.p12 binary
+*.pfx binary
+*.jks binary
+*.keystore binary

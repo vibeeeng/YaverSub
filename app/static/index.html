@@ -1,0 +1,3270 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YaverSub</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2313383d'/%3E%3Cpath d='M7 10h18M7 21h12M9 15h6M17 15h6' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f1e8;
+      --surface: #fffaf1;
+      --surface-2: #efe4d4;
+      --sidebar: #0f3d3a;
+      --sidebar-2: #0a2f2d;
+      --workflow: #5c274d;
+      --workflow-2: #3e1833;
+      --outputs: #d9745f;
+      --outputs-2: #e89c7d;
+      --editor: #0f4b45;
+      --ink: #172321;
+      --muted: #5e6762;
+      --line: rgba(23, 35, 33, 0.16);
+      --accent: #66d1b2;
+      --accent-2: #9caf93;
+      --ok: #0f4b45;
+      --warn: #b87937;
+      --bad: #b84b4b;
+      --progress: #f28c9a;
+      --shadow: 0 18px 44px rgba(39, 31, 24, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.58;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .shell {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 16px 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      border: 1px solid rgba(15, 75, 69, 0.18);
+      background: var(--surface-2);
+      color: var(--sidebar-2);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.1;
+      font-weight: 760;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 28px;
+      padding: 4px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .health-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .model-indicator {
+      border-color: rgba(15, 75, 69, 0.2);
+      background: var(--surface-2);
+      color: var(--ok);
+      font-weight: 780;
+      box-shadow: 0 8px 18px rgba(39, 31, 24, 0.06);
+      max-width: min(520px, 100%);
+    }
+
+    .model-indicator span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .dot.ok {
+      background: var(--ok);
+    }
+
+    .dot.bad {
+      background: var(--bad);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(330px, 0.9fr) minmax(0, 1.35fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel,
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid > .panel:first-child {
+      background: linear-gradient(180deg, var(--sidebar), var(--sidebar-2));
+      border-color: rgba(248, 241, 231, 0.16);
+      color: #f8f1e7;
+    }
+
+    .grid > .panel:first-child label,
+    .grid > .panel:first-child .field,
+    .grid > .panel:first-child .empty,
+    .grid > .panel:first-child .project-title span {
+      color: rgba(248, 241, 231, 0.68);
+    }
+
+    .grid > .panel:first-child input,
+    .grid > .panel:first-child select,
+    .grid > .panel:first-child textarea,
+    .grid > .panel:first-child .select-control {
+      border-color: rgba(248, 241, 231, 0.2);
+      background: rgba(10, 47, 45, 0.72);
+      color: #f8f1e7;
+    }
+
+    .grid > .panel:first-child .btn.ghost,
+    .editor-card .btn.ghost,
+    .editor-card .btn.secondary,
+    .editor-card input,
+    .editor-card textarea {
+      border-color: rgba(248, 241, 231, 0.2);
+      background: rgba(10, 47, 45, 0.62);
+      color: #f8f1e7;
+    }
+
+    .grid > .panel:first-child .project-item {
+      border-color: rgba(248, 241, 231, 0.14);
+      background: rgba(10, 47, 45, 0.58);
+    }
+
+    .workflow-card {
+      background: var(--workflow);
+      border-color: rgba(92, 39, 77, 0.24);
+      color: #f8f1e7;
+    }
+
+    .outputs-card {
+      background: linear-gradient(180deg, var(--outputs-2), var(--outputs));
+      border-color: rgba(217, 116, 95, 0.32);
+      color: #2f1813;
+    }
+
+    .render-card {
+      background: var(--surface-2);
+    }
+
+    .editor-card {
+      background: var(--editor);
+      border-color: rgba(15, 75, 69, 0.28);
+      color: #f8f1e7;
+    }
+
+    .editor-card .empty {
+      color: rgba(248, 241, 231, 0.68);
+    }
+
+    .panel {
+      padding: 14px;
+    }
+
+    .panel h2,
+    .section-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      line-height: 1.25;
+      font-weight: 720;
+    }
+
+    .form {
+      display: grid;
+      gap: 10px;
+    }
+
+    label,
+    .field {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    input[type="text"],
+    input[type="file"],
+    select,
+    textarea,
+    .select-control {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffaf1;
+      color: var(--ink);
+      padding: 6px 10px;
+      outline: none;
+    }
+
+    .select-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      font-weight: 650;
+    }
+
+    .select-control span {
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .select-control .placeholder {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 26px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 26px;
+      padding: 3px 8px;
+      border: 1px solid rgba(102, 209, 178, 0.34);
+      border-radius: 999px;
+      background: rgba(102, 209, 178, 0.12);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .chip button {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(102, 209, 178, 0.16);
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    textarea {
+      min-height: 74px;
+      line-height: 1.35;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus,
+    .select-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(102, 209, 178, 0.2);
+    }
+
+    .drop {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px dashed rgba(15, 75, 69, 0.24);
+      border-radius: 8px;
+      background: rgba(239, 228, 212, 0.72);
+    }
+
+    .drop strong {
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 34px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--accent-2);
+      color: #102321;
+      font-weight: 720;
+      line-height: 1;
+    }
+
+    .btn.secondary {
+      background: rgba(102, 209, 178, 0.18);
+      color: var(--ink);
+    }
+
+    .btn.ghost {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.28);
+      color: var(--ink);
+    }
+
+    .btn.warn {
+      background: #efe4d4;
+      color: var(--ink);
+      border: 1px solid rgba(23, 35, 33, 0.14);
+    }
+
+    .icon {
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+    }
+
+    .status-layout {
+      display: grid;
+      gap: 14px;
+    }
+
+    .status-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: start;
+      padding: 14px;
+    }
+
+    .job-id {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .status-badge {
+      min-width: 156px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 30px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 760;
+      white-space: nowrap;
+    }
+
+    .status-badge.good {
+      color: var(--ok);
+      background: rgba(102, 209, 178, 0.18);
+    }
+
+    .status-badge.bad {
+      color: var(--bad);
+      background: rgba(184, 75, 75, 0.12);
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 6px;
+      padding: 0 14px 14px;
+    }
+
+    .step {
+      min-height: 54px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: rgba(62, 24, 51, 0.78);
+      padding: 8px;
+      color: rgba(248, 241, 231, 0.68);
+      font-size: 12px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    }
+
+    .step::before {
+      content: "";
+      width: 18px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(248, 241, 231, 0.36);
+    }
+
+    .step.done {
+      color: #f8f1e7;
+      border-color: rgba(242, 140, 154, 0.38);
+      background: rgba(242, 140, 154, 0.12);
+    }
+
+    .step.done::before {
+      background: var(--progress);
+    }
+
+    .step.active {
+      color: #f8f1e7;
+      border-color: rgba(102, 209, 178, 0.5);
+      background: rgba(102, 209, 178, 0.14);
+    }
+
+    .step.active::before {
+      background: var(--accent);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 280px minmax(200px, 1fr) 280px;
+      gap: 14px;
+    }
+
+    .render-card,
+    .editor-card {
+      grid-column: 1 / -1;
+    }
+
+    .edit-only-view {
+      margin-top: 18px;
+    }
+
+    .edit-only-view .render-card {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .card {
+      padding: 16px;
+      box-shadow: none;
+    }
+
+    .card h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .meta {
+      display: grid;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(23, 35, 33, 0.12);
+    }
+
+    .meta-row span:last-child {
+      color: var(--ink);
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .outputs,
+    .render-list,
+    .project-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .render-controls {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .render-controls label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .subtitle-style-panel {
+      display: block;
+    }
+
+    .style-controls-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .style-toggle {
+      display: flex !important;
+      min-height: 40px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .style-toggle input {
+      width: auto;
+    }
+
+    .range-with-value {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-with-value input[type="range"] {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .range-with-value span {
+      font-size: 11px;
+      opacity: 0.65;
+      min-width: 30px;
+      text-align: right;
+    }
+
+    .subtitle-preview-frame {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      min-height: 190px;
+      container-type: inline-size;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background:
+        linear-gradient(180deg, rgba(15, 75, 69, 0.22), rgba(15, 61, 58, 0.72)),
+        linear-gradient(135deg, #243b3b, #172321 55%, #2f1813);
+      cursor: zoom-in;
+    }
+
+    .subtitle-preview-frame::before {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border: 1px solid rgba(255, 250, 241, 0.14);
+      border-radius: 6px;
+    }
+
+    .subtitle-preview-text {
+      position: absolute;
+      left: 50%;
+      top: 86%;
+      max-width: 88%;
+      transform: translate(-50%, -50%);
+      border-radius: 5px;
+      padding: 5px 10px;
+      color: #ffffff;
+      font-size: 23px;
+      font-weight: 900;
+      line-height: 1.16;
+      text-align: center;
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
+      text-shadow: -1px -1px 0 #000000, 1px -1px 0 #000000, -1px 1px 0 #000000, 1px 1px 0 #000000;
+    }
+
+    .subtitle-preview-frame:focus-visible {
+      outline: 3px solid rgba(102, 209, 178, 0.5);
+      outline-offset: 3px;
+    }
+
+    .subtitle-preview-overlay {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: rgba(7, 18, 17, 0.72);
+      padding: 24px;
+    }
+
+    .subtitle-preview-overlay[hidden] {
+      display: none;
+    }
+
+    .subtitle-preview-modal {
+      position: relative;
+      width: min(1040px, 94vw);
+      min-width: 0;
+    }
+
+    .subtitle-preview-close {
+      position: absolute;
+      z-index: 2;
+      top: 12px;
+      right: 12px;
+      min-height: 34px;
+      border: 1px solid rgba(248, 241, 231, 0.24);
+      border-radius: 6px;
+      background: rgba(10, 47, 45, 0.86);
+      color: var(--paper);
+      padding: 0 12px;
+      font-weight: 820;
+    }
+
+    .subtitle-preview-frame-large {
+      min-height: 0;
+      width: 100%;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.44);
+      cursor: default;
+    }
+
+    .subtitle-preview-text-large {
+      max-width: 82%;
+      padding: 7px 14px;
+    }
+
+    .subtitle-preview-guide {
+      position: absolute;
+      left: 50%;
+      top: 86%;
+      width: 10px;
+      height: 10px;
+      transform: translate(-50%, -50%);
+      border: 2px solid rgba(102, 209, 178, 0.75);
+      border-radius: 999px;
+      box-shadow: 0 0 0 6px rgba(102, 209, 178, 0.16);
+    }
+
+    .output-link,
+    .render-item,
+    .video-edit-entry,
+    .project-item {
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 9px 10px;
+      background: rgba(10, 47, 45, 0.58);
+      font-size: 13px;
+    }
+
+    .video-edit-entry {
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .video-edit-entry-main {
+      display: grid;
+      gap: 4px;
+      min-width: 160px;
+    }
+
+    .video-edit-entry-main strong,
+    .video-edit-entry-main span {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .video-edit-entry-main span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .video-edit-entry-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .project-item {
+      align-items: flex-start;
+    }
+
+    .project-title {
+      flex: 1 1 auto;
+    }
+
+    .project-row-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 7px;
+    }
+
+    .btn.icon-danger {
+      min-width: 36px;
+      min-height: 36px;
+      padding: 8px;
+      border: 1px solid rgba(184, 75, 75, 0.32);
+      background: rgba(184, 75, 75, 0.1);
+      color: var(--bad);
+    }
+
+    .btn.icon-danger:hover:not(:disabled) {
+      background: rgba(184, 75, 75, 0.16);
+    }
+
+    .project-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .project-section h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+    }
+
+    .project-actions {
+      margin-bottom: 10px;
+    }
+
+    .project-title {
+      display: grid;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .project-title strong {
+      overflow-wrap: anywhere;
+    }
+
+    .project-title span {
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .output-link:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .edit-preview-video {
+      display: block;
+      width: min(100%, 760px);
+      max-width: 760px;
+      max-height: 430px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #050807;
+    }
+
+    .edit-timeline {
+      display: grid;
+      gap: 8px;
+      width: min(100%, 760px);
+      margin: 0 auto;
+    }
+
+    .edit-timeline-labels {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 760;
+    }
+
+    .dual-range {
+      position: relative;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(255, 255, 255, 0.16) var(--trim-start, 0%),
+        var(--accent) var(--trim-start, 0%),
+        var(--accent) var(--trim-end, 100%),
+        rgba(255, 255, 255, 0.16) var(--trim-end, 100%),
+        rgba(255, 255, 255, 0.16) 100%
+      );
+    }
+
+    .dual-range input[type="range"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      background: transparent;
+      pointer-events: none;
+      appearance: none;
+    }
+
+    .dual-range input[type="range"]::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: var(--accent);
+      pointer-events: auto;
+      appearance: none;
+    }
+
+    .dual-range input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      background: var(--accent);
+      pointer-events: auto;
+    }
+
+    .speed-presets {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .edit-transform-controls {
+      display: grid;
+      justify-items: center;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .edit-transform-controls[hidden] {
+      display: none;
+    }
+
+    .imported-clips-panel {
+      display: grid;
+      gap: 10px;
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(10, 47, 45, 0.42);
+    }
+
+    .imported-clips-panel[hidden] {
+      display: none;
+    }
+
+    .imported-clips-header,
+    .imported-clip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .imported-clips-header {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 820;
+    }
+
+    .imported-clips-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .imported-clip {
+      min-width: 0;
+      padding: 8px;
+      border: 1px solid rgba(248, 241, 231, 0.16);
+      border-radius: 8px;
+      background: rgba(248, 241, 231, 0.06);
+    }
+
+    .imported-clip[draggable="true"] {
+      cursor: grab;
+    }
+
+    .imported-clip.drag-over {
+      border-color: var(--accent);
+    }
+
+    .imported-clip.active {
+      border-color: var(--accent);
+      background: rgba(114, 203, 189, 0.14);
+    }
+
+    .imported-clip-info {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .imported-clip-info strong,
+    .imported-clip-info span {
+      overflow-wrap: anywhere;
+    }
+
+    .imported-clip-info span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .imported-clip-actions {
+      display: flex;
+      flex: 0 0 auto;
+      gap: 6px;
+    }
+
+    .imported-clip-actions .btn {
+      min-height: 32px;
+      padding: 6px 9px;
+    }
+
+    #videoEditPanel .render-controls {
+      justify-items: center;
+    }
+
+    #videoEditPanel .actions {
+      justify-content: center;
+    }
+
+    #applyTrimEditVideo,
+    #applySpeedEditVideo {
+      justify-self: center;
+    }
+
+    .speed-presets .active-speed {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #05201c;
+    }
+
+    .editor-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .language-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .language-buttons .btn {
+      min-height: 36px;
+      padding: 8px 11px;
+    }
+
+    .editor-table {
+      display: grid;
+      gap: 10px;
+    }
+
+    .editor-row {
+      display: grid;
+      grid-template-columns: 58px minmax(132px, 0.85fr) minmax(132px, 0.85fr) minmax(220px, 2fr);
+      gap: 10px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(10, 47, 45, 0.6);
+    }
+
+    .editor-id {
+      min-height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--sidebar-2);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 760;
+    }
+
+    .editor-label {
+      display: none;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 13px;
+      padding: 10px 0;
+    }
+
+    .alert {
+      display: none;
+      margin-top: 14px;
+      border-radius: 8px;
+      padding: 12px;
+      background: rgba(255, 195, 110, 0.12);
+      color: #70440f;
+      border: 1px solid rgba(184, 121, 55, 0.35);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .alert.bad {
+      background: rgba(184, 75, 75, 0.12);
+      color: #7f2f2f;
+      border-color: rgba(184, 75, 75, 0.35);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: rgba(15, 61, 58, 0.46);
+      z-index: 20;
+    }
+
+    .modal {
+      width: min(520px, 100%);
+      max-height: min(680px, calc(100vh - 36px));
+      display: grid;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      gap: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .language-list {
+      overflow: auto;
+      display: grid;
+      gap: 7px;
+      padding-right: 4px;
+    }
+
+    .language-option {
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 241, 0.32);
+      padding: 9px 10px;
+      color: var(--ink);
+      text-align: left;
+      font-weight: 650;
+    }
+
+    .language-option small {
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .language-option.selected {
+      border-color: rgba(102, 209, 178, 0.5);
+      background: rgba(102, 209, 178, 0.14);
+      color: var(--accent);
+    }
+
+    @media (max-width: 900px) {
+      .grid,
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-row {
+        grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1fr);
+      }
+
+      .editor-text {
+        grid-column: 1 / -1;
+      }
+
+      .steps {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .subtitle-style-panel {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .shell {
+        width: min(100vw - 22px, 1180px);
+        padding: 18px 0;
+      }
+
+      .topbar,
+      .status-head {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .brand h1 {
+        font-size: 19px;
+      }
+
+      .steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .status-badge {
+        width: 100%;
+      }
+
+      .editor-row {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-text {
+        grid-column: auto;
+      }
+
+      .editor-label {
+        display: block;
+        margin: 0 0 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .style-controls-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .video-edit-entry {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .video-edit-entry-actions {
+        justify-content: stretch;
+      }
+
+      .video-edit-entry-actions .btn {
+        flex: 1 1 140px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 7h16M4 17h10M6 11h5M13 11h5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>YaverSub</h1>
+          <p>Video yukle, job durumunu izle, ciktilari indir.</p>
+        </div>
+      </div>
+      <div class="health-group" aria-label="Sistem durumu">
+        <div class="pill model-indicator"><span class="dot ok"></span><span id="selectedModelIndicator">qwen/qwen3-32b modeli kullaniliyor</span></div>
+        <div class="pill"><span id="healthDot" class="dot"></span><span id="healthText">API kontrol ediliyor</span></div>
+        <div class="pill"><span id="ffmpegDot" class="dot"></span><span id="ffmpegText">ffmpeg kontrol ediliyor</span></div>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Subtitle job kontrol paneli">
+      <div class="panel">
+        <h2>Yeni proje</h2>
+        <form id="uploadForm" class="form">
+          <label class="drop">
+            <strong>Video dosyasi</strong>
+            <input id="videoFile" name="file" type="file" accept=".mp4,.mov,.webm,.mkv" required>
+          </label>
+          <label>
+            Proje adi
+            <input id="projectName" name="project_name" type="text" placeholder="Bos birakilirsa video adi kullanilir">
+          </label>
+          <div class="field">
+            <span>Kaynak dil</span>
+            <button id="sourceLanguageButton" class="select-control" type="button" aria-haspopup="dialog" aria-label="Kaynak dil">
+              <span class="placeholder">Dil sec</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="field">
+            <span>Hedef diller</span>
+            <button id="targetLanguagesButton" class="select-control" type="button" aria-haspopup="dialog" aria-label="Hedef diller">
+              <span class="placeholder">Dil sec</span>
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </button>
+            <div id="targetLanguageChips" class="chips"></div>
+          </div>
+          <label>
+            <span>
+              <input id="translationEnabled" type="checkbox" checked>
+              Ceviri yap
+            </span>
+          </label>
+          <label>
+            Ceviri modeli
+            <select id="translationModel" name="translation_model"></select>
+          </label>
+          <input id="subtitleUploadInput" type="file" accept=".srt" hidden>
+          <div class="actions">
+            <button id="uploadButton" class="btn" type="submit">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3v12"></path><path d="m7 8 5-5 5 5"></path><path d="M5 21h14"></path>
+              </svg>
+              Yukle
+            </button>
+          </div>
+        </form>
+
+        <div class="alert" id="message"></div>
+
+        <div class="project-section">
+          <h3>Kayitli projeler</h3>
+          <div class="actions project-actions">
+            <button id="refreshProjects" class="btn ghost" type="button">Yenile</button>
+          </div>
+          <div id="projects" class="project-list">
+            <div class="empty">Projeler yukleniyor.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-layout">
+        <div class="panel">
+          <h2>ID ile proje ac</h2>
+          <div class="form">
+            <label>
+              Job ID
+              <input id="jobLookup" type="text" placeholder="job_...">
+            </label>
+            <div class="actions">
+              <button id="loadJob" class="btn secondary" type="button">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path>
+                </svg>
+                Takip et
+              </button>
+              <button id="stopPolling" class="btn ghost" type="button">Durdur</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card workflow-card">
+          <div class="status-head">
+            <div>
+              <div class="section-title">Durum</div>
+              <div id="jobId" class="job-id">Job secilmedi</div>
+            </div>
+            <div id="statusBadge" class="status-badge">Bekliyor</div>
+          </div>
+          <div id="steps" class="steps"></div>
+        </div>
+
+        <div class="cards" id="dashboardCards">
+          <div class="card metadata-card">
+            <h3>Metadata</h3>
+            <div id="metadata" class="meta">
+              <div class="empty">Job yuklenince gorunur.</div>
+            </div>
+          </div>
+
+          <div class="card outputs-card">
+            <h3>Ciktilar</h3>
+            <div id="outputs" class="outputs">
+              <div class="empty">Hazir cikti yok.</div>
+            </div>
+          </div>
+
+          <div class="card preview-card">
+            <h3>Onizleme</h3>
+            <div class="subtitle-preview" aria-label="Altyazi onizleme">
+              <div id="subtitlePreviewFrame" class="subtitle-preview-frame" role="button" tabindex="0" aria-label="Altyazi onizlemeyi buyut">
+                <div id="subtitlePreviewText" class="subtitle-preview-text">Bu altyazi</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card render-card">
+            <h3>Render</h3>
+            <div class="render-controls">
+              <label>
+                <select id="renderPreset">
+                  <option value="source">Orijinal (GPU)</option>
+                  <option value="fullhd_1080p_30">1080p (GPU)</option>
+                  <option value="hd_720p_30">720p (GPU)</option>
+                  <option value="sd_480p_30">480p (GPU)</option>
+                  <option value="cpu_quality">CPU Quality</option>
+                </select>
+              </label>
+              <div id="renderPresetHint" class="empty">GPU encoder yoksa bu mod hata verir; o durumda CPU Quality secin.</div>
+              <div id="renderSettingsInfo" class="empty">Son render bilgisi yok.</div>
+              <div class="subtitle-style-panel">
+                <div class="style-controls-grid">
+                  <label>
+                    Altyazi stili
+                    <select id="subtitleStylePreset">
+                      <option value="color_band">Renkli bant</option>
+                      <option value="classic_white">Klasik beyaz</option>
+                      <option value="black_box">Seffaf siyah bant</option>
+                      <option value="yellow_pop">Sari vurgu</option>
+                      <option value="social_large">Buyuk sosyal</option>
+                    </select>
+                  </label>
+                  <label>
+                    X konum
+                    <input id="subtitlePositionX" type="range" min="0" max="100" value="50">
+                  </label>
+                  <label>
+                    Y konum
+                    <input id="subtitlePositionY" type="range" min="0" max="100" value="88">
+                  </label>
+                  <label>
+                    Boyut
+                    <input id="subtitleFontSize" type="number" min="18" max="96" value="52">
+                  </label>
+                  <label>
+                    Yazi
+                    <input id="subtitleTextColor" type="color" value="#ffffff">
+                  </label>
+                  <label>
+                    Cizgi
+                    <input id="subtitleOutlineColor" type="color" value="#000000">
+                  </label>
+                  <label>
+                    Arka plan
+                    <input id="subtitleBoxColor" type="color" value="#000000">
+                  </label>
+                  <label class="style-toggle">
+                    <input id="subtitleBoxEnabled" type="checkbox" checked>
+                    Bant
+                  </label>
+                  <label>
+                    Kutu opaklığı
+                    <div class="range-with-value">
+                      <input id="subtitleBoxOpacity" type="range" min="0" max="100" value="60">
+                      <span id="subtitleBoxOpacityVal">60%</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          <div id="renders" class="render-list">
+            <div class="empty">Subtitle hazir olunca render baslatilabilir.</div>
+          </div>
+        </div>
+
+          <div class="card render-card" id="videoEditEntryPanel" hidden>
+            <h3>Video düzenleme</h3>
+            <div id="videoEditEntries" class="render-list"></div>
+          </div>
+
+          <div class="card error-card">
+            <h3>Hata</h3>
+            <div id="errorBox" class="empty">Hata yok.</div>
+            <div id="resumeJobAction" class="actions"></div>
+          </div>
+        </div>
+
+        <div class="card editor-card" id="subtitleEditor">
+          <div>
+            <h3>Subtitle Editor</h3>
+            <div id="editorStatus" class="empty">Subtitle hazir olunca segmentler duzenlenebilir.</div>
+          </div>
+          <div id="editorLanguages" class="language-buttons"></div>
+          <div id="editorActions" class="actions" hidden>
+            <button id="saveEditor" class="btn" type="button">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
+                <path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path>
+              </svg>
+              Kaydet
+            </button>
+            <button id="reloadEditor" class="btn ghost" type="button">Yenile</button>
+          </div>
+          <div id="editorRows" class="editor-table"></div>
+        </div>
+
+        <div class="edit-only-view" id="editOnlyView" hidden>
+          <div class="card render-card" id="editMissingPanel" hidden>
+            <div class="empty">Bu dil icin duzenlenebilir video bulunamadi.</div>
+            <button id="missingEditBack" class="btn ghost" type="button">Geri</button>
+          </div>
+          <div class="card render-card" id="videoEditPanel" hidden>
+            <h3>Video Edit <span id="videoEditLang"></span></h3>
+            <div class="render-controls">
+              <video id="editPreviewVideo" class="edit-preview-video" controls></video>
+              <div class="actions">
+                <button id="replaceEditAudio" class="btn secondary" type="button">Farkli ses</button>
+                <button id="concatEditVideos" class="btn secondary" type="button">İçe aktar</button>
+                <button id="toggleTrimEdit" class="btn secondary" type="button" aria-expanded="false">Kes</button>
+                <button id="toggleSpeedEdit" class="btn secondary" type="button" aria-expanded="false">Hız</button>
+                <button id="separateEditAudio" class="btn ghost" type="button">Ön izlemeden sesi ayır</button>
+                <a id="downloadEditVideo" class="btn ghost" href="#">Ön izlemedeki videoyu indir</a>
+                <button id="resetEditVideo" class="btn ghost" type="button">Reset</button>
+                <button id="closeVideoEdit" class="btn ghost" type="button">Geri</button>
+              </div>
+              <input id="editAudioFile" class="visually-hidden" type="file" accept=".mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.wma">
+              <input id="concatEditFiles" class="visually-hidden" type="file" multiple accept=".mp4,.mov,.webm,.mkv">
+              <div id="importedClipsPanel" class="imported-clips-panel">
+                <div class="imported-clips-header">
+                  <span>İçe aktarılan klipler</span>
+                  <button id="applyConcatEditVideos" class="btn secondary" type="button">Uygula</button>
+                </div>
+                <div id="importedClipsList" class="imported-clips-list"></div>
+              </div>
+              <div id="editTrimControls" class="edit-transform-controls" hidden>
+                <div class="edit-timeline">
+                  <div class="edit-timeline-labels">
+                    <span id="editTrimStartLabel">0:00.0</span>
+                    <strong id="editTrimDurationLabel">0:00.0</strong>
+                    <span id="editTrimEndLabel">0:00.0</span>
+                  </div>
+                  <div class="dual-range" id="editTrimRange">
+                    <input id="editTrimStart" type="range" min="0" max="1" step="0.1" value="0" aria-label="Kesme baslangici">
+                    <input id="editTrimEnd" type="range" min="0" max="1" step="0.1" value="1" aria-label="Kesme bitisi">
+                  </div>
+                </div>
+                <button id="applyTrimEditVideo" class="btn secondary" type="button">Uygula</button>
+              </div>
+              <div id="editSpeedControls" class="edit-transform-controls" hidden>
+                <div class="speed-presets" aria-label="Hiz">
+                  <button class="btn ghost" type="button" data-edit-speed="0.25">0.25x</button>
+                  <button class="btn ghost" type="button" data-edit-speed="0.5">0.5x</button>
+                  <button class="btn ghost active-speed" type="button" data-edit-speed="1">1x</button>
+                  <button class="btn ghost" type="button" data-edit-speed="1.25">1.25x</button>
+                  <button class="btn ghost" type="button" data-edit-speed="1.5">1.5x</button>
+                  <button class="btn ghost" type="button" data-edit-speed="2">2x</button>
+                  <button class="btn ghost" type="button" data-edit-speed="4">4x</button>
+                </div>
+                <button id="applySpeedEditVideo" class="btn secondary" type="button">Uygula</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="subtitlePreviewOverlay" class="subtitle-preview-overlay" role="dialog" aria-modal="true" hidden>
+    <div class="subtitle-preview-modal">
+      <button id="subtitlePreviewClose" class="subtitle-preview-close" type="button" aria-label="Onizlemeyi kapat">Kapat</button>
+      <div class="subtitle-preview-frame subtitle-preview-frame-large">
+        <div id="subtitlePreviewGuide" class="subtitle-preview-guide"></div>
+        <div id="subtitlePreviewTextLarge" class="subtitle-preview-text subtitle-preview-text-large">Bu altyazi secilen stile gore videoda boyle gorunur</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="languageModal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="languageModalTitle">
+      <div class="modal-head">
+        <h3 id="languageModalTitle">Dil sec</h3>
+        <button id="closeLanguageModal" class="btn ghost" type="button" aria-label="Kapat">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <input id="languageSearch" type="text" placeholder="Dil ara">
+      <div id="languageList" class="language-list"></div>
+      <div class="actions">
+        <button id="doneLanguageModal" class="btn" type="button">Tamam</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const languages = [
+      { code: "tr", label: "Turkce", name: "Turkish" },
+      { code: "en", label: "Ingilizce", name: "English" },
+      { code: "de", label: "Almanca", name: "German" },
+      { code: "fr", label: "Fransizca", name: "French" },
+      { code: "es", label: "Ispanyolca", name: "Spanish" },
+      { code: "it", label: "Italyanca", name: "Italian" },
+      { code: "pt", label: "Portekizce", name: "Portuguese" },
+      { code: "nl", label: "Hollandaca", name: "Dutch" },
+      { code: "ar", label: "Arapca", name: "Arabic" },
+      { code: "ru", label: "Rusca", name: "Russian" },
+      { code: "uk", label: "Ukraynaca", name: "Ukrainian" },
+      { code: "fa", label: "Farsca", name: "Persian" },
+      { code: "ja", label: "Japonca", name: "Japanese" },
+      { code: "ko", label: "Korece", name: "Korean" },
+      { code: "zh", label: "Cince", name: "Chinese" }
+    ];
+    const fallbackTranslationModels = {
+      default_model: "qwen/qwen3-32b",
+      models: [
+        "qwen/qwen3-32b",
+        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "llama-3.1-8b-instant"
+      ],
+      fallback_order: [
+        "qwen/qwen3-32b",
+        "llama-3.3-70b-versatile",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b",
+        "llama-3.1-8b-instant"
+      ]
+    };
+    const renderPresetLabels = {
+      source: "Orijinal (GPU)",
+      fullhd_1080p_30: "1080p (GPU)",
+      hd_720p_30: "720p (GPU)",
+      sd_480p_30: "480p (GPU)",
+      cpu_quality: "CPU Quality"
+    };
+    const subtitleStylePresets = {
+      color_band: {
+        style_preset: "color_band",
+        position_x: 50,
+        position_y: 88,
+        font_size: 52,
+        text_color: "#ffffff",
+        outline_color: "#000000",
+        box_color: "#1d4ed8",
+        box_enabled: true,
+        box_opacity: 60
+      },
+      classic_white: {
+        style_preset: "classic_white",
+        position_x: 50,
+        position_y: 86,
+        font_size: 36,
+        text_color: "#ffffff",
+        outline_color: "#000000",
+        box_color: "#000000",
+        box_enabled: false,
+        box_opacity: 70
+      },
+      black_box: {
+        style_preset: "black_box",
+        position_x: 50,
+        position_y: 88,
+        font_size: 52,
+        text_color: "#ffffff",
+        outline_color: "#000000",
+        box_color: "#000000",
+        box_enabled: true,
+        box_opacity: 70
+      },
+      yellow_pop: {
+        style_preset: "yellow_pop",
+        position_x: 50,
+        position_y: 88,
+        font_size: 54,
+        text_color: "#ffd84d",
+        outline_color: "#111111",
+        box_color: "#000000",
+        box_enabled: false,
+        box_opacity: 70
+      },
+      social_large: {
+        style_preset: "social_large",
+        position_x: 50,
+        position_y: 72,
+        font_size: 72,
+        text_color: "#ffffff",
+        outline_color: "#101010",
+        box_color: "#111111",
+        box_enabled: true,
+        box_opacity: 75
+      }
+    };
+    const subtitleStyleLabels = {
+      color_band: "Renkli bant",
+      classic_white: "Klasik beyaz",
+      black_box: "Seffaf siyah bant",
+      yellow_pop: "Sari vurgu",
+      social_large: "Buyuk sosyal"
+    };
+    const languagesByCode = new Map(languages.map((language) => [language.code, language]));
+    const supportedVideoExtensions = new Set([".mp4", ".mov", ".webm", ".mkv"]);
+    const supportedAudioExtensions = new Set([".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".wma"]);
+    const statusOrder = [
+      "created",
+      "audio_extracting",
+      "chunking",
+      "transcribing",
+      "translating",
+      "subtitle_generating",
+      "subtitle_generated",
+      "rendering",
+      "rendered"
+    ];
+    const stepLabels = {
+      created: "Olustu",
+      audio_extracting: "Audio",
+      chunking: "Chunk",
+      transcribing: "Transcript",
+      translating: "Ceviri",
+      subtitle_generating: "SRT",
+      subtitle_generated: "Hazir",
+      rendering: "Render",
+      rendered: "Render hazir",
+      interrupted: "Kesildi",
+      failed: "Failed"
+    };
+    const activeStatuses = new Set([
+      "created",
+      "audio_extracting",
+      "audio_extracted",
+      "chunking",
+      "chunked",
+      "transcribing",
+      "transcribed",
+      "translating",
+      "translated",
+      "subtitle_generating",
+      "rendering"
+    ]);
+    const deleteBlockedStatuses = new Set([
+      "created",
+      "audio_extracting",
+      "chunking",
+      "transcribing",
+      "translating",
+      "subtitle_generating",
+      "rendering"
+    ]);
+
+    const state = {
+      jobId: "",
+      metadata: null,
+      route: { view: "main" },
+      projects: [],
+      projectsExpanded: false,
+      timer: null,
+      editorLang: "",
+      editorDocument: null,
+      sourceLanguage: "",
+      targetLanguages: [],
+      translationEnabled: true,
+      translationModels: fallbackTranslationModels,
+      renderPreset: "source",
+      subtitleStyle: { ...subtitleStylePresets.color_band },
+      videoEditLang: "",
+      editTrim: { start: 0, end: 1, duration: 1, speed: 1 },
+      editTransformMode: "",
+      importedEditClips: [],
+      languageMode: "source"
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function parseHashRoute(hash = window.location.hash) {
+      const value = hash.replace(/^#/, "");
+      const parts = value.split("/").map((part) => decodeURIComponent(part || ""));
+      if (parts[0] === "edit" && parts[1] && parts[2]) {
+        return { view: "edit", jobId: parts[1], lang: parts[2] };
+      }
+      if (parts[0] === "job" && parts[1]) {
+        return { view: "job", jobId: parts[1] };
+      }
+      return { view: "main" };
+    }
+
+    function setJobHash(jobId) {
+      window.location.hash = `#job/${encodeURIComponent(jobId)}`;
+    }
+
+    function setEditHash(jobId, lang) {
+      window.location.hash = `#edit/${encodeURIComponent(jobId)}/${encodeURIComponent(lang)}`;
+    }
+
+    function applyCurrentRoute() {
+      state.route = parseHashRoute();
+      if (state.route.view === "edit") {
+        state.videoEditLang = state.route.lang;
+        setPolling(state.route.jobId, false);
+        return;
+      }
+      if (state.route.view === "job") {
+        state.videoEditLang = "";
+        setPolling(state.route.jobId, false);
+        return;
+      }
+      state.videoEditLang = "";
+      renderRouteVisibility();
+    }
+
+    function renderRouteVisibility() {
+      const editActive = state.route.view === "edit";
+      $("dashboardCards").hidden = editActive;
+      $("subtitleEditor").hidden = editActive;
+      $("editOnlyView").hidden = !editActive;
+      if (!editActive) {
+        $("videoEditPanel").hidden = true;
+      }
+    }
+
+    function iconDownload() {
+      return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>';
+    }
+
+    function iconTrash() {
+      return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v5"></path><path d="M14 11v5"></path></svg>';
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function setSubtitleStyle(nextStyle) {
+      state.subtitleStyle = { ...state.subtitleStyle, ...nextStyle };
+      $("subtitleStylePreset").value = state.subtitleStyle.style_preset;
+      $("subtitlePositionX").value = state.subtitleStyle.position_x;
+      $("subtitlePositionY").value = state.subtitleStyle.position_y;
+      $("subtitleFontSize").value = state.subtitleStyle.font_size;
+      $("subtitleTextColor").value = state.subtitleStyle.text_color;
+      $("subtitleOutlineColor").value = state.subtitleStyle.outline_color;
+      $("subtitleBoxColor").value = state.subtitleStyle.box_color;
+      $("subtitleBoxEnabled").checked = state.subtitleStyle.box_enabled;
+      const opacity = state.subtitleStyle.box_opacity ?? 70;
+      $("subtitleBoxOpacity").value = opacity;
+      $("subtitleBoxOpacityVal").textContent = opacity + "%";
+      renderSubtitlePreview();
+    }
+
+    function normalizePreviewText(text) {
+      return String(text || "").replace(/\s+/g, " ").trim();
+    }
+
+    function fitSingleLinePreviewFontSize(baseFontSize, text, availableWidth) {
+      const normalizedText = normalizePreviewText(text);
+      if (!normalizedText || !availableWidth || availableWidth <= 0) {
+        return baseFontSize;
+      }
+      const paddedWidth = Math.max(20, availableWidth - 20);
+      const estimatedTextWidth = normalizedText.length * baseFontSize * 0.56;
+      if (estimatedTextWidth <= paddedWidth) {
+        return baseFontSize;
+      }
+      return Math.max(8, Math.floor(paddedWidth / (normalizedText.length * 0.56)));
+    }
+
+    function previewFontSizeForElement(element, text, scale = 1) {
+      const frame = element.closest(".subtitle-preview-frame");
+      const rect = frame ? frame.getBoundingClientRect() : { width: 0, height: 0 };
+      const baseFontSize = (state.subtitleStyle.font_size / 1080) * (rect.height || ((rect.width || 320) * 0.5625)) * scale;
+      const availableWidth = Math.max(40, (rect.width || 320) * 0.88);
+      return fitSingleLinePreviewFontSize(baseFontSize, text, availableWidth);
+    }
+
+    function renderSubtitlePreview() {
+      const style = state.subtitleStyle;
+      const sample = normalizePreviewText(state.editorDocument && state.editorDocument.segments
+        ? (state.editorDocument.segments.find((segment) => segment.text && segment.text.trim()) || {}).text
+        : "");
+      const preview = $("subtitlePreviewText");
+      const previewLarge = $("subtitlePreviewTextLarge");
+      const guide = $("subtitlePreviewGuide");
+      const previewText = sample || "Bu altyazi secilen stile gore videoda boyle gorunur";
+      preview.textContent = previewText;
+      previewLarge.textContent = previewText;
+      preview.style.left = `${style.position_x}%`;
+      preview.style.top = `${style.position_y}%`;
+      previewLarge.style.left = `${style.position_x}%`;
+      previewLarge.style.top = `${style.position_y}%`;
+      guide.style.left = `${style.position_x}%`;
+      guide.style.top = `${style.position_y}%`;
+      preview.style.color = style.text_color;
+      previewLarge.style.color = style.text_color;
+      function hexToRgba(hex, alpha) {
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+      preview.style.background = style.box_enabled ? hexToRgba(style.box_color, (style.box_opacity ?? 70) / 100) : "transparent";
+      previewLarge.style.background = style.box_enabled ? hexToRgba(style.box_color, (style.box_opacity ?? 70) / 100) : "transparent";
+      preview.style.fontSize = `${previewFontSizeForElement(preview, previewText)}px`;
+      previewLarge.style.fontSize = `${previewFontSizeForElement(previewLarge, previewText, 1.15)}px`;
+      preview.style.textShadow = style.box_enabled
+        ? "none"
+        : `-1px -1px 0 ${style.outline_color}, 1px -1px 0 ${style.outline_color}, -1px 1px 0 ${style.outline_color}, 1px 1px 0 ${style.outline_color}`;
+      previewLarge.style.textShadow = style.box_enabled
+        ? "none"
+        : `-2px -2px 0 ${style.outline_color}, 2px -2px 0 ${style.outline_color}, -2px 2px 0 ${style.outline_color}, 2px 2px 0 ${style.outline_color}`;
+    }
+
+    function openSubtitlePreview() {
+      $("subtitlePreviewOverlay").hidden = false;
+      renderSubtitlePreview();
+    }
+
+    function closeSubtitlePreview() {
+      $("subtitlePreviewOverlay").hidden = true;
+    }
+
+    function showMessage(text, type = "warn") {
+      const box = $("message");
+      box.textContent = text;
+      box.className = `alert show ${type === "bad" ? "bad" : ""}`;
+    }
+
+    function clearMessage() {
+      const box = $("message");
+      box.textContent = "";
+      box.className = "alert";
+    }
+
+    function languageLabel(code) {
+      const language = languagesByCode.get(code);
+      return language ? `${language.label} (${language.code})` : code;
+    }
+
+    function renderLanguageControls() {
+      const sourceContent = $("sourceLanguageButton").querySelector("span");
+      if (state.sourceLanguage) {
+        sourceContent.textContent = languageLabel(state.sourceLanguage);
+        sourceContent.className = "";
+      } else {
+        sourceContent.textContent = "Dil sec";
+        sourceContent.className = "placeholder";
+      }
+
+      const targetContent = $("targetLanguagesButton").querySelector("span");
+      if (state.targetLanguages.length) {
+        targetContent.textContent = `${state.targetLanguages.length} dil secildi`;
+        targetContent.className = "";
+      } else {
+        targetContent.textContent = "Dil sec";
+        targetContent.className = "placeholder";
+      }
+
+      $("targetLanguageChips").innerHTML = state.targetLanguages.map((code) => `
+        <span class="chip">
+          ${escapeHtml(languageLabel(code))}
+          <button type="button" data-remove-target="${escapeHtml(code)}" aria-label="${escapeHtml(languageLabel(code))} kaldir">x</button>
+        </span>
+      `).join("");
+    }
+
+    function renderTranslationModels() {
+      const select = $("translationModel");
+      const catalog = state.translationModels || fallbackTranslationModels;
+      const currentValue = select.value || catalog.default_model;
+      select.innerHTML = catalog.models.map((model) => {
+        const selected = model === currentValue || (!catalog.models.includes(currentValue) && model === catalog.default_model) ? "selected" : "";
+        return `<option value="${escapeHtml(model)}" ${selected}>${escapeHtml(model)}</option>`;
+      }).join("");
+      updateSelectedModelIndicator();
+    }
+
+    function updateSelectedModelIndicator() {
+      if (!$("translationEnabled").checked) {
+        $("selectedModelIndicator").textContent = "Ceviri kapali";
+        return;
+      }
+      const model = $("translationModel").value || (state.translationModels || fallbackTranslationModels).default_model;
+      $("selectedModelIndicator").textContent = `${model} modeli kullaniliyor`;
+    }
+
+    function updateTranslationModeControls() {
+      state.translationEnabled = $("translationEnabled").checked;
+      $("translationModel").disabled = !state.translationEnabled;
+      updateSelectedModelIndicator();
+    }
+
+    async function loadTranslationModels() {
+      try {
+        state.translationModels = await requestJson("/translation-models");
+      } catch {
+        state.translationModels = fallbackTranslationModels;
+      }
+      renderTranslationModels();
+    }
+
+    function openLanguageModal(mode) {
+      state.languageMode = mode;
+      $("languageModalTitle").textContent = mode === "source" ? "Kaynak dil sec" : "Hedef diller sec";
+      $("languageSearch").value = "";
+      $("languageModal").hidden = false;
+      renderLanguageOptions();
+      $("languageSearch").focus();
+    }
+
+    function closeLanguageModal() {
+      $("languageModal").hidden = true;
+    }
+
+    function renderLanguageOptions() {
+      const query = $("languageSearch").value.trim().toLowerCase();
+      const filtered = languages.filter((language) => {
+        const haystack = `${language.code} ${language.label} ${language.name}`.toLowerCase();
+        return haystack.includes(query);
+      });
+      $("languageList").innerHTML = filtered.length ? filtered.map((language) => {
+        const selected = state.languageMode === "source"
+          ? state.sourceLanguage === language.code
+          : state.targetLanguages.includes(language.code);
+        return `
+          <button class="language-option ${selected ? "selected" : ""}" type="button" data-language-code="${escapeHtml(language.code)}">
+            <span>${escapeHtml(language.label)}</span>
+            <small>${escapeHtml(language.code)} - ${escapeHtml(language.name)}</small>
+          </button>
+        `;
+      }).join("") : '<div class="empty">Sonuc yok.</div>';
+    }
+
+    function toggleLanguageSelection(code) {
+      if (state.languageMode === "source") {
+        state.sourceLanguage = code;
+        renderLanguageControls();
+        closeLanguageModal();
+        return;
+      }
+      if (state.targetLanguages.includes(code)) {
+        state.targetLanguages = state.targetLanguages.filter((item) => item !== code);
+      } else {
+        state.targetLanguages = [...state.targetLanguages, code];
+      }
+      renderLanguageControls();
+      renderLanguageOptions();
+    }
+
+    async function requestJson(url, options = {}) {
+      const response = await fetch(url, options);
+      const contentType = response.headers.get("content-type") || "";
+      const payload = contentType.includes("application/json") ? await response.json() : await response.text();
+      if (!response.ok) {
+        const detail = typeof payload === "object" && payload !== null ? payload.detail : payload;
+        throw new Error(detail || `HTTP ${response.status}`);
+      }
+      return payload;
+    }
+
+    async function checkHealth() {
+      try {
+        const health = await requestJson("/health");
+        $("healthDot").classList.remove("bad");
+        $("healthDot").classList.add("ok");
+        $("healthText").textContent = "API hazir";
+        if (health.ffmpeg_ready) {
+          $("ffmpegDot").classList.remove("bad");
+          $("ffmpegDot").classList.add("ok");
+          $("ffmpegText").textContent = "ffmpeg hazir";
+        } else {
+          $("ffmpegDot").classList.remove("ok");
+          $("ffmpegDot").classList.add("bad");
+          $("ffmpegText").textContent = "ffmpeg bulunamadi";
+        }
+      } catch (error) {
+        $("healthDot").classList.remove("ok");
+        $("healthDot").classList.add("bad");
+        $("healthText").textContent = "API erisilemiyor";
+        $("ffmpegDot").classList.remove("ok");
+        $("ffmpegDot").classList.add("bad");
+        $("ffmpegText").textContent = "ffmpeg kontrol edilemiyor";
+      }
+    }
+
+    function setPolling(jobId, updateHash = true) {
+      if (!jobId) {
+        showMessage("Job ID girilmedi.", "bad");
+        return;
+      }
+      state.jobId = jobId;
+      $("jobLookup").value = jobId;
+      if (updateHash) {
+        setJobHash(jobId);
+      }
+      if (state.timer) {
+        clearInterval(state.timer);
+      }
+      loadJob(jobId);
+      state.timer = setInterval(() => loadJob(jobId), 2500);
+    }
+
+    function stopPolling() {
+      if (state.timer) {
+        clearInterval(state.timer);
+        state.timer = null;
+      }
+    }
+
+    function isEditProgressRunning(metadata) {
+      return metadata
+        && metadata.extra
+        && metadata.extra.progress
+        && metadata.extra.progress.stages
+        && metadata.extra.progress.stages.edit
+        && metadata.extra.progress.stages.edit.state === "running";
+    }
+
+    function shouldContinuePolling(metadata) {
+      return Boolean(metadata && (activeStatuses.has(metadata.status) || isEditProgressRunning(metadata)));
+    }
+
+    function canResumeJob(metadata) {
+      return Boolean(metadata && (metadata.status === "failed" || metadata.status === "interrupted"));
+    }
+
+    async function uploadJob(event) {
+      event.preventDefault();
+      clearMessage();
+      const file = $("videoFile").files[0];
+      if (!file) {
+        showMessage("Video dosyasi secilmedi.", "bad");
+        return;
+      }
+      if (!state.sourceLanguage) {
+        showMessage("Kaynak dil secilmedi.", "bad");
+        openLanguageModal("source");
+        return;
+      }
+      const data = new FormData();
+      data.append("file", file);
+      data.append("project_name", $("projectName").value.trim());
+      data.append("source_lang", state.sourceLanguage);
+      data.append("target_languages", state.targetLanguages.join(","));
+      data.append("translation_enabled", $("translationEnabled").checked ? "true" : "false");
+      data.append("translation_model", $("translationModel").value);
+
+      $("uploadButton").disabled = true;
+      try {
+        const metadata = await requestJson("/jobs", { method: "POST", body: data });
+        renderJob(metadata);
+        loadProjects();
+        setPolling(metadata.job_id);
+      } catch (error) {
+        showMessage(error.message, "bad");
+      } finally {
+        $("uploadButton").disabled = false;
+      }
+    }
+
+    async function loadJob(jobId = $("jobLookup").value.trim()) {
+      if (!jobId) {
+        showMessage("Job ID girilmedi.", "bad");
+        return;
+      }
+      try {
+        const metadata = await requestJson(`/jobs/${encodeURIComponent(jobId)}`);
+        renderJob(metadata);
+        clearMessage();
+        if (!shouldContinuePolling(metadata)) {
+          stopPolling();
+        }
+      } catch (error) {
+        showMessage(error.message, "bad");
+      }
+    }
+
+    async function loadProjects() {
+      try {
+        const projects = await requestJson("/jobs");
+        state.projects = projects;
+        renderProjects(projects);
+      } catch (error) {
+        $("projects").innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      }
+    }
+
+    function clearActiveJob() {
+      stopPolling();
+      state.jobId = "";
+      state.metadata = null;
+      state.editorLang = "";
+      state.editorDocument = null;
+      $("jobLookup").value = "";
+      $("jobId").textContent = "Job secilmedi";
+      $("statusBadge").textContent = "Bekliyor";
+      $("statusBadge").className = "status-badge";
+      renderSteps("created");
+      $("metadata").innerHTML = '<div class="empty">Job yuklenince gorunur.</div>';
+      $("outputs").innerHTML = '<div class="empty">Hazir cikti yok.</div>';
+      $("renders").innerHTML = '<div class="empty">Subtitle hazir olunca render baslatilabilir.</div>';
+      $("videoEditEntryPanel").hidden = true;
+      $("videoEditEntries").innerHTML = "";
+      $("errorBox").textContent = "Hata yok.";
+      $("errorBox").className = "empty";
+      $("resumeJobAction").innerHTML = "";
+      $("editorLanguages").innerHTML = "";
+      $("editorActions").hidden = true;
+      $("editorRows").innerHTML = "";
+      $("editorStatus").textContent = "Subtitle hazir olunca segmentler duzenlenebilir.";
+      $("editorStatus").className = "empty";
+    }
+
+    function renderProjects(projects) {
+      if (!projects.length) {
+        $("projects").innerHTML = '<div class="empty">Kayitli proje yok.</div>';
+        return;
+      }
+      const visibleProjects = state.projectsExpanded ? projects : projects.slice(0, 3);
+      const html = visibleProjects.map((project) => {
+        const name = project.project_name || project.job_id;
+        const folder = project.storage_dir || project.project_slug || project.job_id;
+        const deleteDisabled = deleteBlockedStatuses.has(project.status);
+        return `
+          <div class="project-item">
+            <div class="project-title">
+              <strong>${escapeHtml(name)}</strong>
+              <span>${escapeHtml(folder)} - ${escapeHtml(project.status)}</span>
+            </div>
+            <div class="project-row-actions">
+              <button class="btn ghost" type="button" data-project-job="${escapeHtml(project.job_id)}">Ac</button>
+              <button
+                class="btn icon-danger"
+                type="button"
+                data-delete-job="${escapeHtml(project.job_id)}"
+                data-delete-name="${escapeHtml(name)}"
+                ${deleteDisabled ? "disabled" : ""}
+                title="${deleteDisabled ? "Devam eden proje silinemez" : "Sil"}"
+                aria-label="${escapeHtml(name)} projesini sil"
+              >${iconTrash()}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const toggleHtml = projects.length > 3
+        ? `<button class="btn ghost" type="button" id="toggleProjectsBtn" style="width: 100%; margin-top: 4px;">${state.projectsExpanded ? "Daha Az Goster" : "Tumunu Gor"}</button>`
+        : "";
+      $("projects").innerHTML = html + toggleHtml;
+    }
+
+    async function deleteProject(jobId, name) {
+      if (!jobId) return;
+      const confirmed = window.confirm(`"${name}" projesini silmek istiyor musunuz? Bu islem geri alinamaz.`);
+      if (!confirmed) {
+        return;
+      }
+      clearMessage();
+      try {
+        await requestJson(`/jobs/${encodeURIComponent(jobId)}`, { method: "DELETE" });
+        if (state.jobId === jobId) {
+          clearActiveJob();
+        }
+        await loadProjects();
+      } catch (error) {
+        showMessage(error.message, "bad");
+      }
+    }
+
+    function renderJob(metadata) {
+      state.metadata = metadata;
+      state.jobId = metadata.job_id;
+      renderRouteVisibility();
+      $("jobId").textContent = metadata.job_id;
+      const badge = $("statusBadge");
+      badge.textContent = stepLabels[metadata.status] || metadata.status;
+      badge.className = "status-badge";
+      if (metadata.status === "failed") {
+        badge.classList.add("bad");
+      } else if (metadata.status === "subtitle_generated" || metadata.status === "rendered") {
+        badge.classList.add("good");
+      }
+      renderSteps(metadata.status);
+      renderMetadata(metadata);
+      renderOutputs(metadata);
+      renderRenders(metadata);
+      renderEditorShell(metadata);
+      $("errorBox").textContent = metadata.error || "Hata yok.";
+      $("errorBox").className = metadata.error ? "" : "empty";
+      $("resumeJobAction").innerHTML = canResumeJob(metadata)
+        ? `<button class="btn warn" type="button" data-resume-job="${escapeHtml(metadata.job_id)}">Devam et</button>`
+        : "";
+    }
+
+    async function resumeJob(jobId) {
+      if (!jobId) return;
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${encodeURIComponent(jobId)}/resume`, { method: "POST" });
+        renderJob(metadata);
+        setPolling(jobId);
+        await loadProjects();
+      } catch (error) {
+        showMessage(error.message, "bad");
+      }
+    }
+
+    function normalizeStep(status) {
+      if (status === "audio_extracted") return "audio_extracting";
+      if (status === "chunked") return "chunking";
+      if (status === "transcribed") return "transcribing";
+      if (status === "translated") return "translating";
+      return status;
+    }
+
+    function renderSteps(status) {
+      const current = normalizeStep(status);
+      const currentIndex = statusOrder.indexOf(current);
+      $("steps").innerHTML = statusOrder.map((item, index) => {
+        let className = "step";
+        if (status === "failed" || status === "interrupted") {
+          className += index <= Math.max(currentIndex, 0) ? " done" : "";
+        } else if (index < currentIndex || status === "rendered") {
+          className += " done";
+        } else if (index === currentIndex) {
+          className += " active";
+        }
+        return `<div class="${className}">${stepLabels[item]}</div>`;
+      }).join("");
+    }
+
+    function renderMetadata(metadata) {
+      const target = metadata.target_languages.length ? metadata.target_languages.join(", ") : "-";
+      $("metadata").innerHTML = [
+        ["Proje", metadata.project_name || "-"],
+        ["Klasor", metadata.storage_dir || metadata.project_slug || metadata.job_id],
+        ["Kaynak dil", metadata.source_lang || "-"],
+        ["Hedef diller", target],
+        ["Ceviri", metadata.translation_enabled === false ? "Kapali" : "Acik"],
+        ["Ceviri modeli", metadata.translation_enabled === false ? "-" : (metadata.translation_model || fallbackTranslationModels.default_model)],
+        ["Olusturma", metadata.created_at],
+        ["Guncelleme", metadata.updated_at]
+      ].map(([label, value]) => `<div class="meta-row"><span>${label}</span><span>${value}</span></div>`).join("");
+    }
+
+    function outputLink(label, href) {
+      return `<a class="output-link" href="${href}"><span>${label}</span>${iconDownload()}</a>`;
+    }
+
+    function renderDownloadHref(metadata, lang, kind = "render") {
+      const params = new URLSearchParams({ lang });
+      const settings = metadata.extra && metadata.extra.render_settings ? metadata.extra.render_settings[lang] : null;
+      params.set("v", `${metadata.updated_at || ""}:${JSON.stringify(settings || {})}`);
+      return `/jobs/${metadata.job_id}/download/${kind}?${params.toString()}`;
+    }
+
+    function editVideoVersion(metadata, lang) {
+      const editedVideo = metadata.files && metadata.files.edited_videos ? metadata.files.edited_videos[lang] : "";
+      const settings = metadata.extra && metadata.extra.edit_settings ? metadata.extra.edit_settings[lang] : null;
+      const imports = metadata.extra && metadata.extra.edit_imports ? metadata.extra.edit_imports[lang] : [];
+      const activeSource = metadata.extra && metadata.extra.active_edit_source ? metadata.extra.active_edit_source[lang] : null;
+      return `${metadata.updated_at || ""}:${editedVideo || ""}:${JSON.stringify(settings || {})}:${JSON.stringify(activeSource || {})}:${JSON.stringify(imports || [])}`;
+    }
+
+    function editPreviewHref(metadata, lang) {
+      const params = new URLSearchParams({ v: editVideoVersion(metadata, lang) });
+      return `/jobs/${metadata.job_id}/edit/${encodeURIComponent(lang)}/preview?${params.toString()}`;
+    }
+
+    function formatEditSeconds(seconds) {
+      const value = Math.max(0, Number(seconds) || 0);
+      const minutes = Math.floor(value / 60);
+      const wholeSeconds = Math.floor(value % 60);
+      const tenths = Math.floor((value % 1) * 10);
+      return `${minutes}:${String(wholeSeconds).padStart(2, "0")}.${tenths}`;
+    }
+
+    function renderOutputs(metadata) {
+      const links = [];
+      if (metadata.files.source_transcript) {
+        const label = metadata.files.edited_source_transcript ? "Source JSON (edited)" : "Source JSON";
+        links.push(outputLink(label, `/jobs/${metadata.job_id}/download/source_json`));
+      }
+      if (metadata.files.source_text) {
+        links.push(outputLink("Source TXT", `/jobs/${metadata.job_id}/download/source_txt`));
+      }
+      if (metadata.files.source_subtitle) {
+        const label = metadata.files.edited_source_subtitle ? "Source SRT (edited)" : "Source SRT";
+        links.push(outputLink(label, `/jobs/${metadata.job_id}/download/source_srt`));
+      }
+      for (const lang of Object.keys(metadata.files.translations || {}).sort()) {
+        const edited = metadata.files.edited_translations && metadata.files.edited_translations[lang];
+        links.push(outputLink(`${lang} translation JSON${edited ? " (edited)" : ""}`, `/jobs/${metadata.job_id}/download/translation?lang=${encodeURIComponent(lang)}`));
+      }
+      for (const lang of Object.keys(metadata.files.subtitles || {}).sort()) {
+        const edited = metadata.files.edited_subtitles && metadata.files.edited_subtitles[lang];
+        links.push(outputLink(`${lang} subtitle SRT${edited ? " (edited)" : ""}`, `/jobs/${metadata.job_id}/download/subtitle?lang=${encodeURIComponent(lang)}`));
+      }
+      for (const lang of Object.keys(metadata.files.renders || {}).sort()) {
+        links.push(outputLink(`${lang} render MP4`, renderDownloadHref(metadata, lang)));
+      }
+      for (const lang of Object.keys(metadata.files.edited_videos || {}).sort()) {
+        links.push(outputLink(`${lang} edited MP4`, renderDownloadHref(metadata, lang, "edited_video")));
+      }
+      for (const lang of Object.keys(metadata.files.separated_videos || {}).sort()) {
+        links.push(outputLink(`${lang} sessiz video MP4`, `/jobs/${metadata.job_id}/download/separated_video?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(metadata.updated_at || "")}`));
+      }
+      for (const lang of Object.keys(metadata.files.separated_audios || {}).sort()) {
+        links.push(outputLink(`${lang} ayri ses M4A`, `/jobs/${metadata.job_id}/download/separated_audio?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(metadata.updated_at || "")}`));
+      }
+      $("outputs").innerHTML = links.length ? links.join("") : '<div class="empty">Hazir cikti yok.</div>';
+    }
+
+    function editableLanguages(metadata) {
+      const langs = [];
+      if (metadata.files.source_subtitle || metadata.files.edited_source_subtitle) {
+        langs.push("source");
+      }
+      const targets = new Set([
+        ...Object.keys(metadata.files.subtitles || {}),
+        ...Object.keys(metadata.files.edited_subtitles || {})
+      ]);
+      for (const lang of Array.from(targets).sort()) {
+        langs.push(lang);
+      }
+      return langs;
+    }
+
+    function renderEditorShell(metadata) {
+      const langs = editableLanguages(metadata);
+      if (!langs.length) {
+        state.editorLang = "";
+        state.editorDocument = null;
+        $("editorLanguages").innerHTML = "";
+        $("editorActions").hidden = true;
+        $("editorRows").innerHTML = "";
+        $("editorStatus").textContent = "Subtitle hazir olunca segmentler duzenlenebilir.";
+        $("editorStatus").className = "empty";
+        return;
+      }
+      if (state.editorLang && !langs.includes(state.editorLang)) {
+        state.editorLang = "";
+        state.editorDocument = null;
+        $("editorRows").innerHTML = "";
+        $("editorActions").hidden = true;
+      }
+      $("editorLanguages").innerHTML = langs.map((lang) => {
+        const active = lang === state.editorLang;
+        return `<button class="btn ${active ? "secondary" : "ghost"}" type="button" data-edit-lang="${escapeHtml(lang)}">${escapeHtml(lang)}</button>`;
+      }).join("");
+      if (!state.editorLang) {
+        $("editorStatus").textContent = "Duzenlemek icin bir dil sec.";
+        $("editorStatus").className = "empty";
+      }
+    }
+
+    async function loadEditor(lang = state.editorLang) {
+      if (!state.jobId || !lang) return;
+      clearMessage();
+      try {
+        const document = await requestJson(`/jobs/${state.jobId}/subtitles/${encodeURIComponent(lang)}/edit`);
+        state.editorLang = lang;
+        state.editorDocument = document;
+        $("editorStatus").textContent = `${lang} segmentleri yuklendi${document.edited ? " (edited)" : ""}.`;
+        $("editorStatus").className = "";
+        $("editorActions").hidden = false;
+        renderEditorShell(state.metadata);
+        renderEditorRows(document);
+        renderSubtitlePreview();
+      } catch (error) {
+        showMessage(error.message, "bad");
+      }
+    }
+
+    function renderEditorRows(document) {
+      $("editorRows").innerHTML = document.segments.map((segment) => `
+        <div class="editor-row" data-segment-id="${segment.id}">
+          <div class="editor-id">#${segment.id}</div>
+          <div>
+            <div class="editor-label">Baslangic</div>
+            <input type="text" data-field="start" value="${escapeHtml(segment.start)}" inputmode="numeric" aria-label="Segment ${segment.id} start">
+          </div>
+          <div>
+            <div class="editor-label">Bitis</div>
+            <input type="text" data-field="end" value="${escapeHtml(segment.end)}" inputmode="numeric" aria-label="Segment ${segment.id} end">
+          </div>
+          <div class="editor-text">
+            <div class="editor-label">Metin</div>
+            <textarea data-field="text" aria-label="Segment ${segment.id} text">${escapeHtml(segment.text)}</textarea>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveEditor() {
+      if (!state.jobId || !state.editorLang || !state.editorDocument) return;
+      const rows = Array.from($("editorRows").querySelectorAll(".editor-row"));
+      const segments = rows.map((row) => ({
+        id: Number(row.dataset.segmentId),
+        start: row.querySelector('[data-field="start"]').value.trim(),
+        end: row.querySelector('[data-field="end"]').value.trim(),
+        text: row.querySelector('[data-field="text"]').value
+      }));
+      $("saveEditor").disabled = true;
+      try {
+        const document = await requestJson(`/jobs/${state.jobId}/subtitles/${encodeURIComponent(state.editorLang)}/edit`, {
+          method: "PUT",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ segments })
+        });
+        state.editorDocument = document;
+        renderEditorRows(document);
+        const metadata = await requestJson(`/jobs/${state.jobId}`);
+        renderJob(metadata);
+        $("editorStatus").textContent = `${state.editorLang} kaydedildi.`;
+        $("editorStatus").className = "";
+      } catch (error) {
+        showMessage(error.message, "bad");
+      } finally {
+        $("saveEditor").disabled = false;
+      }
+    }
+
+    function renderRenders(metadata) {
+      const settings = metadata.extra && metadata.extra.render_settings ? metadata.extra.render_settings : {};
+      const settingEntries = Object.entries(settings);
+      $("renderSettingsInfo").textContent = settingEntries.length
+        ? settingEntries.map(([lang, value]) => {
+          const presetLabel = renderPresetLabels[value && value.preset] || (value && value.preset) || "-";
+          const encoder = value && value.encoder ? value.encoder : "-";
+          const styleLabel = subtitleStyleLabels[value && value.style && value.style.style_preset] || (value && value.style && value.style.style_preset);
+          return `${lang}: ${presetLabel}, ${encoder}${styleLabel ? `, ${styleLabel}` : ""}`;
+        }).join(" | ")
+        : "Son render bilgisi yok.";
+      const langs = [];
+      if (metadata.files.source_subtitle || metadata.files.edited_source_subtitle) {
+        langs.push("source");
+      }
+      const targetSubtitleLangs = new Set([
+        ...Object.keys(metadata.files.subtitles || {}),
+        ...Object.keys(metadata.files.edited_subtitles || {})
+      ]);
+      for (const lang of Array.from(targetSubtitleLangs).sort()) {
+        langs.push(lang);
+      }
+      const missingManualLangs = (metadata.target_languages || []).filter(
+        (lang) => !targetSubtitleLangs.has(lang)
+      );
+      if (!langs.length) {
+        $("renders").innerHTML = missingManualLangs.length
+          ? missingManualLangs.map((lang) => `<div class="render-item"><span>${escapeHtml(lang)}</span><button class="btn ghost" type="button" data-upload-srt-lang="${escapeHtml(lang)}">SRT yukle</button></div>`).join("")
+          : '<div class="empty">Subtitle hazir olunca render baslatilabilir.</div>';
+        renderVideoEditEntryPanel(metadata);
+        renderVideoEditPanel(metadata);
+        return;
+      }
+      $("renders").innerHTML = [
+        ...langs.map((lang) => {
+        const rendered = Boolean(metadata.files.renders && metadata.files.renders[lang]);
+        const label = rendered ? "Yeniden render" : "Render";
+        return `<div class="render-item"><span>${lang}</span><button class="btn ${rendered ? "ghost" : "warn"}" type="button" data-render-lang="${lang}">${label}</button></div>`;
+        }),
+        ...missingManualLangs.map((lang) => `<div class="render-item"><span>${escapeHtml(lang)}</span><button class="btn ghost" type="button" data-upload-srt-lang="${escapeHtml(lang)}">SRT yukle</button></div>`)
+      ].join("");
+      renderVideoEditEntryPanel(metadata);
+      renderVideoEditPanel(metadata);
+    }
+
+    async function uploadSubtitle(lang, file) {
+      if (!state.jobId || !file) return;
+      const data = new FormData();
+      data.append("file", file);
+      try {
+        const metadata = await requestJson(`/jobs/${encodeURIComponent(state.jobId)}/subtitles/${encodeURIComponent(lang)}/upload`, {
+          method: "POST",
+          body: data
+        });
+        renderJob(metadata);
+        showMessage("SRT yuklendi.", "ok");
+      } catch (error) {
+        showMessage(error.message, "bad");
+      } finally {
+        $("subtitleUploadInput").value = "";
+        $("subtitleUploadInput").dataset.lang = "";
+      }
+    }
+
+    function videoEditLanguages(metadata) {
+      const langs = new Set([
+        ...Object.keys((metadata.files && metadata.files.renders) || {}),
+        ...Object.keys((metadata.files && metadata.files.edited_videos) || {})
+      ]);
+      return Array.from(langs).sort();
+    }
+
+    function videoEditStatusLabel(metadata, lang) {
+      if (isEditProgressRunning(metadata)) return "Edit devam ediyor";
+      if (metadata.files.edited_videos && metadata.files.edited_videos[lang]) return "Düzenlenmiş video var";
+      return "Render hazır";
+    }
+
+    function renderVideoEditEntryPanel(metadata) {
+      const panel = $("videoEditEntryPanel");
+      const entries = $("videoEditEntries");
+      const langs = videoEditLanguages(metadata);
+      if (!langs.length || state.route.view === "edit") {
+        panel.hidden = true;
+        entries.innerHTML = "";
+        return;
+      }
+      panel.hidden = false;
+      entries.innerHTML = langs.map((lang) => {
+        const hasEdited = Boolean(metadata.files.edited_videos && metadata.files.edited_videos[lang]);
+        const version = hasEdited ? editVideoVersion(metadata, lang) : undefined;
+        const href = hasEdited
+          ? `/jobs/${metadata.job_id}/download/edited_video?${new URLSearchParams({ lang, v: version }).toString()}`
+          : renderDownloadHref(metadata, lang);
+        return `
+          <div class="video-edit-entry">
+            <div class="video-edit-entry-main">
+              <strong>${escapeHtml(lang)}</strong>
+              <span>${escapeHtml(videoEditStatusLabel(metadata, lang))}</span>
+            </div>
+            <div class="video-edit-entry-actions">
+              <button class="btn secondary" type="button" data-video-edit-lang="${escapeHtml(lang)}">Videoyu düzenle</button>
+              <a class="btn ghost" href="${href}">MP4 indir</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderVideoEditPanel(metadata) {
+      renderRouteVisibility();
+      const panel = $("videoEditPanel");
+      const missingPanel = $("editMissingPanel");
+      missingPanel.hidden = true;
+      const editEligible = Boolean(
+        state.videoEditLang &&
+        ((metadata.files.renders && metadata.files.renders[state.videoEditLang]) ||
+          (metadata.files.edited_videos && metadata.files.edited_videos[state.videoEditLang]))
+      );
+      if (!editEligible) {
+        panel.hidden = true;
+        if (state.route.view === "edit") {
+          missingPanel.hidden = false;
+        }
+        return;
+      }
+      panel.hidden = false;
+      $("videoEditLang").textContent = `(${state.videoEditLang})`;
+      const kind = metadata.files.edited_videos && metadata.files.edited_videos[state.videoEditLang] ? "edited_video" : "render";
+      $("downloadEditVideo").href = kind === "edited_video"
+        ? `/jobs/${metadata.job_id}/download/edited_video?${new URLSearchParams({ lang: state.videoEditLang, v: editVideoVersion(metadata, state.videoEditLang) }).toString()}`
+        : renderDownloadHref(metadata, state.videoEditLang, kind);
+      $("editPreviewVideo").src = editPreviewHref(metadata, state.videoEditLang);
+      renderEditTrim();
+      syncImportedClipsFromMetadata(metadata, state.videoEditLang);
+      renderImportedClips();
+    }
+
+    function renderEditTrim() {
+      const { start, end, duration, speed } = state.editTrim;
+      const max = Math.max(1, duration || 1);
+      $("editTrimStart").max = String(max);
+      $("editTrimEnd").max = String(max);
+      $("editTrimStart").value = String(Math.min(start, max));
+      $("editTrimEnd").value = String(Math.min(end, max));
+      $("editTrimStartLabel").textContent = formatEditSeconds(start);
+      $("editTrimEndLabel").textContent = formatEditSeconds(end);
+      $("editTrimDurationLabel").textContent = formatEditSeconds(Math.max(0, end - start));
+      $("editTrimRange").style.setProperty("--trim-start", `${Math.max(0, Math.min(100, (start / max) * 100))}%`);
+      $("editTrimRange").style.setProperty("--trim-end", `${Math.max(0, Math.min(100, (end / max) * 100))}%`);
+      document.querySelectorAll("[data-edit-speed]").forEach((button) => {
+        button.classList.toggle("active-speed", Number(button.dataset.editSpeed) === speed);
+      });
+      $("editTrimControls").hidden = state.editTransformMode !== "trim";
+      $("editSpeedControls").hidden = state.editTransformMode !== "speed";
+      $("toggleTrimEdit").setAttribute("aria-expanded", state.editTransformMode === "trim" ? "true" : "false");
+      $("toggleSpeedEdit").setAttribute("aria-expanded", state.editTransformMode === "speed" ? "true" : "false");
+    }
+
+    function formatFileSize(bytes) {
+      const value = Number(bytes || 0);
+      if (value >= 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`;
+      if (value >= 1024) return `${(value / 1024).toFixed(1)} KB`;
+      return `${value} B`;
+    }
+
+    function renderImportedClips() {
+      const panel = $("importedClipsPanel");
+      const list = $("importedClipsList");
+      if (!panel || !list) return;
+      panel.hidden = false;
+      if (!state.importedEditClips.length) {
+        list.innerHTML = '<div class="empty">İçe aktarilan klip yok.</div>';
+        return;
+      }
+      const activeId = activeImportId(state.metadata, state.videoEditLang);
+      list.innerHTML = state.importedEditClips.map((clip, index) => `
+        <div class="imported-clip ${clip.importId && clip.importId === activeId ? "active" : ""}" draggable="true" data-clip-id="${escapeHtml(clip.id)}">
+          <div class="imported-clip-info">
+            <strong>${escapeHtml(clip.name)}</strong>
+            <span>${escapeHtml(formatFileSize(clip.size))} · ${index + 1}. klip${clip.importId ? "" : " · yuklenmedi"}</span>
+          </div>
+          <div class="imported-clip-actions">
+            <button class="btn ghost" type="button" data-move-clip="${escapeHtml(clip.id)}" data-direction="-1" aria-label="Yukari tasi">↑</button>
+            <button class="btn ghost" type="button" data-move-clip="${escapeHtml(clip.id)}" data-direction="1" aria-label="Asagi tasi">↓</button>
+            <button class="btn ghost" type="button" data-remove-clip="${escapeHtml(clip.id)}">Kaldir</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function activeImportId(metadata, lang) {
+      const source = metadata && metadata.extra && metadata.extra.active_edit_source ? metadata.extra.active_edit_source[lang] : null;
+      return source && source.kind === "import" ? source.id : "";
+    }
+
+    function syncImportedClipsFromMetadata(metadata, lang) {
+      const imports = metadata && metadata.extra && metadata.extra.edit_imports ? metadata.extra.edit_imports[lang] || [] : [];
+      if (!imports.length) return;
+      const localByImportId = new Map(state.importedEditClips.filter((clip) => clip.importId).map((clip) => [clip.importId, clip]));
+      const localPending = state.importedEditClips.filter((clip) => !clip.importId);
+      const serverClips = imports.map((item) => localByImportId.get(item.id) || {
+        id: `import-${item.id}`,
+        importId: item.id,
+        name: item.name,
+        size: item.size || 0
+      });
+      state.importedEditClips = [...serverClips, ...localPending];
+    }
+
+    function clearImportedClips() {
+      state.importedEditClips = [];
+      if ($("concatEditFiles")) $("concatEditFiles").value = "";
+      renderImportedClips();
+    }
+
+    function moveImportedClip(id, direction) {
+      const index = state.importedEditClips.findIndex((clip) => clip.id === id);
+      const nextIndex = index + direction;
+      if (index < 0 || nextIndex < 0 || nextIndex >= state.importedEditClips.length) return;
+      const clips = [...state.importedEditClips];
+      const [clip] = clips.splice(index, 1);
+      clips.splice(nextIndex, 0, clip);
+      state.importedEditClips = clips;
+      renderImportedClips();
+    }
+
+    function removeImportedClip(id) {
+      state.importedEditClips = state.importedEditClips.filter((clip) => clip.id !== id);
+      renderImportedClips();
+    }
+
+    function addImportedClips(selectedFiles = []) {
+      const validClips = [];
+      let rejected = false;
+      for (const file of selectedFiles) {
+        const extension = `.${file.name.split(".").pop() || ""}`.toLowerCase();
+        if (!supportedVideoExtensions.has(extension)) {
+          showMessage("Desteklenmeyen video formati.", "bad");
+          rejected = true;
+          continue;
+        }
+        validClips.push({
+          id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+          file,
+          name: file.name,
+          size: file.size
+        });
+      }
+      if (!validClips.length) return;
+      state.importedEditClips = [...state.importedEditClips, ...validClips];
+      if (!rejected) {
+        clearMessage();
+      }
+      renderImportedClips();
+    }
+
+    async function renderLanguage(lang) {
+      if (!state.jobId) return;
+      const label = lang === "source" ? "Source" : languageLabel(lang);
+      if (!window.confirm(`${label} dilinde render alınacak. Onaylıyor musunuz?`)) return;
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/render/${encodeURIComponent(lang)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ preset: state.renderPreset, style: state.subtitleStyle })
+        });
+        renderJob(metadata);
+        setPolling(metadata.job_id);
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    async function separateLanguage(lang) {
+      if (!state.jobId) return;
+      const label = lang === "source" ? "Source" : languageLabel(lang);
+      if (!window.confirm(`${label} ön izlemedeki videodan ses ayrıştırılacak. Onaylıyor musunuz?`)) return;
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/separate/${encodeURIComponent(lang)}`, {
+          method: "POST"
+        });
+        renderJob(metadata);
+        setPolling(metadata.job_id, state.route.view !== "edit");
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    function openVideoEdit(lang) {
+      if (!state.jobId) return;
+      setEditHash(state.jobId, lang);
+      state.videoEditLang = lang;
+      state.editTrim = { start: 0, end: 1, duration: 1, speed: 1 };
+      state.editTransformMode = "";
+      clearImportedClips();
+      renderVideoEditPanel(state.metadata);
+    }
+
+    function toggleTrimEdit() {
+      state.editTransformMode = state.editTransformMode === "trim" ? "" : "trim";
+      renderEditTrim();
+    }
+
+    function toggleSpeedEdit() {
+      state.editTransformMode = state.editTransformMode === "speed" ? "" : "speed";
+      renderEditTrim();
+    }
+
+    function chooseEditAudio() {
+      showMessage("Ses dosyasi secin.", "bad");
+      $("editAudioFile").click();
+    }
+
+    async function replaceEditAudio(file = null) {
+      if (!state.jobId || !state.videoEditLang) return;
+      const selectedFile = file || $("editAudioFile").files[0];
+      if (!selectedFile) {
+        showMessage("Ses dosyasi secin.", "bad");
+        return;
+      }
+      const extension = `.${selectedFile.name.split(".").pop() || ""}`.toLowerCase();
+      if (!supportedAudioExtensions.has(extension)) {
+        showMessage("Desteklenmeyen ses formati.", "bad");
+        return;
+      }
+      const body = new FormData();
+      body.append("audio", selectedFile);
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/edit/${encodeURIComponent(state.videoEditLang)}/replace-audio`, {
+          method: "POST",
+          body
+        });
+        $("editAudioFile").value = "";
+        renderJob(metadata);
+        setPolling(metadata.job_id, state.route.view !== "edit");
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    function chooseConcatVideos() {
+      showMessage("İçe aktarılacak video dosyasi secin.", "bad");
+      $("concatEditFiles").click();
+    }
+
+    function importConcatEditVideos(selectedFiles = null) {
+      const files = selectedFiles || Array.from($("concatEditFiles").files || []);
+      if (!files.length) {
+        showMessage("İçe aktarılacak video dosyasi secin.", "bad");
+        return;
+      }
+      addImportedClips(files);
+      $("concatEditFiles").value = "";
+    }
+
+    async function concatEditVideos() {
+      if (!state.jobId || !state.videoEditLang) return;
+      const files = state.importedEditClips
+        .filter((clip) => clip.file && clip.importId !== activeImportId(state.metadata, state.videoEditLang))
+        .map((clip) => clip.file);
+      if (!files.length && !state.importedEditClips.some((clip) => clip.importId && clip.importId !== activeImportId(state.metadata, state.videoEditLang))) {
+        showMessage("Uygulamak icin once video ice aktar.", "bad");
+        return;
+      }
+      const body = new FormData();
+      state.importedEditClips
+        .filter((clip) => clip.importId)
+        .forEach((clip) => body.append("import_ids", clip.importId));
+      files.forEach((file) => body.append("files", file));
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/edit/${encodeURIComponent(state.videoEditLang)}/concat`, {
+          method: "POST",
+          body
+        });
+        clearImportedClips();
+        renderJob(metadata);
+        setPolling(metadata.job_id, state.route.view !== "edit");
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    async function selectImportedClip(id) {
+      if (!state.jobId || !state.videoEditLang) return;
+      const clip = state.importedEditClips.find((item) => item.id === id);
+      if (!clip) return;
+      const body = new FormData();
+      if (clip.importId) {
+        body.append("import_id", clip.importId);
+      } else {
+        body.append("file", clip.file);
+      }
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/edit/${encodeURIComponent(state.videoEditLang)}/imports`, {
+          method: "POST",
+          body
+        });
+        const imports = metadata.extra && metadata.extra.edit_imports ? metadata.extra.edit_imports[state.videoEditLang] || [] : [];
+        const source = metadata.extra && metadata.extra.active_edit_source ? metadata.extra.active_edit_source[state.videoEditLang] : null;
+        const imported = source && source.kind === "import" ? imports.find((item) => item.id === source.id) : null;
+        if (imported) {
+          state.importedEditClips = state.importedEditClips.map((item) => item.id === id ? {
+            ...item,
+            importId: imported.id,
+            name: imported.name,
+            size: imported.size || item.size
+          } : item);
+        }
+        state.editTrim = { start: 0, end: 1, duration: 1, speed: state.editTrim.speed };
+        renderJob(metadata);
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    async function applyTrimEditVideo() {
+      if (!state.jobId || !state.videoEditLang) return;
+      const start = Number(state.editTrim.start || 0);
+      const end = Number(state.editTrim.end || 0);
+      const duration = Number(state.editTrim.duration || 0);
+      if (end <= start) {
+        showMessage("Bitis baslangictan buyuk olmali.", "bad");
+        return;
+      }
+      const trimActive = start > 0.05 || (duration > 0 && end < duration - 0.05);
+      if (!trimActive) {
+        showMessage("Tum video seciliyken kesme uygulanmaz.", "bad");
+        return;
+      }
+      const confirmMessage = `Secili aralik ${formatEditSeconds(start)} - ${formatEditSeconds(end)} kesilecek. Ön izlemedeki video guncellenecek. Onayliyor musunuz?`;
+      if (!window.confirm(confirmMessage)) {
+        return;
+      }
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/edit/${encodeURIComponent(state.videoEditLang)}/transform`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ start_seconds: start, end_seconds: end, speed: 1 })
+        });
+        renderJob(metadata);
+        setPolling(metadata.job_id, state.route.view !== "edit");
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    async function applySpeedEditVideo() {
+      if (!state.jobId || !state.videoEditLang) return;
+      const speed = Number(state.editTrim.speed || 1);
+      if (speed === 1) {
+        showMessage("1x hiz zaten mevcut hizdir.", "bad");
+        return;
+      }
+      const confirmMessage = `${speed}x hiz uygulanacak. Ön izlemedeki video guncellenecek. Onayliyor musunuz?`;
+      if (!window.confirm(confirmMessage)) {
+        return;
+      }
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/edit/${encodeURIComponent(state.videoEditLang)}/transform`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ start_seconds: null, end_seconds: null, speed })
+        });
+        renderJob(metadata);
+        setPolling(metadata.job_id, state.route.view !== "edit");
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    async function resetEditVideo() {
+      if (!state.jobId || !state.videoEditLang) return;
+      clearMessage();
+      try {
+        const metadata = await requestJson(`/jobs/${state.jobId}/edit/${encodeURIComponent(state.videoEditLang)}`, {
+          method: "DELETE"
+        });
+        clearImportedClips();
+        renderJob(metadata);
+      } catch (error) {
+        showMessage(error.message, "bad");
+        loadJob(state.jobId);
+      }
+    }
+
+    $("uploadForm").addEventListener("submit", uploadJob);
+    $("translationModel").addEventListener("change", updateSelectedModelIndicator);
+    $("translationEnabled").addEventListener("change", updateTranslationModeControls);
+    $("renderPreset").addEventListener("change", (event) => {
+      state.renderPreset = event.target.value;
+      $("renderPresetHint").textContent = state.renderPreset === "source"
+        ? "GPU encoder yoksa bu mod hata verir; o durumda CPU Quality secin."
+        : "CPU Quality libx264 kullanir; GPU encoder gerektirmez.";
+    });
+    $("subtitleStylePreset").addEventListener("change", (event) => {
+      const preset = subtitleStylePresets[event.target.value];
+      if (preset) {
+        setSubtitleStyle(preset);
+      }
+    });
+    $("subtitlePositionX").addEventListener("input", (event) => setSubtitleStyle({ position_x: Number(event.target.value) }));
+    $("subtitlePositionY").addEventListener("input", (event) => setSubtitleStyle({ position_y: Number(event.target.value) }));
+    $("subtitleFontSize").addEventListener("input", (event) => setSubtitleStyle({ font_size: Number(event.target.value) }));
+    $("subtitleTextColor").addEventListener("input", (event) => setSubtitleStyle({ text_color: event.target.value }));
+    $("subtitleOutlineColor").addEventListener("input", (event) => setSubtitleStyle({ outline_color: event.target.value }));
+    $("subtitleBoxColor").addEventListener("input", (event) => setSubtitleStyle({ box_color: event.target.value }));
+    $("subtitleBoxEnabled").addEventListener("change", (event) => setSubtitleStyle({ box_enabled: event.target.checked }));
+    $("subtitleBoxOpacity").addEventListener("input", (event) => {
+      const val = Number(event.target.value);
+      $("subtitleBoxOpacityVal").textContent = val + "%";
+      setSubtitleStyle({ box_opacity: val });
+    });
+    $("subtitlePreviewFrame").addEventListener("click", openSubtitlePreview);
+    $("subtitlePreviewFrame").addEventListener("keydown", (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openSubtitlePreview();
+      }
+    });
+    $("subtitlePreviewClose").addEventListener("click", closeSubtitlePreview);
+    $("subtitlePreviewOverlay").addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) {
+        closeSubtitlePreview();
+      }
+    });
+    $("sourceLanguageButton").addEventListener("click", () => openLanguageModal("source"));
+    $("targetLanguagesButton").addEventListener("click", () => openLanguageModal("target"));
+    $("targetLanguageChips").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-target]");
+      if (button) {
+        state.targetLanguages = state.targetLanguages.filter((code) => code !== button.dataset.removeTarget);
+        renderLanguageControls();
+      }
+    });
+    $("languageSearch").addEventListener("input", renderLanguageOptions);
+    $("languageList").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-language-code]");
+      if (button) {
+        toggleLanguageSelection(button.dataset.languageCode);
+      }
+    });
+    $("closeLanguageModal").addEventListener("click", closeLanguageModal);
+    $("doneLanguageModal").addEventListener("click", closeLanguageModal);
+    $("languageModal").addEventListener("click", (event) => {
+      if (event.target === $("languageModal")) {
+        closeLanguageModal();
+      }
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !$("languageModal").hidden) {
+        closeLanguageModal();
+      }
+      if (event.key === "Escape" && !$("subtitlePreviewOverlay").hidden) {
+        closeSubtitlePreview();
+      }
+    });
+    $("loadJob").addEventListener("click", () => setPolling($("jobLookup").value.trim()));
+    $("stopPolling").addEventListener("click", stopPolling);
+    $("refreshProjects").addEventListener("click", loadProjects);
+    $("projects").addEventListener("click", (event) => {
+      if (event.target.id === "toggleProjectsBtn") {
+        state.projectsExpanded = !state.projectsExpanded;
+        renderProjects(state.projects);
+        return;
+      }
+      const deleteButton = event.target.closest("[data-delete-job]");
+      if (deleteButton) {
+        event.stopPropagation();
+        deleteProject(deleteButton.dataset.deleteJob, deleteButton.dataset.deleteName);
+        return;
+      }
+      const button = event.target.closest("[data-project-job]");
+      if (button) {
+        setPolling(button.dataset.projectJob);
+      }
+    });
+    $("renders").addEventListener("click", (event) => {
+      const renderButton = event.target.closest("[data-render-lang]");
+      if (renderButton) {
+        renderLanguage(renderButton.dataset.renderLang);
+      }
+      const uploadButton = event.target.closest("[data-upload-srt-lang]");
+      if (uploadButton) {
+        $("subtitleUploadInput").dataset.lang = uploadButton.dataset.uploadSrtLang;
+        $("subtitleUploadInput").click();
+      }
+    });
+    $("subtitleUploadInput").addEventListener("change", (event) => {
+      uploadSubtitle(event.target.dataset.lang, event.target.files && event.target.files[0]);
+    });
+    $("resumeJobAction").addEventListener("click", (event) => {
+      const resumeButton = event.target.closest("[data-resume-job]");
+      if (resumeButton) {
+        resumeJob(resumeButton.dataset.resumeJob);
+      }
+    });
+    $("videoEditEntries").addEventListener("click", (event) => {
+      const editButton = event.target.closest("[data-video-edit-lang]");
+      if (editButton) {
+        openVideoEdit(editButton.dataset.videoEditLang);
+      }
+    });
+    $("replaceEditAudio").addEventListener("click", chooseEditAudio);
+    $("editAudioFile").addEventListener("change", (event) => replaceEditAudio(event.target.files[0]));
+    $("concatEditVideos").addEventListener("click", chooseConcatVideos);
+    $("concatEditFiles").addEventListener("change", (event) => importConcatEditVideos(Array.from(event.target.files || [])));
+    $("applyConcatEditVideos").addEventListener("click", concatEditVideos);
+    $("importedClipsList").addEventListener("click", (event) => {
+      const removeButton = event.target.closest("[data-remove-clip]");
+      if (removeButton) {
+        removeImportedClip(removeButton.dataset.removeClip);
+        return;
+      }
+      const moveButton = event.target.closest("[data-move-clip]");
+      if (moveButton) {
+        moveImportedClip(moveButton.dataset.moveClip, Number(moveButton.dataset.direction));
+        return;
+      }
+      const clip = event.target.closest("[data-clip-id]");
+      if (clip) {
+        selectImportedClip(clip.dataset.clipId);
+      }
+    });
+    $("importedClipsList").addEventListener("dragstart", (event) => {
+      const clip = event.target.closest("[data-clip-id]");
+      if (!clip) return;
+      event.dataTransfer.setData("text/plain", clip.dataset.clipId);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    $("importedClipsList").addEventListener("dragover", (event) => {
+      const clip = event.target.closest("[data-clip-id]");
+      if (!clip) return;
+      event.preventDefault();
+      clip.classList.add("drag-over");
+    });
+    $("importedClipsList").addEventListener("dragleave", (event) => {
+      const clip = event.target.closest("[data-clip-id]");
+      if (clip) clip.classList.remove("drag-over");
+    });
+    $("importedClipsList").addEventListener("drop", (event) => {
+      const targetClip = event.target.closest("[data-clip-id]");
+      if (!targetClip) return;
+      event.preventDefault();
+      targetClip.classList.remove("drag-over");
+      const draggedId = event.dataTransfer.getData("text/plain");
+      const targetId = targetClip.dataset.clipId;
+      const fromIndex = state.importedEditClips.findIndex((clip) => clip.id === draggedId);
+      const toIndex = state.importedEditClips.findIndex((clip) => clip.id === targetId);
+      if (fromIndex < 0 || toIndex < 0 || fromIndex === toIndex) return;
+      const clips = [...state.importedEditClips];
+      const [clip] = clips.splice(fromIndex, 1);
+      clips.splice(toIndex, 0, clip);
+      state.importedEditClips = clips;
+      renderImportedClips();
+    });
+    $("toggleTrimEdit").addEventListener("click", toggleTrimEdit);
+    $("toggleSpeedEdit").addEventListener("click", toggleSpeedEdit);
+    $("editPreviewVideo").addEventListener("loadedmetadata", (event) => {
+      const duration = event.currentTarget.duration;
+      if (!Number.isFinite(duration) || duration <= 0) return;
+      state.editTrim = { ...state.editTrim, duration, end: duration, start: 0 };
+      renderEditTrim();
+    });
+    $("editTrimStart").addEventListener("input", (event) => {
+      const next = Number(event.target.value);
+      state.editTrim.start = Math.max(0, Math.min(next, state.editTrim.end - 0.1));
+      renderEditTrim();
+    });
+    $("editTrimEnd").addEventListener("input", (event) => {
+      const next = Number(event.target.value);
+      state.editTrim.end = Math.min(Math.max(next, state.editTrim.start + 0.1), state.editTrim.duration);
+      renderEditTrim();
+    });
+    document.querySelectorAll("[data-edit-speed]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.editTrim.speed = Number(button.dataset.editSpeed);
+        renderEditTrim();
+      });
+    });
+    $("applyTrimEditVideo").addEventListener("click", applyTrimEditVideo);
+    $("applySpeedEditVideo").addEventListener("click", applySpeedEditVideo);
+    $("resetEditVideo").addEventListener("click", resetEditVideo);
+    $("separateEditAudio").addEventListener("click", () => separateLanguage(state.videoEditLang));
+    $("closeVideoEdit").addEventListener("click", () => {
+      state.videoEditLang = "";
+      clearImportedClips();
+      setJobHash(state.jobId);
+    });
+    $("missingEditBack").addEventListener("click", () => setJobHash(state.jobId || state.route.jobId));
+    $("editorLanguages").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-edit-lang]");
+      if (button) {
+        loadEditor(button.dataset.editLang);
+      }
+    });
+    $("saveEditor").addEventListener("click", saveEditor);
+    $("reloadEditor").addEventListener("click", () => loadEditor());
+    window.addEventListener("hashchange", applyCurrentRoute);
+
+    renderSteps("created");
+    renderLanguageControls();
+    renderTranslationModels();
+    updateTranslationModeControls();
+    setSubtitleStyle(state.subtitleStyle);
+    loadTranslationModels();
+    checkHealth();
+    loadProjects();
+    applyCurrentRoute();
+    setInterval(checkHealth, 10000);
+  </script>
+</body>
+</html>
