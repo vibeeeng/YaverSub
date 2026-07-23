@@ -762,6 +762,21 @@
       flex-wrap: wrap;
     }
 
+    .render-item-actions {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: flex-end;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .render-item-actions .btn {
+      min-height: 28px;
+      padding: 4px 7px;
+      gap: 4px;
+      font-size: 12px;
+    }
+
     .video-edit-entry-main {
       display: grid;
       gap: 4px;
@@ -2563,25 +2578,17 @@
       for (const lang of Array.from(targetSubtitleLangs).sort()) {
         langs.push(lang);
       }
-      const missingManualLangs = (metadata.target_languages || []).filter(
-        (lang) => !targetSubtitleLangs.has(lang)
-      );
-      if (!langs.length) {
-        $("renders").innerHTML = missingManualLangs.length
-          ? missingManualLangs.map((lang) => `<div class="render-item"><span>${escapeHtml(lang)}</span><button class="btn ghost" type="button" data-upload-srt-lang="${escapeHtml(lang)}">SRT yukle</button></div>`).join("")
-          : '<div class="empty">Subtitle hazir olunca render baslatilabilir.</div>';
-        renderVideoEditEntryPanel(metadata);
-        renderVideoEditPanel(metadata);
-        return;
-      }
-      $("renders").innerHTML = [
-        ...langs.map((lang) => {
+      const subtitleActionLanguages = ["source", ...(metadata.target_languages || [])];
+      $("renders").innerHTML = subtitleActionLanguages.map((lang) => {
+        const hasSubtitle = langs.includes(lang);
         const rendered = Boolean(metadata.files.renders && metadata.files.renders[lang]);
         const label = rendered ? "Yeniden render" : "Render";
-        return `<div class="render-item"><span>${lang}</span><button class="btn ${rendered ? "ghost" : "warn"}" type="button" data-render-lang="${lang}">${label}</button></div>`;
-        }),
-        ...missingManualLangs.map((lang) => `<div class="render-item"><span>${escapeHtml(lang)}</span><button class="btn ghost" type="button" data-upload-srt-lang="${escapeHtml(lang)}">SRT yukle</button></div>`)
-      ].join("");
+        const renderButton = hasSubtitle
+          ? `<button class="btn ${rendered ? "ghost" : "warn"}" type="button" data-render-lang="${escapeHtml(lang)}">${label}</button>`
+          : "";
+        const uploadLabel = hasSubtitle ? "Değiştir" : "Yükle";
+        return `<div class="render-item"><span>${escapeHtml(lang)}</span><div class="render-item-actions">${renderButton}<button class="btn ghost" type="button" data-upload-srt-lang="${escapeHtml(lang)}">${uploadLabel}</button></div></div>`;
+      }).join("");
       renderVideoEditEntryPanel(metadata);
       renderVideoEditPanel(metadata);
     }

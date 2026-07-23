@@ -1352,11 +1352,9 @@ function App() {
     ...Object.keys(activeFiles.edited_videos || {})
   ])).sort();
   const targetLanguages = (activeJob?.target_languages || []).filter((l) => l !== "source");
+  const subtitleActionLanguages = ["source", ...targetLanguages];
   const targetSummary = form.targets.length ? form.targets.map(getLanguageLabel).join(", ") : "Hedef dil sec";
   const activeProjectName = activeJob?.project_name || activeJob?.project_slug || activeJob?.job_id || "";
-  const manualSubtitleLanguages = targetLanguages.filter(
-    (lang) => !activeFiles.subtitles?.[lang] && !activeFiles.edited_subtitles?.[lang]
-  );
 
   function toggleTargetLanguage(code) {
     setForm((current) => {
@@ -1988,32 +1986,31 @@ function App() {
                 </select>
               </label>
               <div className="renderRow">
-                {outputLanguages.map((lang) => {
+                {subtitleActionLanguages.map((lang) => {
+                  const hasSubtitle = outputLanguages.includes(lang);
                   const rendered = Boolean(activeJob?.files?.renders?.[lang]);
                   return (
                     <div className="renderActionItem" key={lang}>
                       <span className="renderLangLabel">{lang === "source" ? "Source" : getLanguageLabel(lang)}</span>
-                      <button
-                        className="actionButton"
-                        disabled={!hasSubtitles || busy}
-                        onClick={() => renderLanguage(lang)}
-                      >
-                        <Play size={16} />
-                        <span>{rendered ? "Yeniden" : "Render"}</span>
-                      </button>
+                      <div className="renderActionButtons">
+                        {hasSubtitle ? (
+                          <button
+                            className="actionButton"
+                            disabled={!hasSubtitles || busy}
+                            onClick={() => renderLanguage(lang)}
+                          >
+                            <Play size={14} />
+                            <span>{rendered ? "Yeniden" : "Render"}</span>
+                          </button>
+                        ) : null}
+                        <button className="actionButton ghost" disabled={busy} onClick={() => uploadSubtitle(lang)}>
+                          <UploadCloud size={14} />
+                          <span>{hasSubtitle ? "Değiştir" : "Yükle"}</span>
+                        </button>
+                      </div>
                     </div>
                   );
                 })}
-                {manualSubtitleLanguages.map((lang) => (
-                  <div className="renderActionItem" key={`upload-${lang}`}>
-                    <span className="renderLangLabel">{getLanguageLabel(lang)}</span>
-                    <button className="actionButton ghost" disabled={busy} onClick={() => uploadSubtitle(lang)}>
-                      <UploadCloud size={16} />
-                      <span>SRT yukle</span>
-                    </button>
-                  </div>
-                ))}
-                {!outputLanguages.length && !manualSubtitleLanguages.length ? <span className="emptyState">Hazir dil yok</span> : null}
               </div>
             </div>
             {renderPreset === "source" ? (

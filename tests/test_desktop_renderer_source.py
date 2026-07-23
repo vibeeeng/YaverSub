@@ -86,6 +86,40 @@ def test_ui_default_classic_white_style_matches_backend_default():
         assert "box_enabled: false" in classic_block
 
 
+def test_srt_upload_actions_cover_source_and_all_target_languages():
+    renderer_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    web_source = WEB_SOURCE.read_text(encoding="utf-8")
+
+    assert 'const subtitleActionLanguages = ["source", ...targetLanguages];' in renderer_source
+    assert 'const subtitleActionLanguages = ["source", ...(metadata.target_languages || [])];' in web_source
+
+    assert "manualSubtitleLanguages" not in renderer_source
+    assert "missingManualLangs" not in web_source
+
+
+def test_render_actions_are_compact_and_stay_on_one_line():
+    renderer_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    renderer_style = RENDERER_STYLE.read_text(encoding="utf-8")
+    web_source = WEB_SOURCE.read_text(encoding="utf-8")
+
+    assert '<span>{hasSubtitle ? "Değiştir" : "Yükle"}</span>' in renderer_source
+    assert 'hasSubtitle ? "Değiştir" : "Yükle"' in web_source
+
+    react_actions = renderer_style[
+        renderer_style.index(".renderActionButtons {") : renderer_style.index(".renderLangLabel", renderer_style.index(".renderActionButtons {"))
+    ]
+    assert "flex-wrap: nowrap" in react_actions
+    assert ".renderActionButtons .actionButton {" in react_actions
+    assert "height: 26px" in react_actions
+
+    web_actions = web_source[
+        web_source.index(".render-item-actions {") : web_source.index(".video-edit-entry-main", web_source.index(".render-item-actions {"))
+    ]
+    assert "flex-wrap: nowrap" in web_actions
+    assert ".render-item-actions .btn {" in web_actions
+    assert "min-height: 28px" in web_actions
+
+
 def test_video_edit_uses_hash_route_and_isolated_view():
     source = RENDERER_SOURCE.read_text(encoding="utf-8")
 
