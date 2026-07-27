@@ -908,7 +908,7 @@ export function DownloaderWorkspace({
       <main className="downloaderWorkspace">
         <header className="downloaderHeader">
           <div>
-            <h1>Video İndir</h1>
+            <h1>Video Downloader</h1>
             <p>
               Herkese açık bir bağlantıyı önizleyin, güvenli bir çıktı biçimi
               seçin ve indirmeyi YaverSub içinde takip edin.
