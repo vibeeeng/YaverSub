@@ -3,6 +3,14 @@ from pathlib import Path
 
 RENDERER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "main.jsx"
 RENDERER_STYLE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "styles.css"
+MONTAGE_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "montage.jsx"
+MONTAGE_WORKSPACE_SOURCE = (
+    Path(__file__).resolve().parents[1]
+    / "desktop"
+    / "renderer"
+    / "src"
+    / "montage-workspace.jsx"
+)
 DOWNLOADER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "downloader.jsx"
 MAIN_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "main" / "main.js"
 PRELOAD_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "preload" / "preload.js"
@@ -58,7 +66,7 @@ def test_desktop_navigation_mounts_downloader_outside_edit_routes():
 
     assert 'import { DownloaderWorkspace } from "./downloader.jsx"' in source
     assert ">Projeler<" in source
-    assert ">İndirici<" in source
+    assert ">Downloader<" in source
     assert 'activeTab === "downloader"' in source
     assert "apiBaseUrl={apiBaseUrl}" in source
     assert "backendReady={backendReady}" in source
@@ -79,6 +87,54 @@ def test_desktop_navigation_mounts_downloader_outside_edit_routes():
     ):
         assert class_name in style
     assert "@media (max-width: 900px)" in style
+
+
+def test_desktop_has_multi_video_montage_editor_contract():
+    main_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    workspace_source = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+    montage_source = MONTAGE_SOURCE.read_text(encoding="utf-8")
+
+    assert 'import { MontageWorkspace }' in main_source
+    assert "<MontageEditor" in workspace_source
+    assert 'uploadJob(body, "/jobs/montage")' in main_source
+    assert 'body.append("files", asset.file)' in main_source
+    assert 'body.append("timeline", JSON.stringify(' in main_source
+    assert '"/montage/retry"' in main_source
+    assert "Maksimum 20 video" in montage_source
+    assert "Maksimum 30 kesit" in montage_source
+    assert "output_profile: draft.outputProfile" in montage_source
+    assert "in_ms:" in montage_source and "out_ms:" in montage_source
+
+
+def test_desktop_montage_is_a_first_class_dedicated_workspace():
+    main_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    nav_start = main_source.index('<div className="modeSwitch"')
+    nav_end = main_source.index("</div>", nav_start)
+    nav = main_source[nav_start:nav_end]
+    assert nav.index("<span>Projeler</span>") < nav.index("<span>Montaj</span>")
+    assert nav.index("<span>Montaj</span>") < nav.index("<span>Downloader</span>")
+    assert 'setActiveTab("montage")' in nav
+
+    sidebar_start = main_source.index('<aside className="sidebar">')
+    sidebar_end = main_source.index("</aside>", sidebar_start)
+    sidebar = main_source[sidebar_start:sidebar_end]
+    assert "<MontageEditor" not in sidebar
+    assert "inputModeSwitch" not in sidebar
+    assert "Montajli proje" not in sidebar
+
+    assert 'activeTab === "montage"' in main_source
+    assert "<MontageWorkspace" in main_source
+    assert MONTAGE_WORKSPACE_SOURCE.is_file()
+
+
+def test_desktop_montage_editor_has_responsive_styles():
+    style = RENDERER_STYLE.read_text(encoding="utf-8")
+
+    assert ".montage-editor" in style
+    assert ".montage-clip-list" in style
+    responsive = style[style.index("@media (max-width: 900px)") :]
+    assert ".montage-editor" in responsive
 
 
 def test_subtitle_preview_tracks_video_metadata():

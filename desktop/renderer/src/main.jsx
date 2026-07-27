@@ -30,6 +30,8 @@ import {
   Maximize
 } from "lucide-react";
 import { DownloaderWorkspace } from "./downloader.jsx";
+import { buildMontageManifest, createEmptyMontageDraft, validateMontageDraft } from "./montage.jsx";
+import { MontageWorkspace } from "./montage-workspace.jsx";
 import "./styles.css";
 
 const languages = [
@@ -1689,7 +1691,13 @@ function App() {
   }
 
   return (
-    <div className={`appShell ${activeTab === "downloader" ? "downloaderMode" : ""}`}>
+    <div
+      className={[
+        "appShell",
+        activeTab === "downloader" ? "downloaderMode" : "",
+        activeTab === "montage" ? "montageMode" : ""
+      ].filter(Boolean).join(" ")}
+    >
       <aside className="sidebar">
         <div className="brand">
           <div className="brandMark">YS</div>
@@ -1708,11 +1716,18 @@ function App() {
             <span>Projeler</span>
           </button>
           <button
+            className={activeTab === "montage" ? "active" : ""}
+            type="button"
+            onClick={() => setActiveTab("montage")}
+          >
+            <span>Montaj</span>
+          </button>
+          <button
             className={activeTab === "downloader" ? "active" : ""}
             type="button"
             onClick={() => setActiveTab("downloader")}
           >
-            <span>İndirici</span>
+            <span>Downloader</span>
           </button>
         </div>
 
@@ -1811,7 +1826,11 @@ function App() {
             </select>
           </label>
 
-          <button className="primaryButton" disabled={busy || !backendReady} type="submit">
+          <button
+            className="primaryButton"
+            disabled={busy || !backendReady}
+            type="submit"
+          >
             <UploadCloud size={18} />
             <span>{busy ? "Calisiyor" : "Yukle"}</span>
           </button>
@@ -1927,6 +1946,11 @@ function App() {
           )}
         </div>
           </>
+        ) : activeTab === "montage" ? (
+          <p className="modeHelp">
+            Kaynak videoları, kesit seçimini ve timeline sırasını sağdaki geniş
+            çalışma alanında yönetin.
+          </p>
         ) : (
           <p className="modeHelp">
             Bağlantı önizleme, indirme geçmişi ve yt-dlp yönetimi sağdaki
@@ -1942,6 +1966,16 @@ function App() {
           languages={languages}
           translationModels={translationModels}
           onProjectCreated={handleDownloadedProjectCreated}
+        />
+      ) : activeTab === "montage" ? (
+        <MontageWorkspace
+          draft={montageDraft}
+          onDraftChange={(nextDraft) => {
+            setMontageDraft(nextDraft);
+            setUploadNotice("");
+          }}
+          disabled={busy}
+          error={uploadNotice || montageValidation}
         />
       ) : (
       <main className="workspace">
