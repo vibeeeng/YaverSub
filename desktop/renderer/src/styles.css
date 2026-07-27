@@ -3237,6 +3237,17 @@ textarea {
   }
 }
 
+@media (max-width: 980px) {
+  .appShell.montageMode,
+  .montageWorkspace .montage-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .montageWorkspace .montage-timeline-section {
+    grid-column: auto;
+  }
+}
+
 @media (max-width: 760px) {
   .appShell.montageMode,
   .montageWorkspace .montage-editor {

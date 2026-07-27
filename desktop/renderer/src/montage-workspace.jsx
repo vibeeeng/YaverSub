@@ -60,6 +60,11 @@ export function MontageWorkspace({
   canSubmit,
   uploadProgress = 0
 }) {
+  const normalizedUploadProgress = Math.max(
+    0,
+    Math.min(100, Number(uploadProgress) || 0)
+  );
+
   return (
     <main className="montageWorkspace">
       <header className="montageWorkspaceHeader">
@@ -138,18 +143,19 @@ export function MontageWorkspace({
                 <div
                   className="montageUploadTrack"
                   aria-label="Montaj yükleme ilerlemesi"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(normalizedUploadProgress)}
                 >
                   <span
                     style={{
-                      width: `${Math.max(
-                        0,
-                        Math.min(100, uploadProgress)
-                      )}%`
+                      width: `${normalizedUploadProgress}%`
                     }}
                   />
                 </div>
-                <small>
-                  Videolar yükleniyor · %{Math.round(uploadProgress)}
+                <small aria-live="polite">
+                  Videolar yükleniyor · %{Math.round(normalizedUploadProgress)}
                 </small>
               </>
             ) : error ? (

@@ -1431,6 +1431,7 @@ function App() {
           Proje adi
           <input
             defaultValue={projectNameRef.current}
+            disabled={busy}
             onChange={(event) => {
               projectNameRef.current = event.target.value;
             }}
@@ -1442,6 +1443,7 @@ function App() {
           Kaynak dil
           <select
             value={form.sourceLang}
+            disabled={busy}
             onChange={(event) => setForm({
               ...form,
               sourceLang: event.target.value
@@ -1463,6 +1465,7 @@ function App() {
               className="targetDropdownButton"
               aria-haspopup="listbox"
               aria-expanded={targetMenuOpen}
+              disabled={busy}
               onClick={() => setTargetMenuOpen((open) => !open)}
             >
               <span>{targetSummary}</span>
@@ -1483,6 +1486,7 @@ function App() {
                       className={`targetOption ${selected ? "selected" : ""}`}
                       role="option"
                       aria-selected={selected}
+                      disabled={busy}
                       onClick={() => toggleTargetLanguage(language.code)}
                     >
                       <span>{language.label}</span>
@@ -1500,6 +1504,7 @@ function App() {
             <input
               type="checkbox"
               checked={form.translationEnabled}
+              disabled={busy}
               onChange={(event) => setForm({
                 ...form,
                 translationEnabled: event.target.checked
@@ -1513,7 +1518,7 @@ function App() {
           Ceviri modeli
           <select
             value={form.translationModel}
-            disabled={!form.translationEnabled}
+            disabled={busy || !form.translationEnabled}
             onChange={(event) => setForm({
               ...form,
               translationModel: event.target.value

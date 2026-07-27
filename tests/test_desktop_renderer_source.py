@@ -206,6 +206,38 @@ def test_desktop_montage_workspace_reuses_common_settings_and_upload_lock():
     assert 'aria-label="Montaj yükleme ilerlemesi"' in workspace
 
 
+def test_desktop_montage_busy_state_locks_shared_settings():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    settings_start = source.index("function renderProjectSettings()")
+    settings_end = source.index("\n  const thumbnailUrl", settings_start)
+    settings = source[settings_start:settings_end]
+
+    assert settings.count("disabled={busy}") >= 5
+    assert "disabled={busy || !form.translationEnabled}" in settings
+
+
+def test_desktop_montage_upload_exposes_progressbar_semantics():
+    workspace = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+
+    assert 'role="progressbar"' in workspace
+    assert "aria-valuemin={0}" in workspace
+    assert "aria-valuemax={100}" in workspace
+    assert "aria-valuenow={Math.round(normalizedUploadProgress)}" in workspace
+    assert 'aria-live="polite"' in workspace
+
+
+def test_desktop_montage_collapses_before_minimum_columns_overflow():
+    style = RENDERER_STYLE.read_text(encoding="utf-8")
+
+    assert """
+@media (max-width: 980px) {
+  .appShell.montageMode,
+  .montageWorkspace .montage-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+""" in style
+
+
 def test_readme_describes_the_dedicated_desktop_montage_workspace():
     readme = README_SOURCE.read_text(encoding="utf-8")
 
