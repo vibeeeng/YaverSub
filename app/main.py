@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app.api.downloader_routes import router as downloader_router
+from app.api.montage_routes import router as montage_router
 from app.api.routes import router
 from app.config import get_settings
 from app.downloader.service import stop_active_downloads
@@ -62,5 +63,6 @@ def favicon() -> Response:
 
 
 app.include_router(router)
+app.include_router(montage_router)
 app.include_router(downloader_router)
 app.mount("/desktop", StaticFiles(directory=desktop_static_dir, html=True, check_dir=False), name="desktop")

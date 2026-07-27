@@ -28,6 +28,7 @@ PROGRESS_LABELS = {
 
 ACTIVE_DELETE_STATUSES = {
     JobStatus.CREATED,
+    JobStatus.MONTAGE_RENDERING,
     JobStatus.AUDIO_EXTRACTING,
     JobStatus.CHUNKING,
     JobStatus.TRANSCRIBING,
@@ -84,7 +85,7 @@ class JobStore:
         display_name = project_name.strip() if project_name and project_name.strip() else job_id
         project_slug = self._unique_project_slug(_slugify(display_name))
         job_dir = self.jobs_dir / project_slug
-        for child in ("input", "audio", "chunks", "transcripts", "translations", "subtitles", "edits", "renders", "edited", "separated"):
+        for child in ("input", "audio", "chunks", "transcripts", "translations", "subtitles", "edits", "renders", "edited", "separated", "montage"):
             (job_dir / child).mkdir(parents=True, exist_ok=True)
         now = utc_now()
         metadata = JobMetadata(

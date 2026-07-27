@@ -274,6 +274,8 @@ YAVERSUB_YTDLP_PATH=
 YAVERSUB_DOWNLOADS_DIR=
 YAVERSUB_DOWNLOAD_STATE_DIR=
 MAX_UPLOAD_MB=2000
+MAX_MONTAGE_TOTAL_UPLOAD_MB=10000
+MIN_FREE_DISK_MB=1024
 CHUNK_DURATION_SECONDS=240
 CHUNK_OVERLAP_SECONDS=3
 GROQ_MAX_AUDIO_MB=25
@@ -303,7 +305,9 @@ GET  /desktop
 GET  /translation-models
 GET  /jobs
 POST /jobs
+POST /jobs/montage
 GET  /jobs/{job_id}
+POST /jobs/{job_id}/montage/retry
 DELETE /jobs/{job_id}
 GET  /jobs/{job_id}/thumbnail
 GET  /jobs/{job_id}/download/{kind}?lang={lang}
@@ -328,6 +332,8 @@ source_lang: kaynak dil kodu
 target_languages: virgulle ayrilmis hedef diller, ornek "en,tr,es"
 translation_model: opsiyonel Groq chat model id
 ```
+
+`POST /jobs/montage`, ortak proje/dil alanlarına ek olarak repeated `files` video alanlarını ve sürümlü `timeline` JSON manifestini kabul eder. `POST /jobs/{job_id}/montage/retry`, başarısız veya kesilmiş montajı saklanan manifest ve kaynaklarla yeniden kuyruğa alır.
 
 Download `kind` degerleri:
 

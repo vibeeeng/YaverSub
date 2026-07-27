@@ -55,6 +55,7 @@ const languages = [
 const terminalStatuses = new Set(["subtitle_generated", "rendered", "failed", "interrupted"]);
 const activeDeleteStatuses = new Set([
   "created",
+  "montage_rendering",
   "audio_extracting",
   "chunking",
   "transcribing",
@@ -63,6 +64,7 @@ const activeDeleteStatuses = new Set([
   "rendering"
 ]);
 const supportedVideoExtensions = new Set([".mp4", ".mov", ".webm", ".mkv"]);
+const montageRetrySuffix = "/montage/retry";
 const supportedAudioExtensions = new Set([".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".wma"]);
 const renderPresets = [
   { value: "source", label: "Orijinal (GPU)" },
@@ -180,6 +182,7 @@ const fallbackTranslationModels = {
 };
 const statusLabels = {
   created: "Olusturuldu",
+  montage_rendering: "Montaj render",
   audio_extracting: "Ses ayriliyor",
   audio_extracted: "Ses hazir",
   chunking: "Parcalaniyor",
@@ -250,6 +253,15 @@ function shouldContinuePolling(job) {
 
 function canResumeJob(job) {
   return Boolean(job && (job.status === "failed" || job.status === "interrupted"));
+}
+
+function needsMontageRetry(job) {
+  const state = job?.extra?.montage_progress?.state;
+  return Boolean(
+    job?.files?.montage_manifest
+    && !job?.files?.video
+    && (state === "failed" || state === "interrupted")
+  );
 }
 
 function buildDownloadUrl(apiBaseUrl, jobId, kind, lang, version) {
@@ -820,7 +832,13 @@ function App() {
     setUploadNotice("");
     setBusy(true);
     try {
-      const job = await request(`/jobs/${jobId}/resume`, { method: "POST" });
+      const selectedJob = activeJob?.job_id === jobId
+        ? activeJob
+        : jobs.find((item) => item.job_id === jobId);
+      const path = needsMontageRetry(selectedJob)
+        ? `/jobs/${jobId}${montageRetrySuffix}`
+        : `/jobs/${jobId}/resume`;
+      const job = await request(path, { method: "POST" });
       setActiveJob(job);
       setJobHash(jobId);
       await refreshJobs();
@@ -2549,8 +2567,20 @@ function markLocalRenderProgress(job) {
 
 function Progress({ job, uploadProgress }) {
   const progress = buildProgressFromJob(job, uploadProgress);
+  const montage = !job?.files?.video ? job?.extra?.montage_progress : null;
   return (
     <div className="progressStack">
+      {montage ? (
+        <div className={`progressStage montage ${montage.state || "pending"} ${montage.state === "running" ? "active" : ""}`}>
+          <div className="progressStageHeader">
+            <strong><Clapperboard size={15} />Montaj</strong>
+            <small>{montage.detail || `${clampPercent(montage.percent)}%`}</small>
+          </div>
+          <div className="progressBar" aria-label={`Montaj ${clampPercent(montage.percent)}%`}>
+            <span style={{ width: `${clampPercent(montage.percent)}%` }} />
+          </div>
+        </div>
+      ) : null}
       {progressStages.map(([stage, fallbackLabel, Icon]) => {
         const item = progress.stages[stage] || {};
         const percent = clampPercent(item.percent);
