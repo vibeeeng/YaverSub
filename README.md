@@ -236,7 +236,7 @@ _Görseldeki başlık ve URL yalnızca dokümantasyon için kullanılan yapay ö
 
 Önemli sınırlamalar:
 
-- İndirici yalnızca tekil ve public URL'ler içindir.
+- Downloader yalnızca tekil ve public URL'ler içindir.
 - Playlist, cookie, hesap oturumu, kullanıcı adı veya parola desteklenmez.
 - Kesim noktaları en yakın keyframe'e kayabilir; milisaniye girişi kare hassasiyeti garantilemez.
 - M4A kayıtları YaverSub video projesine aktarılamaz.

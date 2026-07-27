@@ -25,6 +25,7 @@ def test_desktop_downloader_workspace_has_approved_states_and_actions():
     source = DOWNLOADER_SOURCE.read_text(encoding="utf-8")
 
     assert "export function DownloaderWorkspace" in source
+    assert "<h1>Video Downloader</h1>" in source
     assert "En iyi kalite · MP4" in source
     assert "En fazla 1080p · MP4" in source
     assert "En fazla 720p · MP4" in source
