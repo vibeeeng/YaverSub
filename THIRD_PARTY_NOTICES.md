@@ -78,3 +78,9 @@ Inline UI glyphs in `app/static/index.html` include Lucide/Feather-derived icon 
 FFmpeg and FFprobe are not bundled in this repository; YaverSub invokes them as system-provided tools. If a published binary bundles an FFmpeg build, its exact build configuration must be reviewed separately for applicable LGPL or GPL obligations.
 
 Groq is an external service, and its Python SDK is listed above under `Apache-2.0`. Groq service terms and data-processing terms are separate from the SDK's software license.
+
+## yt-dlp managed executable
+
+YaverSub does not store a yt-dlp executable in this source repository. With explicit user consent, the desktop application can download a supported asset from the official [yt-dlp stable release](https://github.com/yt-dlp/yt-dlp/releases/latest), verify it against the release `SHA2-256SUMS` file, and install it into local application data.
+
+The upstream yt-dlp source declares the `Unlicense`. Standalone release executables can also contain components under other licenses; upstream publishes their notices in `THIRD_PARTY_LICENSES.txt` alongside the applicable artifact. Any YaverSub binary distribution must preserve the notices for the exact yt-dlp artifact used and complete a separate transitive SBOM and license review before release.

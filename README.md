@@ -29,6 +29,7 @@ Proje iki arayuzle calisir:
 - Kaynak ve hedef diller icin JSON, TXT ve SRT ciktilari
 - Generated transcript'i bozmadan subtitle editor ile duzenleme
 - Secilen altyaziyi videoya gomerek MP4 render alma
+- Desktop uygulamada yt-dlp ile public video veya ses indirme
 - Local filesystem uzerinde proje/job saklama
 
 ## Gereksinimler
@@ -38,6 +39,7 @@ Proje iki arayuzle calisir:
 - Gercek transcript/ceviri icin Groq API key
 - Desktop arayuz icin Node.js 22 veya uzeri
 - Desktop arayuz icin npm 10 veya uzeri
+- Desktop indiricide MP4 birlestirme ve M4A donusumu icin ffmpeg
 
 ## Hizli Kurulum
 
@@ -174,6 +176,21 @@ system python/python3
 
 Runtime ciktilari varsayilan olarak `jobs/` altina yazilir. Desktop modunda `JOBS_DIR` override yoksa uygulama kullanici cikti klasoru olarak `Documents/YaverSub/jobs` kullanabilir.
 
+### Desktop video indirici
+
+Desktop uygulamadaki `Indirici` sekmesi public bir HTTP/HTTPS video adresini once onizler, sonra su dort sabit preset'ten biriyle indirir:
+
+- `best_mp4`: En iyi kalite, MP4
+- `mp4_1080`: En fazla 1080p, MP4
+- `mp4_720`: En fazla 720p, MP4
+- `m4a`: Yalnizca ses, M4A
+
+Baslangic ve bitis saniyesi birlikte verilerek istege bagli bir aralik indirilebilir. Kesim, hiz icin keyframe sinirlarina kayabilir. Ilerleme ekrandan izlenebilir; aktif indirme iptal edilebilir, yarim kalan veya basarisiz kayit yeniden denenebilir.
+
+Indirilen dosyalar varsayilan olarak `Documents/YaverSub/downloads` altinda tutulur. Kullanici bu klasoru degistirebilir veya sistem dosya yoneticisinde acabilir. Tamamlanan MP4 kayitlari yeni bir YaverSub projesine kopyalanabilir; M4A kayitlari proje girdisi olarak kullanilmaz.
+
+Indirici yalnizca public, kimlik dogrulamasi gerektirmeyen tekil URL'ler icindir. Playlist, cookie, hesap oturumu, kullanici adi/parola ve benzeri kimlik bilgileri desteklenmez. Desktop uygulama once kendi yonettigi yt-dlp kopyasini, bu yoksa sistem `PATH`'indeki calisan yt-dlp executable'ini kullanir. Sistem kopyasi YaverSub tarafindan degistirilmez veya guncellenmez. YaverSub'in yonettigi kopya yalnizca kullanicinin acik onayiyla resmi stable release kaynagindan kurulur veya guncellenir; indirme gecmisi ve URL'ler yerel ve hassas veri kabul edilir.
+
 ## Yapilandirma
 
 Uygulama `.env` ve ortam degiskenlerinden konfigure edilir:
@@ -182,6 +199,9 @@ Uygulama `.env` ve ortam degiskenlerinden konfigure edilir:
 GROQ_API_KEY=your_groq_api_key_here
 JOBS_DIR=./jobs
 YAVERSUB_PYTHON=
+YAVERSUB_YTDLP_PATH=
+YAVERSUB_DOWNLOADS_DIR=
+YAVERSUB_DOWNLOAD_STATE_DIR=
 MAX_UPLOAD_MB=2000
 CHUNK_DURATION_SECONDS=240
 CHUNK_OVERLAP_SECONDS=3
@@ -219,6 +239,13 @@ GET  /jobs/{job_id}/download/{kind}?lang={lang}
 GET  /jobs/{job_id}/subtitles/{lang}/edit
 PUT  /jobs/{job_id}/subtitles/{lang}/edit
 POST /jobs/{job_id}/render/{lang}
+POST /downloads/preview
+POST /downloads
+GET  /downloads
+GET  /downloads/{download_id}
+POST /downloads/{download_id}/cancel
+POST /downloads/{download_id}/retry
+POST /downloads/{download_id}/import
 ```
 
 `POST /jobs`, `multipart/form-data` kabul eder:
@@ -322,6 +349,7 @@ sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
 YaverSub kaynak kodu [`GPL-3.0-only`](LICENSE) ile lisanslanmistir.
 
 Projede kullanilan dependency'ler kendi lisanslarini korur.
+yt-dlp ve yonetilen release artifact'lari icin [Third-Party Notices](THIRD_PARTY_NOTICES.md) belgesine bakin.
 
 ## Proje Politikalari
 

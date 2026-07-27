@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const net = require("node:net");
 const path = require("node:path");
 import { createGroqKeyStore } from "./groq-key-store.js";
+import { createYtDlpToolManager } from "./ytdlp-tool-manager.js";
 
 if (started) {
   app.quit();
@@ -13,10 +14,14 @@ if (started) {
 let mainWindow = null;
 let backendProcess = null;
 let groqKeyStore = null;
+let ytdlpToolManager = null;
 let backendInfo = {
   apiBaseUrl: null,
   jobsDir: null,
   jobsDirSource: null,
+  downloadsDir: null,
+  downloadsDirSource: null,
+  ytdlpPath: null,
   migratedJobs: 0,
   python: null,
   status: "starting",
@@ -51,6 +56,31 @@ function writeSettings(settings) {
 
 function defaultJobsDir() {
   return path.join(app.getPath("documents"), "YaverSub", "jobs");
+}
+
+function defaultDownloadsDir() {
+  return path.join(app.getPath("documents"), "YaverSub", "downloads");
+}
+
+function downloadStateDir() {
+  return path.join(app.getPath("userData"), "downloads");
+}
+
+function resolveDownloadsDir() {
+  if (process.env.YAVERSUB_DOWNLOADS_DIR) {
+    return {
+      downloadsDir: process.env.YAVERSUB_DOWNLOADS_DIR,
+      source: "env"
+    };
+  }
+  const settings = readSettings();
+  if (
+    typeof settings.downloadsDir === "string" &&
+    settings.downloadsDir.trim()
+  ) {
+    return { downloadsDir: settings.downloadsDir, source: "settings" };
+  }
+  return { downloadsDir: defaultDownloadsDir(), source: "default" };
 }
 
 function legacyJobsDir() {
@@ -181,12 +211,26 @@ async function startBackend() {
   const python = resolvePython();
   const jobsConfig = resolveJobsDir();
   const jobsDir = jobsConfig.jobsDir;
+  const downloadsConfig = resolveDownloadsDir();
+  const downloadsDir = downloadsConfig.downloadsDir;
+  const downloadStateDir = path.join(app.getPath("userData"), "downloads");
+  if (!ytdlpToolManager) {
+    throw new Error("yt-dlp tool manager is not ready.");
+  }
+  const ytdlpStatus = await ytdlpToolManager.getStatus();
+  const ytdlpPath = ytdlpStatus.executablePath || ytdlpToolManager.executablePath;
+  if (!ytdlpPath) {
+    throw new Error("yt-dlp tool manager is not ready.");
+  }
   const apiBaseUrl = `http://127.0.0.1:${port}`;
   const args = ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", String(port)];
   const storedGroqApiKey = groqKeyStore?.getKey();
   const backendEnv = {
     ...process.env,
     JOBS_DIR: jobsDir,
+    YAVERSUB_YTDLP_PATH: ytdlpPath,
+    YAVERSUB_DOWNLOADS_DIR: downloadsDir,
+    YAVERSUB_DOWNLOAD_STATE_DIR: downloadStateDir,
     PYTHONUNBUFFERED: "1"
   };
   if (storedGroqApiKey) {
@@ -197,6 +241,9 @@ async function startBackend() {
     apiBaseUrl,
     jobsDir,
     jobsDirSource: jobsConfig.source,
+    downloadsDir,
+    downloadsDirSource: downloadsConfig.source,
+    ytdlpPath,
     migratedJobs: jobsConfig.migratedJobs,
     python,
     status: "starting",
@@ -287,7 +334,91 @@ async function createWindow() {
   }
 }
 
+function validateDownloadId(downloadId) {
+  if (
+    typeof downloadId !== "string" ||
+    !/^download_[a-f0-9]{32}$/.test(downloadId)
+  ) {
+    throw new Error("Invalid download ID.");
+  }
+  return downloadId;
+}
+
+function pathIsInside(root, candidate) {
+  const relative = path.relative(root, candidate);
+  return relative !== "" && !relative.startsWith("..") && !path.isAbsolute(relative);
+}
+
+function resolveDownloadedFile(downloadId) {
+  const validatedId = validateDownloadId(downloadId);
+  const stateDir = downloadStateDir();
+  const recordPath = path.join(stateDir, `${validatedId}.json`);
+  if (!fs.existsSync(recordPath) || fs.statSync(recordPath).size > 1024 * 1024) {
+    throw new Error("Download record was not found.");
+  }
+  let record;
+  try {
+    record = JSON.parse(fs.readFileSync(recordPath, "utf-8"));
+  } catch {
+    throw new Error("Download record is invalid.");
+  }
+  if (
+    record.download_id !== validatedId ||
+    record.status !== "completed" ||
+    typeof record.output_path !== "string"
+  ) {
+    throw new Error("Download is not complete.");
+  }
+
+  const downloadsDir = backendInfo.downloadsDir;
+  if (!downloadsDir) {
+    throw new Error("Downloads directory is unavailable.");
+  }
+  fs.mkdirSync(downloadsDir, { recursive: true });
+  if (!fs.existsSync(record.output_path) || !fs.statSync(record.output_path).isFile()) {
+    throw new Error("Downloaded file was not found.");
+  }
+  const root = fs.realpathSync(downloadsDir);
+  const candidate = fs.realpathSync(record.output_path);
+  if (!pathIsInside(root, candidate)) {
+    throw new Error("Downloaded file is outside the configured directory.");
+  }
+  return candidate;
+}
+
 ipcMain.handle("backend:info", () => backendInfo);
+ipcMain.handle("ytdlp:status", () => {
+  if (!ytdlpToolManager) {
+    return {
+      installed: false,
+      version: null,
+      latestVersion: null,
+      updateAvailable: false,
+      supported: false,
+      busy: false,
+      error: "tool_manager_unavailable"
+    };
+  }
+  return ytdlpToolManager.getStatus();
+});
+ipcMain.handle("ytdlp:checkUpdate", (_event, force = false) => {
+  if (!ytdlpToolManager) {
+    throw new Error("yt-dlp tool manager is not ready.");
+  }
+  return ytdlpToolManager.checkForUpdate({ force: force === true });
+});
+ipcMain.handle("ytdlp:install", () => {
+  if (!ytdlpToolManager) {
+    throw new Error("yt-dlp tool manager is not ready.");
+  }
+  return ytdlpToolManager.install();
+});
+ipcMain.handle("ytdlp:update", () => {
+  if (!ytdlpToolManager) {
+    throw new Error("yt-dlp tool manager is not ready.");
+  }
+  return ytdlpToolManager.update();
+});
 ipcMain.handle("groq-key:status", () => groqKeyStore?.getStatus() || {
   stored: false,
   storageAvailable: false,
@@ -333,6 +464,46 @@ ipcMain.handle("backend:openJobsDir", async () => {
   const error = await shell.openPath(backendInfo.jobsDir);
   return error || true;
 });
+ipcMain.handle("backend:selectDownloadsDir", async () => {
+  if (process.env.YAVERSUB_DOWNLOADS_DIR) {
+    return {
+      ...backendInfo,
+      cancelled: true,
+      error: "YAVERSUB_DOWNLOADS_DIR environment override is active."
+    };
+  }
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "İndirme klasörü seç",
+    defaultPath: backendInfo.downloadsDir || defaultDownloadsDir(),
+    properties: ["openDirectory", "createDirectory"]
+  });
+  if (result.canceled || !result.filePaths[0]) {
+    return { ...backendInfo, cancelled: true };
+  }
+  writeSettings({
+    ...readSettings(),
+    downloadsDir: result.filePaths[0]
+  });
+  return restartBackend();
+});
+ipcMain.handle("backend:openDownloadsDir", async () => {
+  if (!backendInfo.downloadsDir) {
+    return false;
+  }
+  fs.mkdirSync(backendInfo.downloadsDir, { recursive: true });
+  const error = await shell.openPath(backendInfo.downloadsDir);
+  return error || true;
+});
+ipcMain.handle("downloads:openFile", async (_event, downloadId) => {
+  const target = resolveDownloadedFile(downloadId);
+  const error = await shell.openPath(target);
+  return error || true;
+});
+ipcMain.handle("downloads:showFile", (_event, downloadId) => {
+  const target = resolveDownloadedFile(downloadId);
+  shell.showItemInFolder(target);
+  return true;
+});
 ipcMain.handle("app:openExternal", (_event, url) => {
   if (typeof url === "string" && url.startsWith("http://127.0.0.1:")) {
     return shell.openExternal(url);
@@ -344,6 +515,13 @@ app.whenReady().then(async () => {
   groqKeyStore = createGroqKeyStore({
     safeStorage,
     platform: process.platform,
+    readSettings,
+    writeSettings
+  });
+  ytdlpToolManager = createYtDlpToolManager({
+    toolDir: path.join(app.getPath("userData"), "tools", "yt-dlp"),
+    platform: process.platform,
+    arch: process.arch,
     readSettings,
     writeSettings
   });

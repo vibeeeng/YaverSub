@@ -20,6 +20,10 @@ export default defineConfig({
       "/jobs": {
         target: backendTarget,
         changeOrigin: true
+      },
+      "/downloads": {
+        target: backendTarget,
+        changeOrigin: true
       }
     }
   },

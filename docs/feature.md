@@ -241,6 +241,25 @@ Basari kriterleri:
 - Subtitle editor temel segment listeleme/duzenleme/kaydetme akisini destekler; mevcut vanilla editorun tum ayrintili UX davranisini birebir tasima sonraki UI turundadir.
 - FastAPI `GET /desktop` route'u React build varsa desktop renderer'i servis eder; `GET /` mevcut vanilla UI olarak kalir.
 
+## Desktop yt-dlp Video Indirici
+
+Desktop React arayuzu, mevcut proje yuzeyinden ayri bir `Indirici` calisma alani sunar. Vanilla Web UI degismez.
+
+Basari kriterleri:
+
+- Kullanici yalnizca public HTTP/HTTPS tekil video URL'lerini onizleyebilir; private/loopback adresler, credentials, playlist, cookie ve hesap oturumu desteklenmez.
+- Kullanici `best_mp4`, `mp4_1080`, `mp4_720` veya `m4a` preset'lerinden tam olarak birini secer.
+- Baslangic ve bitis saniyesi birlikte ve video suresi icinde verilebilir; UI keyframe kaynakli yaklasik kesim notunu gosterir.
+- Renderer uzaktaki videoyu oynatmaz. Backend tarafindan public oldugu dogrulanan thumbnail yalnizca onizleme amaciyla gosterilebilir.
+- Varsayilan cikti klasoru `Documents/YaverSub/downloads` olur; kullanici klasoru secebilir ve acabilir.
+- Desktop once dogrulanmis uygulama-yonetimli yt-dlp kopyasini kullanir. Bu kopya yoksa sistem `PATH`'indeki executable'i bulur, sabit `--version` cagrisi ile dogrular, kaynagini ve gercek yolunu UI'da gosterir.
+- Sistem yt-dlp kopyasi YaverSub tarafindan degistirilmez veya guncellenmez. YaverSub-yonetimli kurulum ve guncelleme kullanicinin acik onayini gerektirir; bu kopya mevcut oldugunda sistem kopyasindan once gelir.
+- Uygulama-yonetimli yt-dlp icin acilis denetimi 24 saatlik cache kullanir ve otomatik guncelleme yapmaz.
+- Aktif indirme ilerlemesi bir saniyelik polling ile izlenir; kullanici iptal edebilir, basarisiz veya yarim kalmis kaydi yeniden deneyebilir.
+- Ayni anda yalnizca bir indirme aktif olabilir. Uygulama kapanirken aktif surec durdurulur ve kayit `interrupted` olur.
+- Tamamlanan MP4 dosyasi yeni bir YaverSub projesine kopyalanabilir; kaynak indirme tasinmaz veya silinmez. M4A icin proje import aksiyonu sunulmaz.
+- Indirme gecmisi, kaynak URL ve yerel ciktilar hassas kullanici verisidir ve public repoya alinmaz.
+
 ## MVP Disi
 
 - Kullanici hesabi

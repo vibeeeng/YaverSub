@@ -3,9 +3,65 @@ from pathlib import Path
 
 RENDERER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "main.jsx"
 RENDERER_STYLE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "styles.css"
+DOWNLOADER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "downloader.jsx"
 MAIN_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "main" / "main.js"
 PRELOAD_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "preload" / "preload.js"
 WEB_SOURCE = Path(__file__).resolve().parents[1] / "app" / "static" / "index.html"
+README_SOURCE = Path(__file__).resolve().parents[1] / "README.md"
+FEATURE_SOURCE = Path(__file__).resolve().parents[1] / "docs" / "feature.md"
+TECH_SOURCE = Path(__file__).resolve().parents[1] / "docs" / "tech.md"
+NOTICES_SOURCE = Path(__file__).resolve().parents[1] / "THIRD_PARTY_NOTICES.md"
+
+
+def test_desktop_downloader_workspace_has_approved_states_and_actions():
+    source = DOWNLOADER_SOURCE.read_text(encoding="utf-8")
+
+    assert "export function DownloaderWorkspace" in source
+    assert "En iyi kalite · MP4" in source
+    assert "En fazla 1080p · MP4" in source
+    assert "En fazla 720p · MP4" in source
+    assert "Ses · M4A" in source
+    assert "Belirli aralığı indir" in source
+    assert "Güncellemeleri denetle" in source
+    assert "YaverSub projesi oluştur" in source
+    assert 'record.preset !== "m4a"' in source
+    assert "window.yaversub.installYtDlp" in source
+    assert "window.yaversub.updateYtDlp" in source
+    assert 'status.source === "system"' in source
+    assert "Sistem yt-dlp" in source
+    assert 'status?.source === "managed"' in source
+    assert "/downloads/preview" in source
+    assert "/cancel" in source
+    assert "/retry" in source
+
+
+def test_desktop_navigation_mounts_downloader_outside_edit_routes():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    style = RENDERER_STYLE.read_text(encoding="utf-8")
+
+    assert 'import { DownloaderWorkspace } from "./downloader.jsx"' in source
+    assert ">Projeler<" in source
+    assert ">İndirici<" in source
+    assert 'activeTab === "downloader"' in source
+    assert "apiBaseUrl={apiBaseUrl}" in source
+    assert "backendReady={backendReady}" in source
+    assert "languages={languages}" in source
+    assert "translationModels={translationModels}" in source
+    assert "onProjectCreated={handleDownloadedProjectCreated}" in source
+    assert source.index('if (route.view === "edit")') < source.index(
+        'activeTab === "downloader"'
+    )
+
+    for class_name in (
+        ".modeSwitch",
+        ".downloaderShell",
+        ".downloaderSidebar",
+        ".downloaderWorkspace",
+        ".downloadPreviewCard",
+        ".downloadProgress",
+    ):
+        assert class_name in style
+    assert "@media (max-width: 900px)" in style
 
 
 def test_subtitle_preview_tracks_video_metadata():
@@ -246,3 +302,26 @@ def test_electron_groq_key_onboarding_uses_secure_ipc_and_never_prefills_the_key
     assert 'ipcRenderer.invoke("groq-key:status")' in preload_source
     assert 'ipcRenderer.invoke("groq-key:save", apiKey)' in preload_source
     assert 'ipcRenderer.invoke("groq-key:remove")' in preload_source
+
+
+def test_downloader_documentation_covers_user_flow_security_and_licensing():
+    combined_user_docs = (
+        README_SOURCE.read_text(encoding="utf-8")
+        + FEATURE_SOURCE.read_text(encoding="utf-8")
+    )
+    tech = TECH_SOURCE.read_text(encoding="utf-8")
+    notices = NOTICES_SOURCE.read_text(encoding="utf-8")
+
+    assert "Documents/YaverSub/downloads" in combined_user_docs
+    for preset in ("best_mp4", "mp4_1080", "mp4_720", "m4a"):
+        assert preset in combined_user_docs
+    assert "public" in combined_user_docs.lower()
+    assert "cookie" in combined_user_docs.lower()
+
+    assert "YAVERSUB_YTDLP_PATH" in tech
+    assert "YAVERSUB_DOWNLOADS_DIR" in tech
+    assert "YAVERSUB_DOWNLOAD_STATE_DIR" in tech
+
+    assert "yt-dlp" in notices
+    assert "Unlicense" in notices
+    assert "THIRD_PARTY_LICENSES.txt" in notices

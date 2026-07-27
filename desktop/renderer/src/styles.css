@@ -2143,3 +2143,592 @@ textarea {
   }
 
 }
+
+.modeSwitch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  border: 1px solid rgba(248, 241, 231, 0.18);
+  border-radius: 8px;
+  padding: 4px;
+}
+
+.modeSwitch button {
+  min-height: 34px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dark-muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.modeSwitch button:hover,
+.modeSwitch button:focus-visible {
+  background: rgba(248, 241, 231, 0.08);
+  color: var(--dark-ink);
+  outline: none;
+}
+
+.modeSwitch button.active {
+  background: var(--accent);
+  color: var(--sidebar-deep);
+}
+
+.modeHelp {
+  max-width: 26ch;
+  margin: 0;
+  color: var(--dark-muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.appShell.downloaderMode {
+  grid-template-columns: 210px minmax(0, 1fr);
+}
+
+.downloaderShell {
+  display: grid;
+  min-width: 0;
+  min-height: 100vh;
+  grid-template-columns: 260px minmax(0, 1fr);
+  background: var(--page);
+}
+
+.downloaderSidebar {
+  min-width: 0;
+  border-right: 1px solid var(--line);
+  background: var(--render);
+  color: var(--ink);
+  padding: 20px 16px;
+}
+
+.downloaderDirectory,
+.downloadHistory {
+  display: grid;
+  gap: 12px;
+}
+
+.downloaderDirectory {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.downloaderDirectory strong,
+.downloadHistoryHeading strong {
+  font-size: 13px;
+}
+
+.downloaderDirectory p {
+  max-width: 100%;
+  margin: 5px 0 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.downloaderDirectoryActions,
+.toolStatusActions,
+.downloadRecordActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.downloaderDirectoryActions .ghostButton,
+.toolStatus .ghostButton,
+.downloadRecordActions .ghostButton {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.downloadHistory {
+  margin-top: 18px;
+}
+
+.downloadHistoryHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.downloadHistoryHeading span {
+  min-width: 24px;
+  border-radius: 999px;
+  background: rgba(15, 61, 58, 0.1);
+  color: var(--sidebar);
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 850;
+  text-align: center;
+}
+
+.downloadHistoryList {
+  display: grid;
+  gap: 5px;
+}
+
+.downloadHistoryItem {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  padding: 9px 10px;
+  text-align: left;
+}
+
+.downloadHistoryItem span,
+.downloadHistoryItem small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.downloadHistoryItem span {
+  font-size: 12px;
+  font-weight: 780;
+}
+
+.downloadHistoryItem small {
+  color: var(--ink-soft);
+  font-size: 11px;
+}
+
+.downloadHistoryItem:hover,
+.downloadHistoryItem:focus-visible {
+  background: rgba(15, 61, 58, 0.08);
+  outline: none;
+}
+
+.downloadHistoryItem.selected {
+  background: var(--sidebar);
+  color: var(--dark-ink);
+}
+
+.downloadHistoryItem.selected small {
+  color: var(--dark-muted);
+}
+
+.downloadEmptyCopy {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.downloaderWorkspace {
+  min-width: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: 28px clamp(24px, 4vw, 56px) 48px;
+}
+
+.downloaderHeader {
+  max-width: 74ch;
+  margin-bottom: 20px;
+}
+
+.downloaderHeader h1,
+.downloadPreviewBody h2,
+.downloadProgressHeading h2,
+.downloadProjectForm h3 {
+  margin: 0;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.downloaderHeader h1 {
+  font-size: 28px;
+  letter-spacing: -0.02em;
+}
+
+.downloaderHeader p {
+  margin: 8px 0 0;
+  color: var(--ink-soft);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.toolStatus {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  max-width: 900px;
+  border: 1px solid rgba(15, 61, 58, 0.24);
+  border-radius: 10px;
+  background: rgba(102, 209, 178, 0.1);
+  padding: 14px 16px;
+}
+
+.toolStatus.error {
+  border-color: rgba(184, 75, 75, 0.35);
+  background: rgba(184, 75, 75, 0.08);
+  color: var(--bad);
+}
+
+.toolStatus strong {
+  color: var(--ink);
+}
+
+.toolStatus p {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.toolStatus .primarySmall,
+.downloadRecordActions .primarySmall {
+  background: var(--sidebar);
+  color: var(--dark-ink);
+}
+
+.skeletonLine {
+  color: var(--ink-soft);
+}
+
+.downloaderNotice {
+  max-width: 900px;
+  margin-top: 14px;
+  border-radius: 8px;
+  background: rgba(15, 61, 58, 0.1);
+  color: var(--sidebar);
+  padding: 11px 13px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.downloaderNotice.error,
+.downloadError {
+  background: rgba(184, 75, 75, 0.1);
+  color: #8f3434;
+}
+
+.downloadUrlForm {
+  display: grid;
+  gap: 8px;
+  max-width: 900px;
+  margin-top: 24px;
+}
+
+.downloadUrlForm > label,
+.downloadPreviewCard label,
+.downloadProjectForm label {
+  color: var(--ink-soft);
+}
+
+.downloadUrlForm > div {
+  display: flex;
+  gap: 10px;
+}
+
+.downloadUrlForm input,
+.downloadPreviewCard input,
+.downloadPreviewCard select,
+.downloadProjectForm input,
+.downloadProjectForm select {
+  min-height: 40px;
+  border-color: var(--line);
+  background: #fffdf9;
+  color: var(--ink);
+}
+
+.downloadUrlForm input::placeholder,
+.downloadPreviewCard input::placeholder,
+.downloadProjectForm input::placeholder {
+  color: #6b736f;
+}
+
+.downloadUrlForm input:focus,
+.downloadPreviewCard input:focus,
+.downloadPreviewCard select:focus,
+.downloadProjectForm input:focus,
+.downloadProjectForm select:focus {
+  border-color: var(--sidebar);
+  box-shadow: 0 0 0 3px rgba(15, 61, 58, 0.13);
+}
+
+.downloadUrlForm .primaryButton,
+.downloadPreviewCard .primaryButton,
+.downloadProjectForm .primaryButton {
+  background: var(--sidebar);
+  color: var(--dark-ink);
+}
+
+.downloadUrlForm > div .primaryButton {
+  width: auto;
+  min-width: 112px;
+}
+
+.downloadUrlForm small {
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.downloadPreviewCard {
+  display: grid;
+  grid-template-columns: minmax(220px, 38%) minmax(0, 1fr);
+  gap: 20px;
+  max-width: 900px;
+  margin-top: 22px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf9;
+  padding: 16px;
+}
+
+.downloadThumbnail,
+.downloadThumbnailPlaceholder {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.downloadThumbnailPlaceholder {
+  display: grid;
+  place-items: center;
+  background: var(--render);
+  color: var(--ink-soft);
+  font-weight: 800;
+}
+
+.downloadPreviewBody {
+  display: grid;
+  align-content: start;
+  gap: 13px;
+}
+
+.downloadPreviewMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.downloadPreviewBody h2,
+.downloadProgressHeading h2 {
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.downloadRangeToggle {
+  color: var(--ink) !important;
+}
+
+.downloadRangeFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.downloadRangeFields p {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.downloadProgress {
+  display: grid;
+  gap: 15px;
+  max-width: 900px;
+  margin-top: 22px;
+  border-radius: 12px;
+  background: var(--workflow);
+  color: var(--dark-ink);
+  padding: 20px;
+}
+
+.downloadProgress.status-completed {
+  background: var(--sidebar);
+}
+
+.downloadProgress.status-failed,
+.downloadProgress.status-cancelled,
+.downloadProgress.status-interrupted {
+  background: #633342;
+}
+
+.downloadProgressHeading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.downloadProgressHeading span {
+  color: rgba(248, 241, 231, 0.74);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.downloadProgressHeading h2 {
+  margin-top: 4px;
+  color: var(--dark-ink);
+}
+
+.downloadProgressHeading > strong {
+  color: var(--accent);
+  font-size: 22px;
+}
+
+.downloadProgressTrack {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(248, 241, 231, 0.14);
+}
+
+.downloadProgressTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 180ms ease-out;
+}
+
+.downloadProgressMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  color: rgba(248, 241, 231, 0.76);
+  font-size: 12px;
+}
+
+.downloadError {
+  margin: 0;
+  border-radius: 7px;
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+
+.downloadProgress .ghostButton {
+  border-color: rgba(248, 241, 231, 0.28);
+  color: var(--dark-ink);
+}
+
+.downloadProgress .ghostButton:hover,
+.downloadProgress .ghostButton:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.downloadProgress .ghostButton.danger {
+  color: #ffd0d0;
+}
+
+.downloadProjectForm {
+  display: grid;
+  gap: 13px;
+  margin-top: 6px;
+  border-radius: 10px;
+  background: var(--page);
+  color: var(--ink);
+  padding: 16px;
+}
+
+.downloadProjectForm h3 {
+  font-size: 17px;
+}
+
+.downloadProjectColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.downloadTargetLanguages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.downloadTargetLanguages legend {
+  color: var(--ink-soft);
+  padding: 0 5px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.downloadTargetLanguages label {
+  min-width: 110px;
+  color: var(--ink);
+}
+
+@media (max-width: 1180px) {
+  .appShell.downloaderMode {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+
+  .downloaderShell {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .downloaderWorkspace {
+    padding-inline: 24px;
+  }
+}
+
+@media (max-width: 900px) {
+  .appShell.downloaderMode,
+  .downloaderShell {
+    grid-template-columns: 1fr;
+  }
+
+  .downloaderMode .sidebar {
+    min-height: auto;
+  }
+
+  .downloaderSidebar {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .downloaderWorkspace {
+    max-height: none;
+  }
+
+  .downloadPreviewCard {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .downloadUrlForm > div,
+  .toolStatus,
+  .downloadProgressHeading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .downloadUrlForm > div .primaryButton {
+    width: 100%;
+  }
+
+  .downloadRangeFields,
+  .downloadProjectColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downloadProgressTrack span {
+    transition: none;
+  }
+}

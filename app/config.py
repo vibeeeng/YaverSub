@@ -12,6 +12,19 @@ load_dotenv()
 class Settings(BaseModel):
     groq_api_key: str | None = Field(default_factory=lambda: getenv("GROQ_API_KEY"))
     jobs_dir: Path = Field(default_factory=lambda: Path(getenv("JOBS_DIR", "./jobs")))
+    ytdlp_path: Path = Field(
+        default_factory=lambda: Path(getenv("YAVERSUB_YTDLP_PATH", "yt-dlp"))
+    )
+    downloads_dir: Path = Field(
+        default_factory=lambda: Path(
+            getenv("YAVERSUB_DOWNLOADS_DIR", "./downloads")
+        )
+    )
+    download_state_dir: Path = Field(
+        default_factory=lambda: Path(
+            getenv("YAVERSUB_DOWNLOAD_STATE_DIR", "./downloads-state")
+        )
+    )
     chunk_duration_seconds: int = Field(default_factory=lambda: int(getenv("CHUNK_DURATION_SECONDS", "240")))
     chunk_overlap_seconds: int = Field(default_factory=lambda: int(getenv("CHUNK_OVERLAP_SECONDS", "3")))
     max_upload_mb: int = Field(default_factory=lambda: int(getenv("MAX_UPLOAD_MB", "2000")))
@@ -50,4 +63,6 @@ class Settings(BaseModel):
 def get_settings() -> Settings:
     settings = Settings()
     settings.jobs_dir.mkdir(parents=True, exist_ok=True)
+    settings.downloads_dir.mkdir(parents=True, exist_ok=True)
+    settings.download_state_dir.mkdir(parents=True, exist_ok=True)
     return settings

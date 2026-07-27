@@ -29,6 +29,7 @@ import {
   AlertTriangle,
   Maximize
 } from "lucide-react";
+import { DownloaderWorkspace } from "./downloader.jsx";
 import "./styles.css";
 
 const languages = [
@@ -1680,8 +1681,15 @@ function App() {
     return "Render hazır";
   }
 
+  function handleDownloadedProjectCreated(job) {
+    setActiveJob(job);
+    refreshJobs();
+    setActiveTab("project");
+    setJobHash(job.job_id);
+  }
+
   return (
-    <div className="appShell">
+    <div className={`appShell ${activeTab === "downloader" ? "downloaderMode" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
           <div className="brandMark">YS</div>
@@ -1691,6 +1699,25 @@ function App() {
           </div>
         </div>
 
+        <div className="modeSwitch" aria-label="Çalışma alanı">
+          <button
+            className={activeTab === "project" ? "active" : ""}
+            type="button"
+            onClick={() => setActiveTab("project")}
+          >
+            <span>Projeler</span>
+          </button>
+          <button
+            className={activeTab === "downloader" ? "active" : ""}
+            type="button"
+            onClick={() => setActiveTab("downloader")}
+          >
+            <span>İndirici</span>
+          </button>
+        </div>
+
+        {activeTab === "project" ? (
+          <>
         <form className="uploadPanel" onSubmit={submitJob}>
           <label>
             Proje adi
@@ -1899,8 +1926,24 @@ function App() {
             </button>
           )}
         </div>
+          </>
+        ) : (
+          <p className="modeHelp">
+            Bağlantı önizleme, indirme geçmişi ve yt-dlp yönetimi sağdaki
+            çalışma alanında.
+          </p>
+        )}
       </aside>
 
+      {activeTab === "downloader" ? (
+        <DownloaderWorkspace
+          apiBaseUrl={apiBaseUrl}
+          backendReady={backendReady}
+          languages={languages}
+          translationModels={translationModels}
+          onProjectCreated={handleDownloadedProjectCreated}
+        />
+      ) : (
       <main className="workspace">
         <section className="jobHero">
           <div className="jobHeroContent">
@@ -2156,6 +2199,7 @@ function App() {
           </div>
         </section>
       </main>
+      )}
       {groqKeyDialog}
     </div>
   );

@@ -64,6 +64,21 @@ Desktop arayuz icin ek kararlar:
 - Dev server proxy `/health` ve `/jobs` isteklerini `YAVERSUB_BACKEND_URL` veya varsayilan `http://127.0.0.1:8000` hedefe yonlendirebilir. Electron icinde renderer dinamik backend URL bilgisini preload koprusunden alir ve bu bilgi hazir olmadan API istekleri baslatmaz; tarayicida dogrudan `/desktop` acilirsa mevcut origin fallback olarak kullanilir.
 - Electron dev modunda Vite renderer origin'i ile random FastAPI backend portu farkli oldugu icin backend yalnizca `localhost` ve `127.0.0.1` loopback origin'lerine CORS izni verir.
 
+## yt-dlp Downloader Architecture
+
+Indirici Electron, FastAPI ve React katmanlarini mevcut sorumluluk sinirlarinda kullanir:
+
+- Electron main process resmi yt-dlp stable GitHub release metadata'sini denetler, desteklenen platform asset'ini ve `SHA2-256SUMS` checksum'unu indirir, SHA-256 dogrulamasindan sonra staged dosyayi calistirarak surumunu kontrol eder ve atomik swap yapar. Basarisiz swap eski executable'a geri doner.
+- Executable cozumleme sirasi uygulama-yonetimli kopya, ardindan sistem `PATH` fallback'idir. PATH girdileri shell kullanmadan taranir, bulunan gercek dosya yolu mevcut zaman sinirli `--version` kontrolunden gecer ve kaynak/yol status payload'inda doner.
+- Sistem fallback'i salt-okunur kabul edilir: install/update yalnizca `userData/tools/yt-dlp` altindaki uygulama-yonetimli hedefe yazar ve sistem executable'ini hicbir zaman silmez, tasimaz veya overwrite etmez.
+- Otomatik denetim 24 saat cache'lidir. Kurulum ve guncelleme yalnizca dar preload IPC metotlari uzerinden ve kullanicinin acik onayiyla baslatilir; sessiz otomatik update yoktur.
+- Electron backend child process'ine secilen dogrulanmis yt-dlp yolunu `YAVERSUB_YTDLP_PATH` olarak, ayrica `YAVERSUB_DOWNLOADS_DIR` ve `YAVERSUB_DOWNLOAD_STATE_DIR` yollarini aktarir. Download varsayilanlari `Documents/YaverSub/downloads` ve `userData/downloads` kokleridir.
+- FastAPI `/downloads` router'i preview, olusturma, listeleme, durum, iptal, retry ve proje import endpoint'lerini saglar. Proje import'u tamamlanmis MP4'u mevcut `JobStore` ve `Pipeline` akisina kopyalayarak ekler.
+- yt-dlp `shell=False` ile, `--no-config` ve `--no-playlist` zorlamalariyla calisir. Preset format selector'lari backend'de sabittir; renderer serbest komut argumani gonderemez.
+- URL dogrulamasi scheme, credentials, DNS ve cozumlenen tum IP'lerin global olmasini kontrol eder. Preview thumbnail URL'si de ayni public-ag kuralindan gecmeden renderer'a donmez.
+- Kayitlar `YAVERSUB_DOWNLOAD_STATE_DIR` altinda UUID adli JSON dosyalarina atomik yazilir. Startup aktif kayitlari `interrupted` yapar; `.part` dosyalari korunur ve retry kaldigi yerden devam edebilir.
+- Dosya acma IPC'leri yalnizca tamamlanmis kaydin gercek yolunu state'ten okur ve yolun aktif download kokunde kaldigini dogrular.
+
 ## Groq API
 
 Groq iki ayri amacla kullanilir:
@@ -170,7 +185,7 @@ Render v1 encoder karari:
 
 ## Dosya Sistemi
 
-Tum job verileri local `JOBS_DIR` altinda saklanir. `JOBS_DIR`, izin verilen proje depolama kokudur; Desktop gibi baska bir kok istenirse `.env` icinde bu degere mutlak path verilir.
+Tum job verileri local `JOBS_DIR` altinda saklanir. `JOBS_DIR`, izin verilen proje depolama kokudur; Desktop gibi baska bir kok istenirse `.env` icinde bu degere mutlak path verilir. Indirilen medya `YAVERSUB_DOWNLOADS_DIR`, indirme kayitlari `YAVERSUB_DOWNLOAD_STATE_DIR` altinda birbirinden ayri tutulur.
 
 Kurallar:
 

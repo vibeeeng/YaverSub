@@ -1,6 +1,11 @@
 .venv/
 jobs/
 home/
+downloads/
+downloads-state/
+tools/
+*.part
+*.ytdl
 node_modules/.cache/
 __pycache__/
 .pytest_cache/
