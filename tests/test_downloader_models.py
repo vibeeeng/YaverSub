@@ -56,6 +56,19 @@ def test_range_requires_order_and_known_duration_bound():
         validate_download_range(8, 31, 30)
 
 
+def test_range_accepts_explicit_media_end():
+    assert validate_download_range(75.25, None, 120, True) == (75.25, None)
+
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [(None, None), (75, 90), (120, None)],
+)
+def test_range_rejects_invalid_media_end_combinations(start, end):
+    with pytest.raises(ValueError):
+        validate_download_range(start, end, 120, True)
+
+
 def test_output_path_must_stay_inside_downloads_dir(tmp_path):
     downloads = tmp_path / "downloads"
     downloads.mkdir()

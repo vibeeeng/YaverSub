@@ -237,6 +237,7 @@ class DownloaderService:
                 request.start_seconds,
                 request.end_seconds,
                 preview.duration,
+                request.end_at_media_end,
             )
             normalized_request = request.model_copy(
                 update={

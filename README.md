@@ -185,7 +185,7 @@ Desktop uygulamadaki `Indirici` sekmesi public bir HTTP/HTTPS video adresini onc
 - `mp4_720`: En fazla 720p, MP4
 - `m4a`: Yalnizca ses, M4A
 
-Baslangic ve bitis saniyesi birlikte verilerek istege bagli bir aralik indirilebilir. Kesim, hiz icin keyframe sinirlarina kayabilir. Ilerleme ekrandan izlenebilir; aktif indirme iptal edilebilir, yarim kalan veya basarisiz kayit yeniden denenebilir.
+Istege bagli indirme araligi baslangic ve bitis icin ayri dakika, saniye ve milisaniye alanlariyla girilir. Bitiste `Videonun sonuna kadar` secilirse yt-dlp acik uclu `*baslangic-inf` araligini kullanir. Kesim, hiz icin keyframe sinirlarina kayabilir; milisaniye girisi kesin kare garantisi vermez. Ilerleme ekrandan izlenebilir; aktif indirme iptal edilebilir, yarim kalan veya basarisiz kayit yeniden denenebilir.
 
 Indirilen dosyalar varsayilan olarak `Documents/YaverSub/downloads` altinda tutulur. Kullanici bu klasoru degistirebilir veya sistem dosya yoneticisinde acabilir. Tamamlanan MP4 kayitlari yeni bir YaverSub projesine kopyalanabilir; M4A kayitlari proje girdisi olarak kullanilmaz.
 

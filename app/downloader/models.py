@@ -55,6 +55,7 @@ class DownloadCreateRequest(BaseModel):
     preset: DownloadPreset
     start_seconds: float | None = Field(default=None, ge=0)
     end_seconds: float | None = Field(default=None, ge=0)
+    end_at_media_end: bool = False
 
 
 class DownloadProjectRequest(BaseModel):
@@ -77,6 +78,7 @@ class DownloadRecord(BaseModel):
     thumbnail_url: str | None = None
     start_seconds: float | None = None
     end_seconds: float | None = None
+    end_at_media_end: bool = False
     output_path: str | None = None
     error_code: str | None = None
     error_detail: str | None = None
@@ -106,6 +108,7 @@ class DownloadRecordView(BaseModel):
     thumbnail_url: str | None = None
     start_seconds: float | None = None
     end_seconds: float | None = None
+    end_at_media_end: bool = False
     output_name: str | None = None
     error_code: str | None = None
     error_detail: str | None = None

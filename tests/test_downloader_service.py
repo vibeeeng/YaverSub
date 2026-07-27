@@ -3,6 +3,7 @@ import json
 
 import pytest
 
+from app.downloader.commands import build_download_args
 from app.downloader.models import (
     DownloadCreateRequest,
     DownloadPreview,
@@ -188,6 +189,23 @@ def test_postprocess_progress_changes_phase(service_harness):
     completed = service_harness.store.get(record.download_id)
     assert completed.status is DownloadStatus.COMPLETED
     assert completed.progress.phase == "completed"
+
+
+def test_open_ended_download_uses_infinite_section_end(service_harness):
+    record = service_harness.create_record("mp4_720")
+    record.start_seconds = 75.25
+    record.end_seconds = None
+    record.end_at_media_end = True
+
+    args = build_download_args(
+        service_harness.service.ytdlp_path,
+        record,
+        service_harness.downloads_dir,
+        None,
+    )
+
+    section_index = args.index("--download-sections")
+    assert args[section_index + 1] == "*75.25-inf"
 
 
 def test_second_active_download_is_rejected(service_harness):

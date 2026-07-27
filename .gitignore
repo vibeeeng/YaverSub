@@ -34,7 +34,7 @@ secrets*.json
 
 # Local-only project references containing source-machine paths.
 /index.json
-/docs/architecture.md
+/docs/
 
 # Generated media and pipeline outputs.
 *.wav

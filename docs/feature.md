@@ -249,7 +249,8 @@ Basari kriterleri:
 
 - Kullanici yalnizca public HTTP/HTTPS tekil video URL'lerini onizleyebilir; private/loopback adresler, credentials, playlist, cookie ve hesap oturumu desteklenmez.
 - Kullanici `best_mp4`, `mp4_1080`, `mp4_720` veya `m4a` preset'lerinden tam olarak birini secer.
-- Baslangic ve bitis saniyesi birlikte ve video suresi icinde verilebilir; UI keyframe kaynakli yaklasik kesim notunu gosterir.
+- Baslangic ve bitis dakika, saniye ve milisaniye alanlariyla girilebilir. Dakika negatif olamaz; saniye `0..59`, milisaniye `0..999` araligindadir.
+- Bitis icin `Videonun sonuna kadar` secilebilir; bu durumda bitis alanlari pasif olur ve acik uclu yt-dlp araligi kullanilir. UI keyframe kaynakli yaklasik kesim notunu gosterir.
 - Renderer uzaktaki videoyu oynatmaz. Backend tarafindan public oldugu dogrulanan thumbnail yalnizca onizleme amaciyla gosterilebilir.
 - Varsayilan cikti klasoru `Documents/YaverSub/downloads` olur; kullanici klasoru secebilir ve acabilir.
 - Desktop once dogrulanmis uygulama-yonetimli yt-dlp kopyasini kullanir. Bu kopya yoksa sistem `PATH`'indeki executable'i bulur, sabit `--version` cagrisi ile dogrular, kaynagini ve gercek yolunu UI'da gosterir.

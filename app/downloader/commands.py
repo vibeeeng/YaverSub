@@ -64,11 +64,16 @@ def build_download_args(
         args.extend(["-x", "--audio-format", "m4a"])
     else:
         args.extend(["--merge-output-format", "mp4"])
-    if record.start_seconds is not None and record.end_seconds is not None:
+    if record.start_seconds is not None and (
+        record.end_seconds is not None or record.end_at_media_end
+    ):
+        section_end = (
+            "inf" if record.end_at_media_end else str(record.end_seconds)
+        )
         args.extend(
             [
                 "--download-sections",
-                f"*{record.start_seconds}-{record.end_seconds}",
+                f"*{record.start_seconds}-{section_end}",
             ]
         )
     return [*args, record.url]

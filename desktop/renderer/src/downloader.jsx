@@ -10,6 +10,26 @@ const presets = [
 const activeStatuses = new Set(["created", "downloading", "postprocessing"]);
 const retryableStatuses = new Set(["failed", "cancelled", "interrupted"]);
 
+function emptyTimeParts() {
+  return { minutes: "0", seconds: "0", milliseconds: "0" };
+}
+
+function timePartsToSeconds(parts) {
+  const values = [parts.minutes, parts.seconds, parts.milliseconds];
+  if (values.some((value) => !/^\d+$/.test(String(value)))) {
+    return null;
+  }
+  const [minutes, seconds, milliseconds] = values.map(Number);
+  if (
+    !Number.isSafeInteger(minutes) ||
+    seconds > 59 ||
+    milliseconds > 999
+  ) {
+    return null;
+  }
+  return minutes * 60 + seconds + milliseconds / 1000;
+}
+
 async function readError(response) {
   try {
     const payload = await response.json();
@@ -267,30 +287,38 @@ function PreviewCard({
         </label>
         {rangeEnabled ? (
           <div className="downloadRangeFields">
-            <label>
-              Başlangıç (saniye)
-              <input
-                min="0"
-                step="0.1"
-                type="number"
-                value={range.start}
-                onChange={(event) =>
-                  setRange((current) => ({ ...current, start: event.target.value }))
-                }
-              />
-            </label>
-            <label>
-              Bitiş (saniye)
-              <input
-                min="0"
-                step="0.1"
-                type="number"
+            <TimeFields
+              disabled={disabled}
+              label="Başlangıç"
+              value={range.start}
+              onChange={(start) =>
+                setRange((current) => ({ ...current, start }))
+              }
+            />
+            <div className="downloadEndRange">
+              <TimeFields
+                disabled={disabled || range.endAtMediaEnd}
+                label="Bitiş"
                 value={range.end}
-                onChange={(event) =>
-                  setRange((current) => ({ ...current, end: event.target.value }))
+                onChange={(end) =>
+                  setRange((current) => ({ ...current, end }))
                 }
               />
-            </label>
+              <label className="checkboxLine downloadEndToggle">
+                <input
+                  checked={range.endAtMediaEnd}
+                  disabled={disabled}
+                  type="checkbox"
+                  onChange={(event) =>
+                    setRange((current) => ({
+                      ...current,
+                      endAtMediaEnd: event.target.checked
+                    }))
+                  }
+                />
+                Videonun sonuna kadar
+              </label>
+            </div>
             <p>
               Kesim noktaları en yakın anahtar kareye hizalanabilir; sonuç kare
               hassasiyetinde olmayabilir.
@@ -307,6 +335,37 @@ function PreviewCard({
         </button>
       </div>
     </section>
+  );
+}
+
+function TimeFields({ label, value, onChange, disabled }) {
+  const fields = [
+    { key: "minutes", label: "Dakika", max: undefined },
+    { key: "seconds", label: "Saniye", max: 59 },
+    { key: "milliseconds", label: "Milisaniye", max: 999 }
+  ];
+  return (
+    <fieldset className="downloadTimeGroup" disabled={disabled}>
+      <legend>{label}</legend>
+      <div className="downloadTimeFields">
+        {fields.map((field) => (
+          <label key={field.key}>
+            {field.label}
+            <input
+              inputMode="numeric"
+              max={field.max}
+              min="0"
+              step="1"
+              type="number"
+              value={value[field.key]}
+              onChange={(event) =>
+                onChange({ ...value, [field.key]: event.target.value })
+              }
+            />
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }
 
@@ -546,7 +605,11 @@ export function DownloaderWorkspace({
   const [preview, setPreview] = useState(null);
   const [preset, setPreset] = useState("best_mp4");
   const [rangeEnabled, setRangeEnabled] = useState(false);
-  const [range, setRange] = useState({ start: "", end: "" });
+  const [range, setRange] = useState({
+    start: emptyTimeParts(),
+    end: emptyTimeParts(),
+    endAtMediaEnd: false
+  });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -702,6 +765,7 @@ export function DownloaderWorkspace({
 
   async function previewUrl(event) {
     event.preventDefault();
+    setRecord(null);
     setBusy(true);
     setError("");
     setNotice("");
@@ -723,16 +787,22 @@ export function DownloaderWorkspace({
     let startSeconds = null;
     let endSeconds = null;
     if (rangeEnabled) {
-      startSeconds = Number(range.start);
-      endSeconds = Number(range.end);
+      startSeconds = timePartsToSeconds(range.start);
+      endSeconds = range.endAtMediaEnd
+        ? null
+        : timePartsToSeconds(range.end);
       if (
-        !Number.isFinite(startSeconds) ||
-        !Number.isFinite(endSeconds) ||
-        startSeconds < 0 ||
-        endSeconds <= startSeconds ||
-        (Number.isFinite(preview?.duration) && endSeconds > preview.duration + 0.001)
+        startSeconds === null ||
+        (!range.endAtMediaEnd && endSeconds === null) ||
+        (!range.endAtMediaEnd && endSeconds <= startSeconds) ||
+        (Number.isFinite(preview?.duration) &&
+          (range.endAtMediaEnd
+            ? startSeconds >= preview.duration
+            : endSeconds > preview.duration + 0.001))
       ) {
-        setError("Aralık için 0 ≤ başlangıç < bitiş olmalı ve süre aşılmamalı.");
+        setError(
+          "Dakika, saniye ve milisaniye alanlarını kontrol edin; başlangıç bitişten önce olmalı ve video süresi aşılmamalı."
+        );
         return;
       }
     }
@@ -745,7 +815,8 @@ export function DownloaderWorkspace({
           url: preview.url,
           preset,
           start_seconds: startSeconds,
-          end_seconds: endSeconds
+          end_seconds: endSeconds,
+          end_at_media_end: range.endAtMediaEnd && rangeEnabled
         })
       });
       setRecord(created);

@@ -75,6 +75,7 @@ Indirici Electron, FastAPI ve React katmanlarini mevcut sorumluluk sinirlarinda 
 - Electron backend child process'ine secilen dogrulanmis yt-dlp yolunu `YAVERSUB_YTDLP_PATH` olarak, ayrica `YAVERSUB_DOWNLOADS_DIR` ve `YAVERSUB_DOWNLOAD_STATE_DIR` yollarini aktarir. Download varsayilanlari `Documents/YaverSub/downloads` ve `userData/downloads` kokleridir.
 - FastAPI `/downloads` router'i preview, olusturma, listeleme, durum, iptal, retry ve proje import endpoint'lerini saglar. Proje import'u tamamlanmis MP4'u mevcut `JobStore` ve `Pipeline` akisina kopyalayarak ekler.
 - yt-dlp `shell=False` ile, `--no-config` ve `--no-playlist` zorlamalariyla calisir. Preset format selector'lari backend'de sabittir; renderer serbest komut argumani gonderemez.
+- Renderer dakika/saniye/milisaniye alanlarini decimal saniyeye cevirir. Bounded aralik `*start-end`, explicit `end_at_media_end=true` ise resmi yt-dlp acik uclu sozdizimi `*start-inf` olarak komuta eklenir; `null` bitis tek basina acik uclu anlamina gelmez.
 - URL dogrulamasi scheme, credentials, DNS ve cozumlenen tum IP'lerin global olmasini kontrol eder. Preview thumbnail URL'si de ayni public-ag kuralindan gecmeden renderer'a donmez.
 - Kayitlar `YAVERSUB_DOWNLOAD_STATE_DIR` altinda UUID adli JSON dosyalarina atomik yazilir. Startup aktif kayitlari `interrupted` yapar; `.part` dosyalari korunur ve retry kaldigi yerden devam edebilir.
 - Dosya acma IPC'leri yalnizca tamamlanmis kaydin gercek yolunu state'ten okur ve yolun aktif download kokunde kaldigini dogrular.

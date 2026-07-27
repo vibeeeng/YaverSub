@@ -59,6 +59,7 @@ class DownloadStore:
             thumbnail_url=preview.thumbnail_url,
             start_seconds=request.start_seconds,
             end_seconds=request.end_seconds,
+            end_at_media_end=request.end_at_media_end,
             created_at=now,
             updated_at=now,
         )

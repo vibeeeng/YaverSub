@@ -35,7 +35,19 @@ def validate_download_range(
     start: float | None,
     end: float | None,
     duration: float | None,
+    end_at_media_end: bool = False,
 ) -> tuple[float | None, float | None]:
+    if end_at_media_end:
+        if start is None or end is not None:
+            raise ValueError(
+                "Open-ended range requires a start time and no end time"
+            )
+        start_value = float(start)
+        if start_value < 0:
+            raise ValueError("Download range start must be nonnegative")
+        if duration is not None and start_value >= duration:
+            raise ValueError("Download range starts at or after media end")
+        return start_value, None
     if start is None and end is None:
         return None, None
     if start is None or end is None:

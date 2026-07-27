@@ -22,6 +22,12 @@ def test_desktop_downloader_workspace_has_approved_states_and_actions():
     assert "En fazla 720p · MP4" in source
     assert "Ses · M4A" in source
     assert "Belirli aralığı indir" in source
+    assert "Dakika" in source
+    assert "Saniye" in source
+    assert "Milisaniye" in source
+    assert "Videonun sonuna kadar" in source
+    assert "function timePartsToSeconds" in source
+    assert "end_at_media_end: range.endAtMediaEnd" in source
     assert "Güncellemeleri denetle" in source
     assert "YaverSub projesi oluştur" in source
     assert 'record.preset !== "m4a"' in source
@@ -33,6 +39,17 @@ def test_desktop_downloader_workspace_has_approved_states_and_actions():
     assert "/downloads/preview" in source
     assert "/cancel" in source
     assert "/retry" in source
+
+
+def test_previewing_url_clears_selected_download_record():
+    source = DOWNLOADER_SOURCE.read_text(encoding="utf-8")
+    preview_handler = source[
+        source.index("async function previewUrl") : source.index(
+            "async function startDownload"
+        )
+    ]
+
+    assert "setRecord(null)" in preview_handler
 
 
 def test_desktop_navigation_mounts_downloader_outside_edit_routes():
