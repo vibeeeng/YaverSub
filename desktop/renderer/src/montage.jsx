@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { HelpCircle } from "lucide-react";
+import {
+  formatHumanTime,
+  millisecondsToTimeFields,
+  timeFieldsToMilliseconds
+} from "./montage-time.mjs";
 
 
 const MAX_ASSETS = 20;
@@ -71,7 +76,7 @@ export function validateMontageDraft(draft) {
   if (draft.assets.length < 1 || draft.assets.length > 20) return "1-20 video secin.";
   if (draft.clips.length < 1 || draft.clips.length > 30) return "1-30 kesit ekleyin.";
   if (draft.clips.some((clip) => Number(clip.outMs) - Number(clip.inMs) < 100)) {
-    return "Kesit en az 100 ms olmali.";
+    return "Kesit en az 0,1 saniye olmalı.";
   }
   if (totalDurationMs > 7200000) return "Toplam sure 2 saati gecemez.";
   return "";
@@ -123,8 +128,8 @@ export function ControlHint({
 
 export function MontageEditor({ draft, onChange, disabled, error }) {
   const [previewUrl, setPreviewUrl] = useState("");
-  const [inMs, setInMs] = useState(0);
-  const [outMs, setOutMs] = useState(0);
+  const [inTime, setInTime] = useState({ minutes: "0", seconds: "0" });
+  const [outTime, setOutTime] = useState({ minutes: "0", seconds: "0" });
   const [localError, setLocalError] = useState("");
   const videoRef = useRef(null);
   const activeAsset = draft.assets.find((asset) => asset.id === draft.activeAssetId) || null;
@@ -143,8 +148,8 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
     }
     const objectUrl = URL.createObjectURL(activeAsset.file);
     setPreviewUrl(objectUrl);
-    setInMs(0);
-    setOutMs(Number(activeAsset.durationMs) || 0);
+    setInTime(millisecondsToTimeFields(0));
+    setOutTime(millisecondsToTimeFields(activeAsset.durationMs));
     return () => URL.revokeObjectURL(objectUrl);
   }, [activeAsset?.file]);
 
@@ -199,26 +204,27 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
         asset.id === activeAsset.id ? { ...asset, durationMs } : asset
       ))
     });
-    setOutMs(durationMs);
+    setOutTime(millisecondsToTimeFields(durationMs));
   }
 
   function useCurrentTime(setter) {
-    setter(Math.round((videoRef.current?.currentTime || 0) * 1000));
+    const milliseconds = Math.round((videoRef.current?.currentTime || 0) * 1000);
+    setter(millisecondsToTimeFields(milliseconds));
   }
 
   function addClip() {
-    const start = Math.round(Number(inMs));
-    const end = Math.round(Number(outMs));
+    const start = timeFieldsToMilliseconds(inTime.minutes, inTime.seconds);
+    const end = timeFieldsToMilliseconds(outTime.minutes, outTime.seconds);
     if (!activeAsset) {
       setLocalError("Once bir kaynak video secin.");
       return;
     }
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
-      setLocalError("Gecerli In ve Out degerleri girin.");
+      setLocalError("Geçerli Başlangıç ve Bitiş değerleri girin.");
       return;
     }
     if (end - start < MIN_CLIP_DURATION_MS) {
-      setLocalError("Kesit en az 100 ms olmali.");
+      setLocalError("Kesit en az 0,1 saniye olmalı.");
       return;
     }
     if (activeAsset.durationMs && end > activeAsset.durationMs + 50) {
@@ -332,61 +338,105 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
           />
         ) : <p className="montage-empty">Onizleme icin bir kaynak secin.</p>}
         <div className="montage-cut-fields">
-          <label>
-            <span className="montage-field-label">
-              In (ms)
-              <HelpTip id="montage-in-help" label="In noktası yardımı">
-                In, kesitin başlayacağı zamandır. Videoyu istediğiniz kareye
-                getirip “In = oynatıcı” düğmesini kullanabilirsiniz.
+          <fieldset className="montage-time-group">
+            <legend className="montage-field-label">
+              Başlangıç
+              <HelpTip id="montage-start-help" label="Başlangıç zamanı yardımı">
+                Kesitin başlayacağı dakika ve saniyeyi girin veya videoyu
+                istediğiniz kareye getirip oynatıcıdan alın.
               </HelpTip>
-            </span>
-            <input
-              type="number"
-              min="0"
-              step="1"
-              value={inMs}
-              disabled={disabled || !activeAsset}
-              onChange={(event) => setInMs(event.target.value)}
-            />
-          </label>
-          <label>
-            <span className="montage-field-label">
-              Out (ms)
-              <HelpTip id="montage-out-help" label="Out noktası yardımı">
-                Out, kesitin biteceği zamandır ve In değerinden en az 100 ms
-                ileride olmalıdır.
+            </legend>
+            <div className="montage-time-parts">
+              <label>
+                Dakika
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={inTime.minutes}
+                  disabled={disabled || !activeAsset}
+                  onChange={(event) => setInTime((current) => ({
+                    ...current,
+                    minutes: event.target.value
+                  }))}
+                />
+              </label>
+              <label>
+                Saniye
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  pattern="[0-9]+([.,][0-9]{1,3})?"
+                  value={inTime.seconds}
+                  disabled={disabled || !activeAsset}
+                  onChange={(event) => setInTime((current) => ({
+                    ...current,
+                    seconds: event.target.value
+                  }))}
+                />
+              </label>
+            </div>
+          </fieldset>
+          <fieldset className="montage-time-group">
+            <legend className="montage-field-label">
+              Bitiş
+              <HelpTip id="montage-end-help" label="Bitiş zamanı yardımı">
+                Kesitin biteceği dakika ve saniyeyi girin. Bitiş zamanı,
+                başlangıçtan en az 0,1 saniye ileride olmalıdır.
               </HelpTip>
-            </span>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={outMs}
-              disabled={disabled || !activeAsset}
-              onChange={(event) => setOutMs(event.target.value)}
-            />
-          </label>
+            </legend>
+            <div className="montage-time-parts">
+              <label>
+                Dakika
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  value={outTime.minutes}
+                  disabled={disabled || !activeAsset}
+                  onChange={(event) => setOutTime((current) => ({
+                    ...current,
+                    minutes: event.target.value
+                  }))}
+                />
+              </label>
+              <label>
+                Saniye
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  pattern="[0-9]+([.,][0-9]{1,3})?"
+                  value={outTime.seconds}
+                  disabled={disabled || !activeAsset}
+                  onChange={(event) => setOutTime((current) => ({
+                    ...current,
+                    seconds: event.target.value
+                  }))}
+                />
+              </label>
+            </div>
+          </fieldset>
         </div>
         <div className="montage-inline-actions">
           <ControlHint
-            id="montage-set-in-help"
+            id="montage-set-start-help"
             text="Oynatıcının mevcut zamanını kesitin başlangıcı olarak kullanır."
           >
-            <button type="button" disabled={disabled || !activeAsset} onClick={() => useCurrentTime(setInMs)}>
-              In = oynatici
+            <button type="button" disabled={disabled || !activeAsset} onClick={() => useCurrentTime(setInTime)}>
+              Başlangıcı oynatıcıdan al
             </button>
           </ControlHint>
           <ControlHint
-            id="montage-set-out-help"
+            id="montage-set-end-help"
             text="Oynatıcının mevcut zamanını kesitin bitişi olarak kullanır."
           >
-            <button type="button" disabled={disabled || !activeAsset} onClick={() => useCurrentTime(setOutMs)}>
-              Out = oynatici
+            <button type="button" disabled={disabled || !activeAsset} onClick={() => useCurrentTime(setOutTime)}>
+              Bitişi oynatıcıdan al
             </button>
           </ControlHint>
           <ControlHint
             id="montage-add-clip-help"
-            text="Seçili In ve Out aralığını timeline sonuna ekler."
+            text="Seçili başlangıç ve bitiş aralığını timeline sonuna ekler."
           >
             <button type="button" disabled={disabled || !activeAsset || draft.clips.length >= MAX_CLIPS} onClick={addClip}>
               Kesit ekle
@@ -423,7 +473,9 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
                 <div>
                   <strong>{source?.file.name || "Kaynak kaldirildi"}</strong>
                   <small>
-                    {clip.inMs} - {clip.outMs} ms · {formatDuration(clip.outMs - clip.inMs)}
+                    {formatHumanTime(clip.inMs)} → {formatHumanTime(clip.outMs)}
+                    {" · "}
+                    {formatHumanTime(clip.outMs - clip.inMs)}
                   </small>
                 </div>
                 <div className="montage-clip-actions">

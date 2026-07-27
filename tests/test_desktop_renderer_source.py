@@ -106,6 +106,28 @@ def test_desktop_has_multi_video_montage_editor_contract():
     assert "in_ms:" in montage_source and "out_ms:" in montage_source
 
 
+def test_desktop_montage_uses_human_minute_second_cut_fields():
+    source = MONTAGE_SOURCE.read_text(encoding="utf-8")
+
+    for text in (
+        "Başlangıç",
+        "Bitiş",
+        "Dakika",
+        "Saniye",
+        "Başlangıcı oynatıcıdan al",
+        "Bitişi oynatıcıdan al",
+        "Kesit en az 0,1 saniye olmalı.",
+    ):
+        assert text in source
+
+    assert "In (ms)" not in source
+    assert "Out (ms)" not in source
+    assert "100 ms olmali" not in source
+    assert "timeFieldsToMilliseconds" in source
+    assert "millisecondsToTimeFields" in source
+    assert "formatHumanTime" in source
+
+
 def test_desktop_montage_is_a_first_class_dedicated_workspace():
     main_source = RENDERER_SOURCE.read_text(encoding="utf-8")
 

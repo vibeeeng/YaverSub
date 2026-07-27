@@ -2926,6 +2926,20 @@ textarea {
   gap: 7px;
 }
 
+.montage-time-group {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid rgba(248, 241, 231, 0.16);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.montage-time-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
 .montage-inline-actions,
 .montage-clip-actions {
   display: flex;
@@ -2981,7 +2995,8 @@ textarea {
 
 @media (max-width: 900px) {
   .montage-editor,
-  .montage-cut-fields {
+  .montage-cut-fields,
+  .montage-time-parts {
     grid-template-columns: minmax(0, 1fr);
   }
 
