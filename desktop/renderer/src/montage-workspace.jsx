@@ -1,9 +1,8 @@
 import React from "react";
-import { Clapperboard } from "lucide-react";
+import { Clapperboard, UploadCloud } from "lucide-react";
 import {
   HelpTip,
-  MontageEditor,
-  validateMontageDraft
+  MontageEditor
 } from "./montage.jsx";
 
 function MontageStepGuide({ draft, ready }) {
@@ -55,11 +54,12 @@ export function MontageWorkspace({
   draft,
   onDraftChange,
   disabled = false,
-  error = ""
+  error = "",
+  settingsSlot,
+  onSubmit,
+  canSubmit,
+  uploadProgress = 0
 }) {
-  const draftError = validateMontageDraft(draft);
-  const ready = !draftError;
-
   return (
     <main className="montageWorkspace">
       <header className="montageWorkspaceHeader">
@@ -74,14 +74,100 @@ export function MontageWorkspace({
         <Clapperboard aria-hidden="true" size={28} />
       </header>
 
-      <MontageStepGuide draft={draft} ready={ready} />
+      <form className="montageWorkspaceForm" onSubmit={onSubmit}>
+        <MontageStepGuide draft={draft} ready={canSubmit} />
 
-      <MontageEditor
-        draft={draft}
-        onChange={onDraftChange}
-        disabled={disabled}
-        error={error}
-      />
+        <MontageEditor
+          draft={draft}
+          onChange={onDraftChange}
+          disabled={disabled}
+          error={error}
+        />
+
+        <section className="montageWorkspaceSettings">
+          <div className="montageWorkspaceSectionHeading">
+            <div>
+              <h3>Proje ve çıktı ayarları</h3>
+              <p>
+                Montaj tamamlandıktan sonra başlayacak transkripsiyon ve çeviri
+                seçeneklerini belirleyin.
+              </p>
+            </div>
+            <HelpTip id="montage-settings-help" label="Proje ayarları yardımı">
+              Kaynak dili konuşulan dili, hedef diller ise üretilecek
+              çevirileri belirler. Çeviri kapalıysa yalnız kaynak altyazısı
+              hazırlanır.
+            </HelpTip>
+          </div>
+          <div className="montageSettingsGrid">
+            <label>
+              <span className="montageSettingLabel">
+                Çıktı profili
+                <HelpTip id="montage-profile-help" label="Çıktı profili yardımı">
+                  Yatay, dikey veya kare tuvali seçer. Kaynak görüntü kırpılmaz;
+                  boş alan siyah ile doldurulur.
+                </HelpTip>
+              </span>
+              <select
+                value={draft.outputProfile}
+                disabled={disabled}
+                onChange={(event) => onDraftChange({
+                  ...draft,
+                  outputProfile: event.target.value
+                })}
+              >
+                <option value="landscape_1080p30">
+                  Yatay 1920 x 1080 · 30 FPS
+                </option>
+                <option value="portrait_1080p30">
+                  Dikey 1080 x 1920 · 30 FPS
+                </option>
+                <option value="square_1080p30">
+                  Kare 1080 x 1080 · 30 FPS
+                </option>
+              </select>
+            </label>
+            {settingsSlot}
+          </div>
+        </section>
+
+        <footer className="montageSubmitBar">
+          <div className="montageSubmitStatus">
+            {disabled ? (
+              <>
+                <div
+                  className="montageUploadTrack"
+                  aria-label="Montaj yükleme ilerlemesi"
+                >
+                  <span
+                    style={{
+                      width: `${Math.max(
+                        0,
+                        Math.min(100, uploadProgress)
+                      )}%`
+                    }}
+                  />
+                </div>
+                <small>
+                  Videolar yükleniyor · %{Math.round(uploadProgress)}
+                </small>
+              </>
+            ) : error ? (
+              <small role="alert">{error}</small>
+            ) : (
+              <small>Hazır olduğunuzda montajı oluşturabilirsiniz.</small>
+            )}
+          </div>
+          <button
+            className="primaryButton"
+            disabled={disabled || !canSubmit}
+            type="submit"
+          >
+            <UploadCloud size={18} />
+            <span>{disabled ? "Yükleniyor" : "Montajı oluştur"}</span>
+          </button>
+        </footer>
+      </form>
     </main>
   );
 }

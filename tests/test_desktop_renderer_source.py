@@ -168,6 +168,44 @@ def test_desktop_montage_workspace_has_wide_and_responsive_layout():
     assert "@media (prefers-reduced-motion: reduce)" in style
 
 
+def test_desktop_montage_submission_preserves_draft_on_failure_and_routes_success():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "async function submitMontageJob(event)" in source
+    assert 'uploadJob(body, "/jobs/montage")' in source
+    assert 'body.append("files", asset.file)' in source
+    assert 'body.append("timeline", JSON.stringify(timeline))' in source
+    assert 'setActiveTab("project")' in source
+
+    submit_start = source.index("async function submitMontageJob(event)")
+    submit_end = source.index("\n  async function selectJob", submit_start)
+    submit = source[submit_start:submit_end]
+    success_end = submit.index("} catch (error)")
+    success = submit[:success_end]
+    failure = submit[success_end:]
+    assert "setMontageDraft(createEmptyMontageDraft())" in success
+    assert "setActiveTab(\"project\")" in success
+    assert "setJobHash(job.job_id)" in success
+    assert "setMontageDraft" not in failure
+
+    montage_click = source.index('setActiveTab("montage")')
+    click_end = source.index("</button>", montage_click)
+    assert "setMontageDraft" not in source[montage_click:click_end]
+
+
+def test_desktop_montage_workspace_reuses_common_settings_and_upload_lock():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    workspace = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+
+    assert "function renderProjectSettings()" in source
+    assert "settingsSlot={renderProjectSettings()}" in source
+    assert "<form" in workspace
+    assert "onSubmit={onSubmit}" in workspace
+    assert "disabled={disabled || !canSubmit}" in workspace
+    assert "uploadProgress" in workspace
+    assert 'aria-label="Montaj yükleme ilerlemesi"' in workspace
+
+
 def test_desktop_montage_editor_has_responsive_styles():
     style = RENDERER_STYLE.read_text(encoding="utf-8")
 

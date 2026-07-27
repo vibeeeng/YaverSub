@@ -396,18 +396,6 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
       </div>
 
       <div className="montage-section montage-timeline-section">
-        <label>
-          Cikti profili
-          <select
-            value={draft.outputProfile}
-            disabled={disabled}
-            onChange={(event) => onChange({ ...draft, outputProfile: event.target.value })}
-          >
-            <option value="landscape_1080p30">Yatay 1920 x 1080 · 30 FPS</option>
-            <option value="portrait_1080p30">Dikey 1080 x 1920 · 30 FPS</option>
-            <option value="square_1080p30">Kare 1080 x 1080 · 30 FPS</option>
-          </select>
-        </label>
         <div className="montage-section-header montage-summary">
           <span className="montage-section-title">
             <strong>Timeline</strong>
