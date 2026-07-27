@@ -128,6 +128,46 @@ def test_desktop_montage_is_a_first_class_dedicated_workspace():
     assert MONTAGE_WORKSPACE_SOURCE.is_file()
 
 
+def test_desktop_montage_workspace_has_persistent_guidance_and_accessible_help():
+    workspace = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+    editor = MONTAGE_SOURCE.read_text(encoding="utf-8")
+    combined = workspace + editor
+
+    for text in (
+        "Videoları ekle",
+        "Kesitleri oluştur",
+        "Sırala ve gönder",
+        "Timeline sırası final videonun sırasıdır",
+    ):
+        assert text in combined
+
+    assert 'role="tooltip"' in combined
+    assert "aria-describedby={id}" in combined
+    assert 'aria-label={label}' in combined
+    assert 'className="helpTip"' in combined
+    assert "function ControlHint" in editor
+    assert "<HelpTip" in editor
+    assert "<ControlHint" in editor
+    assert 'className="montage-section montage-sources"' in editor
+    assert 'className="montage-section montage-preview"' in editor
+    assert 'className="montage-section montage-timeline-section"' in editor
+
+
+def test_desktop_montage_workspace_has_wide_and_responsive_layout():
+    style = RENDERER_STYLE.read_text(encoding="utf-8")
+
+    assert ".montageWorkspace" in style
+    assert ".montageWorkspace .montage-editor" in style
+    assert "minmax(240px, 0.8fr)" in style
+    assert "minmax(420px, 1.8fr)" in style
+    assert "minmax(280px, 1fr)" in style
+    assert ".helpTip:hover .helpTooltip" in style
+    assert ".helpTip:focus-within .helpTooltip" in style
+    assert "@media (max-width: 1180px)" in style
+    assert "@media (max-width: 760px)" in style
+    assert "@media (prefers-reduced-motion: reduce)" in style
+
+
 def test_desktop_montage_editor_has_responsive_styles():
     style = RENDERER_STYLE.read_text(encoding="utf-8")
 
