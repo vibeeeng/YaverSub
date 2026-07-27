@@ -28,6 +28,14 @@ class Settings(BaseModel):
     chunk_duration_seconds: int = Field(default_factory=lambda: int(getenv("CHUNK_DURATION_SECONDS", "240")))
     chunk_overlap_seconds: int = Field(default_factory=lambda: int(getenv("CHUNK_OVERLAP_SECONDS", "3")))
     max_upload_mb: int = Field(default_factory=lambda: int(getenv("MAX_UPLOAD_MB", "2000")))
+    max_montage_total_upload_mb: int = Field(
+        default_factory=lambda: int(
+            getenv("MAX_MONTAGE_TOTAL_UPLOAD_MB", "10000")
+        )
+    )
+    min_free_disk_mb: int = Field(
+        default_factory=lambda: int(getenv("MIN_FREE_DISK_MB", "1024"))
+    )
     groq_max_audio_mb: int = Field(default_factory=lambda: int(getenv("GROQ_MAX_AUDIO_MB", "25")))
     groq_transcription_model: str = Field(default_factory=lambda: getenv("GROQ_TRANSCRIPTION_MODEL", "whisper-large-v3-turbo"))
     groq_chat_model: str = Field(default_factory=lambda: getenv("GROQ_CHAT_MODEL", "qwen/qwen3-32b"))
@@ -53,6 +61,14 @@ class Settings(BaseModel):
     @property
     def max_upload_bytes(self) -> int:
         return self.max_upload_mb * 1024 * 1024
+
+    @property
+    def max_montage_total_upload_bytes(self) -> int:
+        return self.max_montage_total_upload_mb * 1024 * 1024
+
+    @property
+    def min_free_disk_bytes(self) -> int:
+        return self.min_free_disk_mb * 1024 * 1024
 
     @property
     def groq_max_audio_bytes(self) -> int:

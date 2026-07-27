@@ -34,7 +34,12 @@ secrets*.json
 
 # Local-only project references containing source-machine paths.
 /index.json
-/docs/
+/docs/*
+!/docs/assets/
+/docs/assets/*
+!/docs/assets/yaversub-desktop.png
+!/docs/assets/yaversub-downloader.png
+!/docs/assets/yaversub-subtitle-export.png
 
 # Generated media and pipeline outputs.
 *.wav

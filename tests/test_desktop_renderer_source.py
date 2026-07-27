@@ -3,6 +3,14 @@ from pathlib import Path
 
 RENDERER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "main.jsx"
 RENDERER_STYLE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "styles.css"
+MONTAGE_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "montage.jsx"
+MONTAGE_WORKSPACE_SOURCE = (
+    Path(__file__).resolve().parents[1]
+    / "desktop"
+    / "renderer"
+    / "src"
+    / "montage-workspace.jsx"
+)
 DOWNLOADER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "downloader.jsx"
 MAIN_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "main" / "main.js"
 PRELOAD_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "preload" / "preload.js"
@@ -58,7 +66,7 @@ def test_desktop_navigation_mounts_downloader_outside_edit_routes():
 
     assert 'import { DownloaderWorkspace } from "./downloader.jsx"' in source
     assert ">Projeler<" in source
-    assert ">İndirici<" in source
+    assert ">Downloader<" in source
     assert 'activeTab === "downloader"' in source
     assert "apiBaseUrl={apiBaseUrl}" in source
     assert "backendReady={backendReady}" in source
@@ -79,6 +87,196 @@ def test_desktop_navigation_mounts_downloader_outside_edit_routes():
     ):
         assert class_name in style
     assert "@media (max-width: 900px)" in style
+
+
+def test_desktop_has_multi_video_montage_editor_contract():
+    main_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    workspace_source = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+    montage_source = MONTAGE_SOURCE.read_text(encoding="utf-8")
+
+    assert 'import { MontageWorkspace }' in main_source
+    assert "<MontageEditor" in workspace_source
+    assert 'uploadJob(body, "/jobs/montage")' in main_source
+    assert 'body.append("files", asset.file)' in main_source
+    assert 'body.append("timeline", JSON.stringify(' in main_source
+    assert '"/montage/retry"' in main_source
+    assert "Maksimum 20 video" in montage_source
+    assert "Maksimum 30 kesit" in montage_source
+    assert "output_profile: draft.outputProfile" in montage_source
+    assert "in_ms:" in montage_source and "out_ms:" in montage_source
+
+
+def test_desktop_montage_uses_human_minute_second_cut_fields():
+    source = MONTAGE_SOURCE.read_text(encoding="utf-8")
+
+    for text in (
+        "Başlangıç",
+        "Bitiş",
+        "Dakika",
+        "Saniye",
+        "Başlangıcı oynatıcıdan al",
+        "Bitişi oynatıcıdan al",
+        "Kesit en az 0,1 saniye olmalı.",
+    ):
+        assert text in source
+
+    assert "In (ms)" not in source
+    assert "Out (ms)" not in source
+    assert "100 ms olmali" not in source
+    assert "timeFieldsToMilliseconds" in source
+    assert "millisecondsToTimeFields" in source
+    assert "formatHumanTime" in source
+
+
+def test_desktop_montage_is_a_first_class_dedicated_workspace():
+    main_source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    nav_start = main_source.index('<div className="modeSwitch"')
+    nav_end = main_source.index("</div>", nav_start)
+    nav = main_source[nav_start:nav_end]
+    assert nav.index("<span>Projeler</span>") < nav.index("<span>Montaj</span>")
+    assert nav.index("<span>Montaj</span>") < nav.index("<span>Downloader</span>")
+    assert 'setActiveTab("montage")' in nav
+
+    sidebar_start = main_source.index('<aside className="sidebar">')
+    sidebar_end = main_source.index("</aside>", sidebar_start)
+    sidebar = main_source[sidebar_start:sidebar_end]
+    assert "<MontageEditor" not in sidebar
+    assert "inputModeSwitch" not in sidebar
+    assert "Montajli proje" not in sidebar
+
+    assert 'activeTab === "montage"' in main_source
+    assert "<MontageWorkspace" in main_source
+    assert MONTAGE_WORKSPACE_SOURCE.is_file()
+
+
+def test_desktop_montage_workspace_has_persistent_guidance_and_accessible_help():
+    workspace = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+    editor = MONTAGE_SOURCE.read_text(encoding="utf-8")
+    combined = workspace + editor
+
+    for text in (
+        "Videoları ekle",
+        "Kesitleri oluştur",
+        "Sırala ve gönder",
+        "Timeline sırası final videonun sırasıdır",
+    ):
+        assert text in combined
+
+    assert 'role="tooltip"' in combined
+    assert "aria-describedby={id}" in combined
+    assert 'aria-label={label}' in combined
+    assert 'className="helpTip"' in combined
+    assert "function ControlHint" in editor
+    assert "<HelpTip" in editor
+    assert "<ControlHint" in editor
+    assert 'className="montage-section montage-sources"' in editor
+    assert 'className="montage-section montage-preview"' in editor
+    assert 'className="montage-section montage-timeline-section"' in editor
+
+
+def test_desktop_montage_workspace_has_wide_and_responsive_layout():
+    style = RENDERER_STYLE.read_text(encoding="utf-8")
+
+    assert ".montageWorkspace" in style
+    assert ".montageWorkspace .montage-editor" in style
+    assert "minmax(240px, 0.8fr)" in style
+    assert "minmax(420px, 1.8fr)" in style
+    assert "minmax(280px, 1fr)" in style
+    assert ".helpTip:hover .helpTooltip" in style
+    assert ".helpTip:focus-within .helpTooltip" in style
+    assert "@media (max-width: 1180px)" in style
+    assert "@media (max-width: 760px)" in style
+    assert "@media (prefers-reduced-motion: reduce)" in style
+
+
+def test_desktop_montage_submission_preserves_draft_on_failure_and_routes_success():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+
+    assert "async function submitMontageJob(event)" in source
+    assert 'uploadJob(body, "/jobs/montage")' in source
+    assert 'body.append("files", asset.file)' in source
+    assert 'body.append("timeline", JSON.stringify(timeline))' in source
+    assert 'setActiveTab("project")' in source
+
+    submit_start = source.index("async function submitMontageJob(event)")
+    submit_end = source.index("\n  async function selectJob", submit_start)
+    submit = source[submit_start:submit_end]
+    success_end = submit.index("} catch (error)")
+    success = submit[:success_end]
+    failure = submit[success_end:]
+    assert "setMontageDraft(createEmptyMontageDraft())" in success
+    assert "setActiveTab(\"project\")" in success
+    assert "setJobHash(job.job_id)" in success
+    assert "setMontageDraft" not in failure
+
+    montage_click = source.index('setActiveTab("montage")')
+    click_end = source.index("</button>", montage_click)
+    assert "setMontageDraft" not in source[montage_click:click_end]
+
+
+def test_desktop_montage_workspace_reuses_common_settings_and_upload_lock():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    workspace = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+
+    assert "function renderProjectSettings()" in source
+    assert "settingsSlot={renderProjectSettings()}" in source
+    assert "<form" in workspace
+    assert "onSubmit={onSubmit}" in workspace
+    assert "disabled={disabled || !canSubmit}" in workspace
+    assert "uploadProgress" in workspace
+    assert 'aria-label="Montaj yükleme ilerlemesi"' in workspace
+
+
+def test_desktop_montage_busy_state_locks_shared_settings():
+    source = RENDERER_SOURCE.read_text(encoding="utf-8")
+    settings_start = source.index("function renderProjectSettings()")
+    settings_end = source.index("\n  const thumbnailUrl", settings_start)
+    settings = source[settings_start:settings_end]
+
+    assert settings.count("disabled={busy}") >= 5
+    assert "disabled={busy || !form.translationEnabled}" in settings
+
+
+def test_desktop_montage_upload_exposes_progressbar_semantics():
+    workspace = MONTAGE_WORKSPACE_SOURCE.read_text(encoding="utf-8")
+
+    assert 'role="progressbar"' in workspace
+    assert "aria-valuemin={0}" in workspace
+    assert "aria-valuemax={100}" in workspace
+    assert "aria-valuenow={Math.round(normalizedUploadProgress)}" in workspace
+    assert 'aria-live="polite"' in workspace
+
+
+def test_desktop_montage_collapses_before_minimum_columns_overflow():
+    style = RENDERER_STYLE.read_text(encoding="utf-8")
+
+    assert """
+@media (max-width: 980px) {
+  .appShell.montageMode,
+  .montageWorkspace .montage-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+""" in style
+
+
+def test_readme_describes_the_dedicated_desktop_montage_workspace():
+    readme = README_SOURCE.read_text(encoding="utf-8")
+
+    assert "**Montaj** sekmesini" in readme
+    assert "Videoları ekle" in readme
+    assert "Kesitleri oluştur" in readme
+    assert "Sırala ve gönder" in readme
+    assert "üzerine geldiğinizde" in readme
+
+
+def test_desktop_montage_editor_has_responsive_styles():
+    style = RENDERER_STYLE.read_text(encoding="utf-8")
+
+    assert ".montage-editor" in style
+    assert ".montage-clip-list" in style
+    responsive = style[style.index("@media (max-width: 900px)") :]
+    assert ".montage-editor" in responsive
 
 
 def test_subtitle_preview_tracks_video_metadata():

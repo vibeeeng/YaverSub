@@ -9,6 +9,7 @@ from app.translation_models import DEFAULT_TRANSLATION_MODEL
 
 class JobStatus(StrEnum):
     CREATED = "created"
+    MONTAGE_RENDERING = "montage_rendering"
     AUDIO_EXTRACTING = "audio_extracting"
     AUDIO_EXTRACTED = "audio_extracted"
     CHUNKING = "chunking"
@@ -105,6 +106,7 @@ class Transcript(BaseModel):
 
 class JobFiles(BaseModel):
     video: str | None = None
+    montage_manifest: str | None = None
     audio: str | None = None
     source_transcript: str | None = None
     source_text: str | None = None

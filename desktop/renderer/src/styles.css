@@ -2775,3 +2775,629 @@ textarea {
     transition: none;
   }
 }
+
+.inputModeSwitch {
+  display: flex;
+  gap: 6px;
+}
+
+.inputModeSwitch button {
+  flex: 1;
+  min-height: 34px;
+  border: 1px solid rgba(248, 241, 231, 0.22);
+  border-radius: 6px;
+  background: rgba(10, 47, 45, 0.46);
+  color: var(--dark-ink);
+  padding: 6px 8px;
+  font-size: 12px;
+  font-weight: 760;
+}
+
+.inputModeSwitch button:hover,
+.inputModeSwitch button:focus-visible,
+.inputModeSwitch button.selected {
+  border-color: var(--accent);
+  background: rgba(102, 209, 178, 0.16);
+  color: var(--accent);
+  outline: none;
+}
+
+.montage-editor {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
+.montage-section {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  border: 1px solid rgba(248, 241, 231, 0.18);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.montage-section-header {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--dark-ink);
+}
+
+.montage-section-header > small {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dark-muted);
+  text-align: right;
+}
+
+.montage-file-input {
+  color: var(--dark-muted);
+}
+
+.montage-asset-list,
+.montage-clip-list {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.montage-asset-row {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.montage-asset-row > button:first-child {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  justify-items: start;
+  border: 1px solid rgba(248, 241, 231, 0.16);
+  border-radius: 6px;
+  background: rgba(10, 47, 45, 0.42);
+  color: var(--dark-ink);
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.montage-asset-row > button:first-child span,
+.montage-clip-row strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.montage-asset-row > button:first-child small,
+.montage-clip-row small {
+  color: var(--dark-muted);
+}
+
+.montage-asset-row.active > button:first-child,
+.montage-asset-row > button:first-child:hover,
+.montage-asset-row > button:first-child:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+.montage-remove-button,
+.montage-inline-actions button,
+.montage-clip-actions button {
+  min-height: 34px;
+  border: 1px solid rgba(248, 241, 231, 0.2);
+  border-radius: 6px;
+  background: rgba(10, 47, 45, 0.56);
+  color: var(--dark-ink);
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 720;
+}
+
+.montage-remove-button:hover,
+.montage-remove-button:focus-visible,
+.montage-inline-actions button:hover,
+.montage-inline-actions button:focus-visible,
+.montage-clip-actions button:hover,
+.montage-clip-actions button:focus-visible {
+  border-color: var(--accent);
+  background: rgba(102, 209, 178, 0.16);
+  color: var(--accent);
+  outline: none;
+}
+
+.montage-preview video {
+  display: block;
+  width: 100%;
+  max-height: 190px;
+  border-radius: 6px;
+  background: #000;
+}
+
+.montage-cut-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
+.montage-time-group {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid rgba(248, 241, 231, 0.16);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+.montage-time-parts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+
+.montage-inline-actions,
+.montage-clip-actions {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.montage-inline-actions button {
+  flex: 1 1 90px;
+}
+
+.montage-summary {
+  margin-top: 4px;
+}
+
+.montage-clip-row {
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  border: 1px solid rgba(248, 241, 231, 0.16);
+  border-radius: 6px;
+  padding: 8px;
+  color: var(--dark-ink);
+}
+
+.montage-clip-row > div:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.montage-clip-actions button {
+  flex: 1 1 54px;
+}
+
+.montage-empty {
+  margin: 0;
+  color: var(--dark-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.montage-error {
+  border: 1px solid rgba(184, 75, 75, 0.5);
+  border-radius: 6px;
+  background: rgba(184, 75, 75, 0.16);
+  color: #ffd7d7;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .montage-editor,
+  .montage-cut-fields,
+  .montage-time-parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .montage-section-header {
+    align-items: flex-start;
+  }
+}
+
+.appShell.montageMode {
+  grid-template-columns: 200px minmax(0, 1fr);
+}
+
+.montageWorkspace {
+  min-width: 0;
+  padding: 24px 28px 96px;
+  color: var(--ink);
+}
+
+.montageWorkspaceHeader {
+  display: flex;
+  max-width: 1180px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 0 auto 18px;
+}
+
+.montageWorkspaceHeader h2,
+.montageWorkspaceHeader p {
+  margin: 0;
+}
+
+.montageWorkspaceHeader h2 {
+  margin-top: 4px;
+  font-size: clamp(24px, 3vw, 38px);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.montageWorkspaceHeader > div > p:last-child {
+  max-width: 70ch;
+  margin-top: 8px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.montageWorkspaceKicker {
+  color: var(--editor);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.montageStepGuide {
+  display: flex;
+  max-width: 1180px;
+  gap: 10px;
+  margin: 0 auto 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.montageStepGuide li {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid var(--line);
+  padding: 10px 4px;
+}
+
+.montageStepGuide li > span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(15, 75, 69, 0.1);
+  font-weight: 850;
+}
+
+.montageStepGuide li > div {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.montageStepGuide small {
+  color: var(--ink-soft);
+}
+
+.montageStepGuide li.active,
+.montageStepGuide li.complete {
+  border-bottom-color: var(--editor);
+}
+
+.montageStepGuide li.complete > span {
+  background: var(--editor);
+  color: var(--dark-ink);
+}
+
+.montageWorkspace .montage-editor {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.montageWorkspace .montage-editor {
+  grid-template-columns:
+    minmax(240px, 0.8fr)
+    minmax(420px, 1.8fr)
+    minmax(280px, 1fr);
+  align-items: start;
+}
+
+.montageWorkspace .montage-section {
+  border-color: var(--line);
+  background: rgba(255, 255, 255, 0.36);
+  color: var(--ink);
+  padding: 14px;
+}
+
+.montageWorkspace .montage-section-header,
+.montageWorkspace .montage-clip-row,
+.montageWorkspace label {
+  color: var(--ink);
+}
+
+.montageWorkspace .montage-section-header > small,
+.montageWorkspace .montage-empty,
+.montageWorkspace .montage-help-copy,
+.montageWorkspace .montage-asset-row small,
+.montageWorkspace .montage-clip-row small {
+  color: var(--ink-soft);
+}
+
+.montageWorkspace input,
+.montageWorkspace select {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.montageWorkspace select option {
+  background: #fff;
+  color: var(--ink);
+}
+
+.montageWorkspace .montage-preview video {
+  min-height: 360px;
+  max-height: 58vh;
+}
+
+.montage-section-title,
+.montage-field-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.montage-field-label {
+  justify-content: space-between;
+}
+
+.montage-help-copy {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.helpTip {
+  position: relative;
+  display: inline-flex;
+  z-index: 10;
+}
+
+.helpTipTrigger {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.helpTipTrigger:hover,
+.helpTipTrigger:focus-visible {
+  background: rgba(15, 75, 69, 0.1);
+  color: var(--editor);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.helpTooltip {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 0;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 32px));
+  visibility: hidden;
+  border-radius: 8px;
+  background: var(--editor-deep);
+  color: var(--dark-ink);
+  padding: 9px 11px;
+  opacity: 0;
+  pointer-events: none;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.45;
+  transition: opacity 140ms ease-out;
+}
+
+.helpTip-end .helpTooltip {
+  inset-inline: auto 0;
+}
+
+.helpTip:hover .helpTooltip,
+.helpTip:focus-within .helpTooltip,
+.controlHint:hover .helpTooltip,
+.controlHint:focus-within .helpTooltip {
+  visibility: visible;
+  opacity: 1;
+}
+
+.controlHint {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+}
+
+.controlHint > button {
+  width: 100%;
+}
+
+.montage-inline-actions .controlHint {
+  flex: 1 1 90px;
+}
+
+.montage-clip-actions .controlHint {
+  flex: 1 1 74px;
+}
+
+@media (max-width: 1180px) {
+  .montageWorkspace .montage-editor {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(420px, 1.8fr);
+  }
+
+  .montageWorkspace .montage-timeline-section {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 980px) {
+  .appShell.montageMode,
+  .montageWorkspace .montage-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .montageWorkspace .montage-timeline-section {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .appShell.montageMode,
+  .montageWorkspace .montage-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .montageWorkspace {
+    padding-inline: 16px;
+  }
+
+  .montageStepGuide,
+  .montageWorkspaceHeader {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .montageWorkspace .montage-timeline-section {
+    grid-column: auto;
+  }
+
+  .montageWorkspace .montage-preview video {
+    min-height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helpTooltip {
+    transition: none;
+  }
+}
+
+.montageWorkspaceForm {
+  display: grid;
+  gap: 18px;
+}
+
+.montageWorkspaceSettings {
+  display: grid;
+  max-width: 1180px;
+  gap: 14px;
+  margin: 0 auto;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.montageWorkspaceSectionHeading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.montageWorkspaceSectionHeading h3,
+.montageWorkspaceSectionHeading p {
+  margin: 0;
+}
+
+.montageWorkspaceSectionHeading p {
+  max-width: 70ch;
+  margin-top: 5px;
+  color: var(--ink-soft);
+}
+
+.montageSettingsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.montageSettingLabel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.montageWorkspace .targetDropdownButton {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.montageSubmitBar {
+  position: sticky;
+  z-index: 12;
+  bottom: 12px;
+  display: flex;
+  width: min(1180px, calc(100% - 24px));
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 0 auto;
+  border: 1px solid var(--editor);
+  border-radius: 10px;
+  background: var(--page);
+  padding: 12px 14px;
+}
+
+.montageSubmitStatus {
+  display: grid;
+  flex: 1;
+  gap: 6px;
+  color: var(--ink-soft);
+}
+
+.montageUploadTrack {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(15, 75, 69, 0.12);
+}
+
+.montageUploadTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--editor);
+  transition: width 160ms ease-out;
+}
+
+@media (max-width: 760px) {
+  .montageWorkspaceSectionHeading,
+  .montageSubmitBar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .montageSubmitBar .primaryButton {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .montageUploadTrack span {
+    transition: none;
+  }
+}

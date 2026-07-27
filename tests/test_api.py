@@ -97,6 +97,30 @@ def test_root_serves_web_ui():
     assert "Kayitli projeler" in response.text
 
 
+def test_root_contains_montage_contract():
+    response = TestClient(app).get("/")
+
+    assert response.status_code == 200
+    assert 'value="montage"' in response.text
+    assert 'id="montageFiles"' in response.text
+    assert 'id="montageTimeline"' in response.text
+    assert 'name="montageProfile"' in response.text
+    assert 'data-action="move-up"' in response.text
+    assert 'data-action="move-down"' in response.text
+    assert 'data.append("files", asset.file)' in response.text
+    assert 'requestJson("/jobs/montage"' in response.text
+    assert "/montage/retry" in response.text
+    assert "uploading: false" in response.text
+    assert "if (state.uploading) return;" in response.text
+    assert "state.uploading = true;" in response.text
+    assert "state.uploading = false;" in response.text
+    assert (
+        'state.uploading || (state.inputMode === "montage"'
+        in response.text
+    )
+    assert '$("montageProfile").disabled = state.uploading;' in response.text
+
+
 def test_web_ui_render_links_include_cache_buster():
     source = Path("app/static/index.html").read_text(encoding="utf-8")
 
@@ -506,6 +530,30 @@ def test_startup_recovery_marks_active_jobs_interrupted_and_keeps_terminal_jobs(
     assert store.get(rendered.job_id).status == JobStatus.RENDERED
     assert store.get(failed.job_id).status == JobStatus.FAILED
     assert store.get(interrupted.job_id).status == JobStatus.INTERRUPTED
+
+
+def test_restart_interrupts_montage_progress_without_pipeline_progress(
+    tmp_path: Path,
+):
+    store = JobStore(tmp_path)
+    metadata = store.create(source_lang="tr", target_languages=[])
+    metadata.status = JobStatus.MONTAGE_RENDERING
+    metadata.extra["montage_progress"] = {
+        "state": "running",
+        "percent": 42,
+        "detail": "Rendering",
+        "attempt": 1,
+        "encoder": "libx264",
+    }
+    store.save(metadata)
+
+    [recovered] = recover_active_jobs_after_restart(store)
+
+    assert recovered.status == JobStatus.INTERRUPTED
+    assert recovered.extra["montage_progress"]["state"] == "interrupted"
+    assert recovered.extra["montage_progress"]["percent"] == 42
+    assert recovered.extra.get("progress") is None
+    assert recovered.files.video is None
 
 
 def test_job_store_delete_blocks_resolved_path_outside_jobs_dir(monkeypatch, tmp_path):

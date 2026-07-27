@@ -30,6 +30,8 @@ import {
   Maximize
 } from "lucide-react";
 import { DownloaderWorkspace } from "./downloader.jsx";
+import { buildMontageManifest, createEmptyMontageDraft, validateMontageDraft } from "./montage.jsx";
+import { MontageWorkspace } from "./montage-workspace.jsx";
 import "./styles.css";
 
 const languages = [
@@ -53,6 +55,7 @@ const languages = [
 const terminalStatuses = new Set(["subtitle_generated", "rendered", "failed", "interrupted"]);
 const activeDeleteStatuses = new Set([
   "created",
+  "montage_rendering",
   "audio_extracting",
   "chunking",
   "transcribing",
@@ -61,6 +64,7 @@ const activeDeleteStatuses = new Set([
   "rendering"
 ]);
 const supportedVideoExtensions = new Set([".mp4", ".mov", ".webm", ".mkv"]);
+const montageRetrySuffix = "/montage/retry";
 const supportedAudioExtensions = new Set([".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".wma"]);
 const renderPresets = [
   { value: "source", label: "Orijinal (GPU)" },
@@ -178,6 +182,7 @@ const fallbackTranslationModels = {
 };
 const statusLabels = {
   created: "Olusturuldu",
+  montage_rendering: "Montaj render",
   audio_extracting: "Ses ayriliyor",
   audio_extracted: "Ses hazir",
   chunking: "Parcalaniyor",
@@ -248,6 +253,15 @@ function shouldContinuePolling(job) {
 
 function canResumeJob(job) {
   return Boolean(job && (job.status === "failed" || job.status === "interrupted"));
+}
+
+function needsMontageRetry(job) {
+  const state = job?.extra?.montage_progress?.state;
+  return Boolean(
+    job?.files?.montage_manifest
+    && !job?.files?.video
+    && (state === "failed" || state === "interrupted")
+  );
 }
 
 function buildDownloadUrl(apiBaseUrl, jobId, kind, lang, version) {
@@ -388,6 +402,7 @@ function App() {
   const [editTransformMode, setEditTransformMode] = useState(null);
   const [importedEditClips, setImportedEditClips] = useState([]);
   const [translationModels, setTranslationModels] = useState(fallbackTranslationModels);
+  const [montageDraft, setMontageDraft] = useState(() => createEmptyMontageDraft());
   const [form, setForm] = useState({
     sourceLang: "tr",
     targets: ["en"],
@@ -440,14 +455,14 @@ function App() {
   );
 
   const uploadJob = useCallback(
-    (body) =>
+    (body, path = "/jobs") =>
       new Promise((resolve, reject) => {
         if (!apiBaseUrl) {
           reject(new Error("Backend bilgisi bekleniyor."));
           return;
         }
         const xhr = new XMLHttpRequest();
-        xhr.open("POST", `${apiBaseUrl}/jobs`);
+        xhr.open("POST", `${apiBaseUrl}${path}`);
         xhr.responseType = "json";
         xhr.upload.onprogress = (event) => {
           if (event.lengthComputable) {
@@ -713,6 +728,58 @@ function App() {
     }
   }
 
+  async function submitMontageJob(event) {
+    event.preventDefault();
+    setNotice("");
+    setUploadNotice("");
+    setUploadProgress(0);
+
+    const validationError = validateMontageDraft(montageDraft);
+    if (validationError) {
+      setUploadNotice(validationError);
+      return;
+    }
+    if (!form.sourceLang) {
+      setUploadNotice("Kaynak dil secilmedi.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      const body = new FormData();
+      body.append("project_name", projectNameRef.current);
+      body.append("source_lang", form.sourceLang);
+      body.append("target_languages", form.targets.join(","));
+      body.append(
+        "translation_enabled",
+        form.translationEnabled ? "true" : "false"
+      );
+      body.append("translation_model", form.translationModel);
+
+      montageDraft.assets.forEach((asset) => {
+        body.append("files", asset.file);
+      });
+      const timeline = buildMontageManifest(montageDraft);
+      body.append("timeline", JSON.stringify(timeline));
+
+      const job = await uploadJob(body, "/jobs/montage");
+      setActiveJob(job);
+      setEditorSourceDoc(null);
+      setEditorTargetDoc(null);
+      setEditorTargetLang(null);
+      setNotice("");
+      setUploadNotice("");
+      setMontageDraft(createEmptyMontageDraft());
+      await refreshJobs();
+      setActiveTab("project");
+      setJobHash(job.job_id);
+    } catch (error) {
+      setUploadNotice(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function selectJob(jobId) {
     setNotice("");
     setUploadNotice("");
@@ -765,7 +832,13 @@ function App() {
     setUploadNotice("");
     setBusy(true);
     try {
-      const job = await request(`/jobs/${jobId}/resume`, { method: "POST" });
+      const selectedJob = activeJob?.job_id === jobId
+        ? activeJob
+        : jobs.find((item) => item.job_id === jobId);
+      const path = needsMontageRetry(selectedJob)
+        ? `/jobs/${jobId}${montageRetrySuffix}`
+        : `/jobs/${jobId}/resume`;
+      const job = await request(path, { method: "POST" });
       setActiveJob(job);
       setJobHash(jobId);
       await refreshJobs();
@@ -1355,6 +1428,7 @@ function App() {
   const targetLanguages = (activeJob?.target_languages || []).filter((l) => l !== "source");
   const subtitleActionLanguages = ["source", ...targetLanguages];
   const targetSummary = form.targets.length ? form.targets.map(getLanguageLabel).join(", ") : "Hedef dil sec";
+  const montageValidation = validateMontageDraft(montageDraft);
   const activeProjectName = activeJob?.project_name || activeJob?.project_slug || activeJob?.job_id || "";
 
   function toggleTargetLanguage(code) {
@@ -1366,6 +1440,117 @@ function App() {
       };
     });
     setTargetMenuOpen(false);
+  }
+
+  function renderProjectSettings() {
+    return (
+      <>
+        <label>
+          Proje adi
+          <input
+            defaultValue={projectNameRef.current}
+            disabled={busy}
+            onChange={(event) => {
+              projectNameRef.current = event.target.value;
+            }}
+            placeholder="Video adindan turetilir"
+          />
+        </label>
+
+        <label>
+          Kaynak dil
+          <select
+            value={form.sourceLang}
+            disabled={busy}
+            onChange={(event) => setForm({
+              ...form,
+              sourceLang: event.target.value
+            })}
+          >
+            {languages.map((language) => (
+              <option key={language.code} value={language.code}>
+                {language.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          Hedef diller
+          <div className="targetDropdown" ref={targetMenuRef}>
+            <button
+              type="button"
+              className="targetDropdownButton"
+              aria-haspopup="listbox"
+              aria-expanded={targetMenuOpen}
+              disabled={busy}
+              onClick={() => setTargetMenuOpen((open) => !open)}
+            >
+              <span>{targetSummary}</span>
+              <ChevronDown size={16} />
+            </button>
+            {targetMenuOpen ? (
+              <div
+                className="targetDropdownMenu"
+                role="listbox"
+                aria-multiselectable="true"
+              >
+                {languages.map((language) => {
+                  const selected = form.targets.includes(language.code);
+                  return (
+                    <button
+                      key={language.code}
+                      type="button"
+                      className={`targetOption ${selected ? "selected" : ""}`}
+                      role="option"
+                      aria-selected={selected}
+                      disabled={busy}
+                      onClick={() => toggleTargetLanguage(language.code)}
+                    >
+                      <span>{language.label}</span>
+                      {selected ? <CheckCircle2 size={15} /> : null}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : null}
+          </div>
+        </label>
+
+        <label>
+          <span className="checkboxLine">
+            <input
+              type="checkbox"
+              checked={form.translationEnabled}
+              disabled={busy}
+              onChange={(event) => setForm({
+                ...form,
+                translationEnabled: event.target.checked
+              })}
+            />
+            Ceviri yap
+          </span>
+        </label>
+
+        <label>
+          Ceviri modeli
+          <select
+            value={form.translationModel}
+            disabled={busy || !form.translationEnabled}
+            onChange={(event) => setForm({
+              ...form,
+              translationModel: event.target.value
+            })}
+          >
+            {translationModels.models.map((model) => (
+              <option key={model} value={model}>
+                {model}
+              </option>
+            ))}
+          </select>
+        </label>
+      </>
+    );
   }
 
   const thumbnailUrl = activeJob?.files?.video && apiBaseUrl
@@ -1689,7 +1874,13 @@ function App() {
   }
 
   return (
-    <div className={`appShell ${activeTab === "downloader" ? "downloaderMode" : ""}`}>
+    <div
+      className={[
+        "appShell",
+        activeTab === "downloader" ? "downloaderMode" : "",
+        activeTab === "montage" ? "montageMode" : ""
+      ].filter(Boolean).join(" ")}
+    >
       <aside className="sidebar">
         <div className="brand">
           <div className="brandMark">YS</div>
@@ -1708,110 +1899,43 @@ function App() {
             <span>Projeler</span>
           </button>
           <button
+            className={activeTab === "montage" ? "active" : ""}
+            type="button"
+            onClick={() => setActiveTab("montage")}
+          >
+            <span>Montaj</span>
+          </button>
+          <button
             className={activeTab === "downloader" ? "active" : ""}
             type="button"
             onClick={() => setActiveTab("downloader")}
           >
-            <span>İndirici</span>
+            <span>Downloader</span>
           </button>
         </div>
 
         {activeTab === "project" ? (
           <>
         <form className="uploadPanel" onSubmit={submitJob}>
-          <label>
-            Proje adi
-            <input
-              onChange={(event) => {
-                projectNameRef.current = event.target.value;
-              }}
-              placeholder="Video adindan turetilir"
-            />
-          </label>
+          {renderProjectSettings()}
 
           <label>
             Video
             <input
               type="file"
               accept=".mp4,.mov,.webm,.mkv"
-              onChange={(event) => setForm({ ...form, file: event.target.files?.[0] || null })}
+              onChange={(event) => setForm({
+                ...form,
+                file: event.target.files?.[0] || null
+              })}
             />
           </label>
 
-          <label>
-            Kaynak dil
-            <select value={form.sourceLang} onChange={(event) => setForm({ ...form, sourceLang: event.target.value })}>
-              {languages.map((language) => (
-                <option key={language.code} value={language.code}>
-                  {language.label}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label>
-            Hedef diller
-            <div className="targetDropdown" ref={targetMenuRef}>
-              <button
-                type="button"
-                className="targetDropdownButton"
-                aria-haspopup="listbox"
-                aria-expanded={targetMenuOpen}
-                onClick={() => setTargetMenuOpen((open) => !open)}
-              >
-                <span>{targetSummary}</span>
-                <ChevronDown size={16} />
-              </button>
-              {targetMenuOpen ? (
-                <div className="targetDropdownMenu" role="listbox" aria-multiselectable="true">
-                  {languages.map((language) => {
-                    const selected = form.targets.includes(language.code);
-                    return (
-                      <button
-                        key={language.code}
-                        type="button"
-                        className={`targetOption ${selected ? "selected" : ""}`}
-                        role="option"
-                        aria-selected={selected}
-                        onClick={() => toggleTargetLanguage(language.code)}
-                      >
-                        <span>{language.label}</span>
-                        {selected ? <CheckCircle2 size={15} /> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : null}
-            </div>
-          </label>
-
-          <label>
-            <span className="checkboxLine">
-              <input
-                type="checkbox"
-                checked={form.translationEnabled}
-                onChange={(event) => setForm({ ...form, translationEnabled: event.target.checked })}
-              />
-              Ceviri yap
-            </span>
-          </label>
-
-          <label>
-            Ceviri modeli
-            <select
-              value={form.translationModel}
-              disabled={!form.translationEnabled}
-              onChange={(event) => setForm({ ...form, translationModel: event.target.value })}
-            >
-              {translationModels.models.map((model) => (
-                <option key={model} value={model}>
-                  {model}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <button className="primaryButton" disabled={busy || !backendReady} type="submit">
+          <button
+            className="primaryButton"
+            disabled={busy || !backendReady}
+            type="submit"
+          >
             <UploadCloud size={18} />
             <span>{busy ? "Calisiyor" : "Yukle"}</span>
           </button>
@@ -1927,6 +2051,11 @@ function App() {
           )}
         </div>
           </>
+        ) : activeTab === "montage" ? (
+          <p className="modeHelp">
+            Kaynak videoları, kesit seçimini ve timeline sırasını sağdaki geniş
+            çalışma alanında yönetin.
+          </p>
         ) : (
           <p className="modeHelp">
             Bağlantı önizleme, indirme geçmişi ve yt-dlp yönetimi sağdaki
@@ -1942,6 +2071,24 @@ function App() {
           languages={languages}
           translationModels={translationModels}
           onProjectCreated={handleDownloadedProjectCreated}
+        />
+      ) : activeTab === "montage" ? (
+        <MontageWorkspace
+          draft={montageDraft}
+          onDraftChange={(nextDraft) => {
+            setMontageDraft(nextDraft);
+            setUploadNotice("");
+          }}
+          disabled={busy}
+          error={uploadNotice || montageValidation}
+          settingsSlot={renderProjectSettings()}
+          onSubmit={submitMontageJob}
+          canSubmit={
+            backendReady
+            && Boolean(form.sourceLang)
+            && !montageValidation
+          }
+          uploadProgress={uploadProgress}
         />
       ) : (
       <main className="workspace">
@@ -2420,8 +2567,20 @@ function markLocalRenderProgress(job) {
 
 function Progress({ job, uploadProgress }) {
   const progress = buildProgressFromJob(job, uploadProgress);
+  const montage = !job?.files?.video ? job?.extra?.montage_progress : null;
   return (
     <div className="progressStack">
+      {montage ? (
+        <div className={`progressStage montage ${montage.state || "pending"} ${montage.state === "running" ? "active" : ""}`}>
+          <div className="progressStageHeader">
+            <strong><Clapperboard size={15} />Montaj</strong>
+            <small>{montage.detail || `${clampPercent(montage.percent)}%`}</small>
+          </div>
+          <div className="progressBar" aria-label={`Montaj ${clampPercent(montage.percent)}%`}>
+            <span style={{ width: `${clampPercent(montage.percent)}%` }} />
+          </div>
+        </div>
+      ) : null}
       {progressStages.map(([stage, fallbackLabel, Icon]) => {
         const item = progress.stages[stage] || {};
         const percent = clampPercent(item.percent);

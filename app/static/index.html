@@ -1214,10 +1214,202 @@
       color: var(--accent);
     }
 
+    .input-mode-switch {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-mode-switch label {
+      display: flex;
+      flex: 1;
+      min-height: 34px;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(239, 228, 212, 0.62);
+      color: var(--ink);
+      padding: 6px 8px;
+    }
+
+    .input-mode-switch label:has(input:checked) {
+      border-color: var(--accent);
+      background: rgba(102, 209, 178, 0.16);
+      color: var(--accent);
+    }
+
+    .montage-panel {
+      display: grid;
+      min-width: 0;
+      gap: 10px;
+    }
+
+    .montage-section {
+      display: grid;
+      min-width: 0;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .montage-section-head,
+    .montage-summary {
+      display: flex;
+      min-width: 0;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .montage-section-head small,
+    .montage-summary small {
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      text-align: right;
+    }
+
+    .montage-assets,
+    .montage-timeline {
+      display: grid;
+      min-width: 0;
+      gap: 7px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .montage-asset,
+    .montage-clip {
+      display: grid;
+      min-width: 0;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 250, 241, 0.4);
+      padding: 8px;
+    }
+
+    .montage-asset {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
+    }
+
+    .montage-asset > button:first-child {
+      display: grid;
+      min-width: 0;
+      justify-items: start;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--ink);
+      padding: 4px;
+      text-align: left;
+    }
+
+    .montage-asset.active > button:first-child {
+      color: var(--accent);
+    }
+
+    .montage-asset span,
+    .montage-clip strong {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .montage-asset small,
+    .montage-clip small,
+    .montage-help {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .montage-preview {
+      display: block;
+      width: 100%;
+      max-height: 260px;
+      border-radius: 8px;
+      background: #000;
+    }
+
+    .montage-time-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .montage-time-fields input {
+      width: 100%;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fffaf1;
+      color: var(--ink);
+      padding: 6px 10px;
+    }
+
+    .montage-clip-actions {
+      display: flex;
+      min-width: 0;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .montage-clip-actions .btn {
+      flex: 1 1 72px;
+    }
+
+    .montage-error {
+      border: 1px solid rgba(184, 75, 75, 0.38);
+      border-radius: 8px;
+      background: rgba(184, 75, 75, 0.1);
+      color: var(--bad);
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .montage-progress {
+      display: grid;
+      gap: 7px;
+      margin: 0 14px 12px;
+      border: 1px solid var(--line-dark);
+      border-radius: 8px;
+      background: rgba(62, 24, 51, 0.78);
+      color: #f8f1e7;
+      padding: 10px;
+    }
+
+    .montage-progress-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .montage-progress-track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(248, 241, 231, 0.2);
+    }
+
+    .montage-progress-track span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--progress);
+    }
+
     @media (max-width: 900px) {
       .grid,
       .cards {
         grid-template-columns: 1fr;
+      }
+
+      .montage-panel,
+      .montage-time-fields {
+        grid-template-columns: minmax(0, 1fr);
       }
 
       .editor-row {
@@ -1321,10 +1513,75 @@
       <div class="panel">
         <h2>Yeni proje</h2>
         <form id="uploadForm" class="form">
-          <label class="drop">
+          <div class="input-mode-switch" role="group" aria-label="Kaynak turu">
+            <label>
+              <input type="radio" name="inputMode" value="single" checked>
+              Tek Video
+            </label>
+            <label>
+              <input type="radio" name="inputMode" value="montage">
+              Montajli Proje
+            </label>
+          </div>
+          <label id="singleVideoPanel" class="drop">
             <strong>Video dosyasi</strong>
             <input id="videoFile" name="file" type="file" accept=".mp4,.mov,.webm,.mkv" required>
           </label>
+          <div id="montagePanel" class="montage-panel" hidden>
+            <div class="montage-section">
+              <div class="montage-section-head">
+                <strong>Kaynak videolar</strong>
+                <small id="montageAssetCount">0 / 20</small>
+              </div>
+              <label>
+                Video ekle
+                <input id="montageFiles" type="file" accept=".mp4,.mov,.webm,.mkv" multiple>
+              </label>
+              <div id="montageAssets" class="montage-assets">
+                <div class="empty">Henuz kaynak video eklenmedi.</div>
+              </div>
+            </div>
+            <div class="montage-section">
+              <div class="montage-section-head">
+                <strong>Kesit secimi</strong>
+                <small id="montageActiveSource">Kaynak secin</small>
+              </div>
+              <video id="montagePreview" class="montage-preview" controls preload="metadata"></video>
+              <div class="montage-time-fields">
+                <label>
+                  In (ms)
+                  <input id="montageInMs" type="number" min="0" step="1" value="0">
+                </label>
+                <label>
+                  Out (ms)
+                  <input id="montageOutMs" type="number" min="1" step="1" value="0">
+                </label>
+              </div>
+              <div class="actions">
+                <button id="montageSetIn" class="btn ghost" type="button">In = oynatici</button>
+                <button id="montageSetOut" class="btn ghost" type="button">Out = oynatici</button>
+                <button id="montageAddClip" class="btn secondary" type="button">Kesit ekle</button>
+              </div>
+            </div>
+            <div class="montage-section">
+              <label>
+                Cikti profili
+                <select id="montageProfile" name="montageProfile">
+                  <option value="landscape_1080p30">Yatay 1920 x 1080 · 30 FPS</option>
+                  <option value="portrait_1080p30">Dikey 1080 x 1920 · 30 FPS</option>
+                  <option value="square_1080p30">Kare 1080 x 1080 · 30 FPS</option>
+                </select>
+              </label>
+              <div class="montage-summary">
+                <strong>Timeline</strong>
+                <small id="montageSummary">0:00.000 · 0 / 30</small>
+              </div>
+              <ol id="montageTimeline" class="montage-timeline">
+                <li class="empty">Henuz timeline kesiti eklenmedi.</li>
+              </ol>
+            </div>
+            <div id="montageError" class="montage-error" role="alert" hidden></div>
+          </div>
           <label>
             Proje adi
             <input id="projectName" name="project_name" type="text" placeholder="Bos birakilirsa video adi kullanilir">
@@ -1409,6 +1666,15 @@
               <div id="jobId" class="job-id">Job secilmedi</div>
             </div>
             <div id="statusBadge" class="status-badge">Bekliyor</div>
+          </div>
+          <div id="montageProgress" class="montage-progress" hidden>
+            <div class="montage-progress-head">
+              <strong>Montaj</strong>
+              <span id="montageProgressDetail">0%</span>
+            </div>
+            <div class="montage-progress-track" aria-label="Montaj ilerlemesi">
+              <span id="montageProgressBar" style="width: 0%"></span>
+            </div>
           </div>
           <div id="steps" class="steps"></div>
         </div>
@@ -1747,6 +2013,7 @@
     ];
     const stepLabels = {
       created: "Olustu",
+      montage_rendering: "Montaj",
       audio_extracting: "Audio",
       chunking: "Chunk",
       transcribing: "Transcript",
@@ -1760,6 +2027,7 @@
     };
     const activeStatuses = new Set([
       "created",
+      "montage_rendering",
       "audio_extracting",
       "audio_extracted",
       "chunking",
@@ -1773,6 +2041,7 @@
     ]);
     const deleteBlockedStatuses = new Set([
       "created",
+      "montage_rendering",
       "audio_extracting",
       "chunking",
       "transcribing",
@@ -1784,6 +2053,15 @@
     const state = {
       jobId: "",
       metadata: null,
+      inputMode: "single",
+      uploading: false,
+      montage: {
+        outputProfile: "landscape_1080p30",
+        assets: [],
+        clips: [],
+        activeAssetId: "",
+        objectUrl: ""
+      },
       route: { view: "main" },
       projects: [],
       projectsExpanded: false,
@@ -2159,13 +2437,281 @@
       return Boolean(metadata && (metadata.status === "failed" || metadata.status === "interrupted"));
     }
 
+    function needsMontageRetry(metadata) {
+      const progress = metadata && metadata.extra && metadata.extra.montage_progress;
+      return Boolean(
+        metadata
+        && metadata.files
+        && metadata.files.montage_manifest
+        && !metadata.files.video
+        && progress
+        && (progress.state === "failed" || progress.state === "interrupted")
+      );
+    }
+
+    function montageId(prefix) {
+      if (window.crypto && window.crypto.randomUUID) {
+        return `${prefix}-${window.crypto.randomUUID()}`;
+      }
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    }
+
+    function montageDuration(milliseconds) {
+      const totalSeconds = Math.max(0, Number(milliseconds) || 0) / 1000;
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${minutes}:${seconds.toFixed(3).padStart(6, "0")}`;
+    }
+
+    function montageTotalDuration() {
+      return state.montage.clips.reduce(
+        (total, clip) => total + Math.max(0, Number(clip.outMs) - Number(clip.inMs)),
+        0
+      );
+    }
+
+    function validateMontage() {
+      const montage = state.montage;
+      if (montage.assets.length < 1 || montage.assets.length > 20) return "1-20 video secin.";
+      if (montage.clips.length < 1 || montage.clips.length > 30) return "1-30 kesit ekleyin.";
+      if (montage.clips.some((clip) => Number(clip.outMs) - Number(clip.inMs) < 100)) {
+        return "Kesit en az 100 ms olmali.";
+      }
+      if (montageTotalDuration() > 7200000) return "Toplam sure 2 saati gecemez.";
+      return "";
+    }
+
+    function buildMontageManifest(montage) {
+      return {
+        version: 1,
+        output_profile: montage.outputProfile,
+        background: "#000000",
+        assets: montage.assets.map((asset, fileIndex) => ({
+          id: asset.id,
+          file_index: fileIndex,
+          original_name: asset.file.name
+        })),
+        clips: montage.clips.map((clip) => ({
+          id: clip.id,
+          asset_id: clip.assetId,
+          in_ms: Math.round(Number(clip.inMs)),
+          out_ms: Math.round(Number(clip.outMs))
+        }))
+      };
+    }
+
+    function showMontageError(message) {
+      $("montageError").textContent = message || "";
+      $("montageError").hidden = !message;
+    }
+
+    function revokeMontageObjectUrl() {
+      if (state.montage.objectUrl) {
+        URL.revokeObjectURL(state.montage.objectUrl);
+        state.montage = { ...state.montage, objectUrl: "" };
+      }
+    }
+
+    function renderMontageEditor() {
+      $("montageAssetCount").textContent = `${state.montage.assets.length} / 20`;
+      $("montageFiles").disabled = state.uploading || state.montage.assets.length >= 20;
+      const active = state.montage.assets.find((asset) => asset.id === state.montage.activeAssetId);
+      $("montageActiveSource").textContent = active ? active.file.name : "Kaynak secin";
+      $("montageAssets").innerHTML = state.montage.assets.length
+        ? state.montage.assets.map((asset) => `
+            <div class="montage-asset ${asset.id === state.montage.activeAssetId ? "active" : ""}">
+              <button type="button" data-action="select-asset" data-asset-id="${escapeHtml(asset.id)}">
+                <span>${escapeHtml(asset.file.name)}</span>
+                <small>${asset.durationMs ? montageDuration(asset.durationMs) : "Sure okunmadi"}</small>
+              </button>
+              <button class="btn ghost" type="button" data-action="remove-asset" data-asset-id="${escapeHtml(asset.id)}">Kaldir</button>
+            </div>
+          `).join("")
+        : '<div class="empty">Henuz kaynak video eklenmedi.</div>';
+      $("montageSummary").textContent = `${montageDuration(montageTotalDuration())} · ${state.montage.clips.length} / 30`;
+      $("montageTimeline").innerHTML = state.montage.clips.length
+        ? state.montage.clips.map((clip, index) => {
+            const source = state.montage.assets.find((asset) => asset.id === clip.assetId);
+            return `
+              <li class="montage-clip">
+                <strong>${escapeHtml(source ? source.file.name : "Kaynak kaldirildi")}</strong>
+                <small>${clip.inMs} - ${clip.outMs} ms · ${montageDuration(clip.outMs - clip.inMs)}</small>
+                <div class="montage-clip-actions">
+                  <button class="btn ghost" type="button" data-action="move-up" data-clip-index="${index}" ${index === 0 ? "disabled" : ""}>Yukari</button>
+                  <button class="btn ghost" type="button" data-action="move-down" data-clip-index="${index}" ${index === state.montage.clips.length - 1 ? "disabled" : ""}>Asagi</button>
+                  <button class="btn ghost" type="button" data-action="remove-clip" data-clip-id="${escapeHtml(clip.id)}">Sil</button>
+                </div>
+              </li>
+            `;
+          }).join("")
+        : '<li class="empty">Henuz timeline kesiti eklenmedi.</li>';
+      $("montageProfile").value = state.montage.outputProfile;
+      $("montageProfile").disabled = state.uploading;
+      $("montageAddClip").disabled = !active || state.montage.clips.length >= 30;
+      $("montageSetIn").disabled = !active;
+      $("montageSetOut").disabled = !active;
+      $("montageInMs").disabled = !active;
+      $("montageOutMs").disabled = !active;
+      const validationError = validateMontage();
+      showMontageError(validationError);
+      if (state.uploading) {
+        document.querySelectorAll("#montagePanel button, #montagePanel input, #montagePanel select")
+          .forEach((control) => { control.disabled = true; });
+      }
+      document.querySelectorAll('input[name="inputMode"]')
+        .forEach((control) => { control.disabled = state.uploading; });
+      $("videoFile").disabled = state.uploading;
+      $("uploadButton").disabled = state.uploading || (state.inputMode === "montage" && Boolean(validationError));
+    }
+
+    function selectMontageAsset(assetId) {
+      const asset = state.montage.assets.find((item) => item.id === assetId);
+      revokeMontageObjectUrl();
+      state.montage = { ...state.montage, activeAssetId: asset ? asset.id : "" };
+      const preview = $("montagePreview");
+      if (asset) {
+        const objectUrl = URL.createObjectURL(asset.file);
+        state.montage = { ...state.montage, objectUrl };
+        preview.src = objectUrl;
+        $("montageInMs").value = "0";
+        $("montageOutMs").value = String(asset.durationMs || 0);
+      } else {
+        preview.removeAttribute("src");
+      }
+      preview.load();
+      renderMontageEditor();
+    }
+
+    function setInputMode(mode) {
+      state.inputMode = mode === "montage" ? "montage" : "single";
+      $("singleVideoPanel").hidden = state.inputMode !== "single";
+      $("montagePanel").hidden = state.inputMode !== "montage";
+      $("videoFile").required = state.inputMode === "single";
+      if (state.inputMode === "single") {
+        revokeMontageObjectUrl();
+        $("uploadButton").disabled = false;
+      } else {
+        selectMontageAsset(state.montage.activeAssetId);
+      }
+    }
+
+    function addMontageFiles(files) {
+      const incoming = Array.from(files || []);
+      const unsupported = incoming.find((file) => {
+        const extension = `.${(file.name.split(".").pop() || "").toLowerCase()}`;
+        return !supportedVideoExtensions.has(extension);
+      });
+      if (unsupported) {
+        showMontageError("Yalniz MP4, MOV, WEBM veya MKV video ekleyin.");
+        return;
+      }
+      if (state.montage.assets.length + incoming.length > 20) {
+        showMontageError("Maksimum 20 video eklenebilir.");
+        return;
+      }
+      const additions = incoming.map((file) => ({
+        id: montageId("asset"),
+        file,
+        durationMs: null
+      }));
+      if (!additions.length) return;
+      state.montage = {
+        ...state.montage,
+        assets: [...state.montage.assets, ...additions],
+        activeAssetId: state.montage.activeAssetId || additions[0].id
+      };
+      selectMontageAsset(state.montage.activeAssetId);
+    }
+
+    function removeMontageAsset(assetId) {
+      const removedIndex = state.montage.assets.findIndex((asset) => asset.id === assetId);
+      const assets = state.montage.assets.filter((asset) => asset.id !== assetId);
+      const clips = state.montage.clips.filter((clip) => clip.assetId !== assetId);
+      const wasActive = state.montage.activeAssetId === assetId;
+      const activeAssetId = wasActive
+        ? (assets[Math.min(removedIndex, assets.length - 1)] || {}).id || ""
+        : state.montage.activeAssetId;
+      state.montage = { ...state.montage, assets, clips, activeAssetId };
+      if (wasActive) {
+        selectMontageAsset(activeAssetId);
+      } else {
+        renderMontageEditor();
+      }
+    }
+
+    function addMontageClip() {
+      const active = state.montage.assets.find((asset) => asset.id === state.montage.activeAssetId);
+      const inMs = Math.round(Number($("montageInMs").value));
+      const outMs = Math.round(Number($("montageOutMs").value));
+      if (!active || !Number.isFinite(inMs) || !Number.isFinite(outMs) || inMs < 0 || outMs <= inMs) {
+        showMontageError("Gecerli kaynak, In ve Out degerleri girin.");
+        return;
+      }
+      if (outMs - inMs < 100) {
+        showMontageError("Kesit en az 100 ms olmali.");
+        return;
+      }
+      if (active.durationMs && outMs > active.durationMs + 50) {
+        showMontageError("Kesit kaynak suresini asamaz.");
+        return;
+      }
+      if (state.montage.clips.length >= 30) {
+        showMontageError("Maksimum 30 kesit eklenebilir.");
+        return;
+      }
+      if (montageTotalDuration() + outMs - inMs > 7200000) {
+        showMontageError("Toplam sure 2 saati gecemez.");
+        return;
+      }
+      state.montage = {
+        ...state.montage,
+        clips: [...state.montage.clips, {
+          id: montageId("clip"),
+          assetId: active.id,
+          inMs,
+          outMs
+        }]
+      };
+      renderMontageEditor();
+    }
+
+    function moveMontageClip(index, offset) {
+      const destination = index + offset;
+      if (destination < 0 || destination >= state.montage.clips.length) return;
+      const clips = state.montage.clips.map((clip) => ({ ...clip }));
+      [clips[index], clips[destination]] = [clips[destination], clips[index]];
+      state.montage = { ...state.montage, clips };
+      renderMontageEditor();
+    }
+
+    function renderMontageProgress(metadata) {
+      const montage = metadata
+        && metadata.files
+        && !metadata.files.video
+        && metadata.extra
+        && metadata.extra.montage_progress;
+      $("montageProgress").hidden = !montage;
+      if (!montage) return;
+      const percent = Math.max(0, Math.min(100, Math.round(Number(montage.percent) || 0)));
+      $("montageProgressDetail").textContent = montage.detail || `${percent}%`;
+      $("montageProgressBar").style.width = `${percent}%`;
+    }
+
     async function uploadJob(event) {
       event.preventDefault();
+      if (state.uploading) return;
       clearMessage();
       const file = $("videoFile").files[0];
-      if (!file) {
+      if (state.inputMode === "single" && !file) {
         showMessage("Video dosyasi secilmedi.", "bad");
         return;
+      }
+      if (state.inputMode === "montage") {
+        const validationError = validateMontage();
+        if (validationError) {
+          showMontageError(validationError);
+          return;
+        }
       }
       if (!state.sourceLanguage) {
         showMessage("Kaynak dil secilmedi.", "bad");
@@ -2173,23 +2719,32 @@
         return;
       }
       const data = new FormData();
-      data.append("file", file);
       data.append("project_name", $("projectName").value.trim());
       data.append("source_lang", state.sourceLanguage);
       data.append("target_languages", state.targetLanguages.join(","));
       data.append("translation_enabled", $("translationEnabled").checked ? "true" : "false");
       data.append("translation_model", $("translationModel").value);
 
-      $("uploadButton").disabled = true;
+      state.uploading = true;
+      renderMontageEditor();
       try {
-        const metadata = await requestJson("/jobs", { method: "POST", body: data });
+        let metadata;
+        if (state.inputMode === "montage") {
+          state.montage.assets.forEach((asset) => data.append("files", asset.file));
+          data.append("timeline", JSON.stringify(buildMontageManifest(state.montage)));
+          metadata = await requestJson("/jobs/montage", { method: "POST", body: data });
+        } else {
+          data.append("file", file);
+          metadata = await requestJson("/jobs", { method: "POST", body: data });
+        }
         renderJob(metadata);
         loadProjects();
         setPolling(metadata.job_id);
       } catch (error) {
         showMessage(error.message, "bad");
       } finally {
-        $("uploadButton").disabled = false;
+        state.uploading = false;
+        renderMontageEditor();
       }
     }
 
@@ -2230,6 +2785,7 @@
       $("jobId").textContent = "Job secilmedi";
       $("statusBadge").textContent = "Bekliyor";
       $("statusBadge").className = "status-badge";
+      $("montageProgress").hidden = true;
       renderSteps("created");
       $("metadata").innerHTML = '<div class="empty">Job yuklenince gorunur.</div>';
       $("outputs").innerHTML = '<div class="empty">Hazir cikti yok.</div>';
@@ -2316,6 +2872,7 @@
         badge.classList.add("good");
       }
       renderSteps(metadata.status);
+      renderMontageProgress(metadata);
       renderMetadata(metadata);
       renderOutputs(metadata);
       renderRenders(metadata);
@@ -2331,7 +2888,10 @@
       if (!jobId) return;
       clearMessage();
       try {
-        const metadata = await requestJson(`/jobs/${encodeURIComponent(jobId)}/resume`, { method: "POST" });
+        const endpoint = needsMontageRetry(state.metadata)
+          ? `/jobs/${encodeURIComponent(jobId)}/montage/retry`
+          : `/jobs/${encodeURIComponent(jobId)}/resume`;
+        const metadata = await requestJson(endpoint, { method: "POST" });
         renderJob(metadata);
         setPolling(jobId);
         await loadProjects();
@@ -3049,6 +3609,65 @@
     }
 
     $("uploadForm").addEventListener("submit", uploadJob);
+    document.querySelectorAll('input[name="inputMode"]').forEach((input) => {
+      input.addEventListener("change", (event) => {
+        if (event.target.checked) {
+          setInputMode(event.target.value);
+        }
+      });
+    });
+    $("montageFiles").addEventListener("change", (event) => {
+      addMontageFiles(event.target.files);
+      event.target.value = "";
+    });
+    $("montageAssets").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      if (button.dataset.action === "select-asset") {
+        selectMontageAsset(button.dataset.assetId);
+      } else if (button.dataset.action === "remove-asset") {
+        removeMontageAsset(button.dataset.assetId);
+      }
+    });
+    $("montageTimeline").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      if (button.dataset.action === "move-up") {
+        moveMontageClip(Number(button.dataset.clipIndex), -1);
+      } else if (button.dataset.action === "move-down") {
+        moveMontageClip(Number(button.dataset.clipIndex), 1);
+      } else if (button.dataset.action === "remove-clip") {
+        state.montage = {
+          ...state.montage,
+          clips: state.montage.clips.filter((clip) => clip.id !== button.dataset.clipId)
+        };
+        renderMontageEditor();
+      }
+    });
+    $("montagePreview").addEventListener("loadedmetadata", (event) => {
+      const durationMs = Math.round((event.target.duration || 0) * 1000);
+      if (!Number.isFinite(durationMs) || durationMs <= 0) return;
+      state.montage = {
+        ...state.montage,
+        assets: state.montage.assets.map((asset) => (
+          asset.id === state.montage.activeAssetId ? { ...asset, durationMs } : asset
+        ))
+      };
+      $("montageOutMs").value = String(durationMs);
+      renderMontageEditor();
+    });
+    $("montageSetIn").addEventListener("click", () => {
+      $("montageInMs").value = String(Math.round(($("montagePreview").currentTime || 0) * 1000));
+    });
+    $("montageSetOut").addEventListener("click", () => {
+      $("montageOutMs").value = String(Math.round(($("montagePreview").currentTime || 0) * 1000));
+    });
+    $("montageAddClip").addEventListener("click", addMontageClip);
+    $("montageProfile").addEventListener("change", (event) => {
+      state.montage = { ...state.montage, outputProfile: event.target.value };
+      renderMontageEditor();
+    });
+    window.addEventListener("beforeunload", revokeMontageObjectUrl);
     $("translationModel").addEventListener("change", updateSelectedModelIndicator);
     $("translationEnabled").addEventListener("change", updateTranslationModeControls);
     $("renderPreset").addEventListener("change", (event) => {
@@ -3262,6 +3881,7 @@
     $("reloadEditor").addEventListener("click", () => loadEditor());
     window.addEventListener("hashchange", applyCurrentRoute);
 
+    renderMontageEditor();
     renderSteps("created");
     renderLanguageControls();
     renderTranslationModels();

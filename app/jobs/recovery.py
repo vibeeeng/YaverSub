@@ -11,6 +11,18 @@ INTERRUPTED_JOB_MESSAGE = "Uygulama kapanmis veya is yarida kalmis. Devam et che
 def interrupt_active_job(store: JobStore, metadata: JobMetadata, message: str = INTERRUPTED_JOB_MESSAGE) -> JobMetadata:
     if metadata.status not in ACTIVE_DELETE_STATUSES:
         return metadata
+    montage = metadata.extra.get("montage_progress")
+    if (
+        metadata.status == JobStatus.MONTAGE_RENDERING
+        and isinstance(montage, dict)
+    ):
+        montage["state"] = "interrupted"
+        montage["detail"] = message
+        metadata.extra["montage_progress"] = montage
+        metadata.status = JobStatus.INTERRUPTED
+        metadata.error = message
+        store.save(metadata)
+        return store.get(metadata.job_id)
     metadata.status = JobStatus.INTERRUPTED
     metadata.error = message
     store.save(metadata)
