@@ -206,6 +206,16 @@ def test_desktop_montage_workspace_reuses_common_settings_and_upload_lock():
     assert 'aria-label="Montaj yükleme ilerlemesi"' in workspace
 
 
+def test_readme_describes_the_dedicated_desktop_montage_workspace():
+    readme = README_SOURCE.read_text(encoding="utf-8")
+
+    assert "**Montaj** sekmesini" in readme
+    assert "Videoları ekle" in readme
+    assert "Kesitleri oluştur" in readme
+    assert "Sırala ve gönder" in readme
+    assert "üzerine geldiğinizde" in readme
+
+
 def test_desktop_montage_editor_has_responsive_styles():
     style = RENDERER_STYLE.read_text(encoding="utf-8")
 

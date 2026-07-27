@@ -166,12 +166,13 @@ system python/python3
 
 ## Adım Adım Kullanım
 
-YaverSub'a video eklemenin iki yolu vardır:
+YaverSub'a video eklemenin üç yolu vardır:
 
 1. Bilgisayarınızdaki bir video dosyasını seçmek.
-2. Masaüstü uygulamasındaki **İndirici** ile public bir bağlantıdan MP4 indirmek.
+2. Birden fazla yerel videodan kesitlerle montajlı proje oluşturmak.
+3. Masaüstü uygulamasındaki **Downloader** ile public bir bağlantıdan MP4 indirmek.
 
-Her iki yol da aynı altyazı üretme, düzenleme ve dışa aktarma akışına bağlanır.
+Üç yol da aynı altyazı üretme, düzenleme ve dışa aktarma akışına bağlanır.
 
 ### 1. Bilgisayardaki Videoyu Kullanma
 
@@ -186,15 +187,38 @@ Her iki yol da aynı altyazı üretme, düzenleme ve dışa aktarma akışına b
 
 > Gerçek transkript ve çeviri işlemleri için geçerli bir Groq API anahtarı gerekir. Anahtarı `.env` dosyasında tanımlayabilir veya masaüstü uygulamasındaki **Groq API** bölümünden güvenli biçimde kaydedebilirsiniz.
 
-### 2. Public Bir Bağlantıdan Video İndirme
+### 2. Montajlı Proje Oluşturma
 
-Video indirici yalnızca masaüstü uygulamasında bulunur.
+1. Masaüstü uygulamasında **Montaj** sekmesini açın. Montaj editörü sağdaki geniş çalışma alanında açılır.
+2. Üstteki `Videoları ekle → Kesitleri oluştur → Sırala ve gönder` rehberini izleyin.
+3. 1-20 yerel video ekleyin ve önizlemek istediğiniz kaynağı seçin.
+4. Büyük oynatıcıdan veya milisaniye alanlarından In/Out noktalarını belirleyip **Kesit ekle** düğmesine basın. Aynı kaynaktan birden fazla kesit ekleyebilirsiniz.
+5. Timeline'daki **Yukarı** ve **Aşağı** düğmeleriyle kesitleri final sırasına koyun.
+6. Proje, dil, çeviri ve çıktı profili ayarlarını kontrol edip **Montajı oluştur** düğmesine basın.
+7. Yardım simgelerinin üzerine geldiğinizde veya klavyeyle odaklandığınızda ilgili kontrolün açıklaması gösterilir.
+8. Kaynaklar doğrulandıktan sonra montaj render edilir. Transkripsiyon ve çeviri yalnız doğrulanmış montaj `input/source.mp4` olarak yayınlandıktan sonra başlar.
 
-![YaverSub indirici ekranında public bağlantı önizleme, MP4 kalitesi ve zaman aralığı seçenekleri](docs/assets/yaversub-downloader.png)
+| Profil | Çözünürlük | FPS |
+| --- | ---: | ---: |
+| `landscape_1080p30` | 1920×1080 | 30 |
+| `portrait_1080p30` | 1080×1920 | 30 |
+| `square_1080p30` | 1080×1080 | 30 |
+
+Kaynak görüntünün en-boy oranı korunur, hedef tuvale sığdırılır ve kalan alan düz siyahla doldurulur; crop veya blur uygulanmaz. Final MP4, H.264 `yuv420p` video ile AAC 48 kHz stereo sese normalize edilir. Ses stream'i olmayan kesitlere aynı sürede sessizlik eklenir.
+
+İlk sürüm yalnız hard cut destekler ve HDR kaynakları reddeder. En fazla 30 kesit, kesit başına en az 100 ms ve toplam 2 saat çıktı sınırı vardır. `MAX_UPLOAD_MB` her kaynak için, `MAX_MONTAGE_TOTAL_UPLOAD_MB` bütün kaynaklar için upload sınırını; `MIN_FREE_DISK_MB` korunacak boş disk miktarını belirler.
+
+GPU render başarısız olursa montaj CPU `libx264` ile bir kez daha denenir. Render başarısız olur veya uygulama kapanırsa kaynakları yeniden yüklemeden **Devam et** ile montaj retry endpoint'i kullanılabilir.
+
+### 3. Public Bir Bağlantıdan Video İndirme
+
+Video Downloader yalnızca masaüstü uygulamasında bulunur.
+
+![YaverSub Video Downloader ekranında public bağlantı önizleme, MP4 kalitesi ve zaman aralığı seçenekleri](docs/assets/yaversub-downloader.png)
 
 _Görseldeki başlık ve URL yalnızca dokümantasyon için kullanılan yapay örnektir; herhangi bir dış servise istek gönderilmemiştir._
 
-1. Masaüstü uygulamasında **İndirici** sekmesini açın.
+1. Masaüstü uygulamasında **Downloader** sekmesini açın.
 2. **yt-dlp kurulumu gerekli** uyarısı görünürse **Kur** düğmesine basın ve resmi stable sürümün indirilmesini onaylayın. Sistem `PATH`'inde çalışan bir yt-dlp varsa uygulama onu kullanır ve bu adımı göstermez.
 3. Kimlik doğrulaması gerektirmeyen public HTTP/HTTPS video bağlantısını girin.
 4. **Önizle** düğmesine basarak video başlığını ve süresini kontrol edin.
@@ -220,7 +244,7 @@ _Görseldeki başlık ve URL yalnızca dokümantasyon için kullanılan yapay ö
 
 İndirilen dosyalar varsayılan olarak `Documents/YaverSub/downloads` altında tutulur. Bu klasörü uygulamadan değiştirebilir veya sistem dosya yöneticisinde açabilirsiniz.
 
-### 3. Altyazıyı Kontrol Etme ve Çıktı Alma
+### 4. Altyazıyı Kontrol Etme ve Çıktı Alma
 
 ![Tamamlanmış YaverSub projesinde SRT ve MP4 çıktıları, render kontrolleri ve çift dilli altyazı editörü](docs/assets/yaversub-subtitle-export.png)
 
