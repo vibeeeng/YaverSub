@@ -171,7 +171,7 @@ def validate_rendered_output(
         or not output_path.is_file()
         or output_path.stat().st_size <= 0
     ):
-        raise MontageServiceError("Montaj ciktisi dogrulanamadi.")
+        raise MontageServiceError("Montage output could not be verified.")
     probe = probe_media(output_path)
     width, height, fps = profile_dimensions(manifest.output_profile)
     average_fps = _fraction(probe.avg_frame_rate)
@@ -190,7 +190,7 @@ def validate_rendered_output(
         ]
     )
     if not valid:
-        raise MontageServiceError("Montaj ciktisi dogrulanamadi.")
+        raise MontageServiceError("Montage output could not be verified.")
 
 
 def _safe_job_file(job_dir: Path, relative_path: str) -> Path:
@@ -225,7 +225,7 @@ def _sanitize_error(error: object, job_dir: Path) -> str:
     text = re.sub(r"(?<!\w)/[^\s\"'<>|]+", "[path]", text)
     text = " ".join(text.split())
     if not text:
-        text = "Montaj olusturulamadi."
+        text = "The montage could not be created."
     return text[:MAX_CLIENT_ERROR_CHARS]
 
 
@@ -376,7 +376,7 @@ class MontageService:
                     job_id,
                     state="running",
                     percent=0,
-                    detail="Montaj render ediliyor.",
+                    detail="Montage render in progress.",
                     attempt=attempt,
                     encoder=encoder,
                 )
@@ -399,7 +399,7 @@ class MontageService:
                             job_id,
                             state="running",
                             percent=percent,
-                            detail=f"Montaj %{percent}.",
+                            detail=f"Montage {percent}%.",
                             attempt=current_attempt,
                             encoder=current_encoder,
                         ),
@@ -416,14 +416,14 @@ class MontageService:
                             job_id,
                             state="running",
                             percent=0,
-                            detail="GPU render basarisiz, CPU deneniyor.",
+                            detail="GPU render failed; trying CPU.",
                             attempt=attempt,
                             encoder=encoder,
                         )
             if last_error is not None:
                 raise last_error
             if not part_path.exists():
-                raise MontageServiceError("Montaj ciktisi dogrulanamadi.")
+                raise MontageServiceError("Montage output could not be verified.")
 
             final_path = job_dir / "input" / "source.mp4"
             if final_path.exists():
@@ -440,7 +440,7 @@ class MontageService:
                 job_id,
                 state="completed",
                 percent=100,
-                detail="Montaj tamamlandi.",
+                detail="Montage completed.",
                 attempt=attempt,
                 encoder=encoder,
             )
@@ -501,7 +501,7 @@ class MontageService:
         metadata.extra["montage_progress"] = MontageProgress(
             state="pending",
             percent=0,
-            detail="Montaj sirada.",
+            detail="Montage queued.",
         ).model_dump(mode="json")
         self.store.save(metadata)
         return self.store.get(job_id)

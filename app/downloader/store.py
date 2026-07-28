@@ -127,7 +127,7 @@ def recover_interrupted_downloads(store: DownloadStore) -> int:
         if record.status in ACTIVE_DOWNLOAD_STATUSES:
             record.status = DownloadStatus.INTERRUPTED
             record.error_code = "app_restarted"
-            record.error_detail = "Uygulama kapandığı için indirme kesildi."
+            record.error_detail = "The download was interrupted because the app closed."
             store.save(record)
             recovered += 1
     return recovered

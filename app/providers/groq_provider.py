@@ -186,14 +186,14 @@ class GroqTranslationProvider:
                 wait_display = max(1, math.ceil(wait_seconds))
                 budget_detail = ""
                 if spent_seconds is not None and budget_seconds is not None:
-                    budget_detail = f" (bütçe {math.ceil(spent_seconds)}/{math.ceil(budget_seconds)}s)"
+                    budget_detail = f" (budget {math.ceil(spent_seconds)}/{math.ceil(budget_seconds)}s)"
                 action_detail = f" {detail}" if detail else ""
                 _call_progress_callback(
                     progress_callback,
                     batch_index,
                     total_batches,
                     batch_model,
-                    f"{batch_model} 429 bekleniyor {wait_display}s{budget_detail}{action_detail}",
+                    f"{batch_model} 429 rate limit; waiting {wait_display}s{budget_detail}{action_detail}",
                 )
 
             batch_text, batch_model = self._translate_segments_with_model_fallback(
@@ -296,7 +296,7 @@ class GroqTranslationProvider:
                         model,
                         rate_limit_budget.spent_seconds,
                         rate_limit_budget.max_seconds,
-                        "model cooldown'a alindi, fallback deneniyor",
+                        "model entered cooldown; trying fallback",
                     )
                 errors.append(f"{model}: {exc}")
             except Exception as exc:

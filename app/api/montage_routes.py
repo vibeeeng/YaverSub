@@ -222,7 +222,7 @@ async def create_montage_job(
         metadata.extra["montage_progress"] = MontageProgress(
             state="pending",
             percent=0,
-            detail="Montaj sirada.",
+            detail="Montage queued.",
         ).model_dump(mode="json")
         metadata.status = JobStatus.MONTAGE_RENDERING
         store.save(metadata)

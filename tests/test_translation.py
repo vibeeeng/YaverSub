@@ -710,6 +710,7 @@ def test_groq_translation_batches_respect_token_limit():
 def test_groq_model_rate_limiter_waits_when_rpm_is_full(monkeypatch):
     limiter = _GroqModelRateLimiter()
     sleeps = []
+    monkeypatch.setattr("app.providers.groq_provider.time.monotonic", lambda: 0.0)
     monkeypatch.setattr("app.providers.groq_provider.time.sleep", lambda seconds: sleeps.append(seconds))
 
     for _index in range(49):
@@ -722,6 +723,7 @@ def test_groq_model_rate_limiter_reports_wait_and_respects_max(monkeypatch):
     limiter = _GroqModelRateLimiter()
     sleeps = []
     waits = []
+    monkeypatch.setattr("app.providers.groq_provider.time.monotonic", lambda: 0.0)
     monkeypatch.setattr("app.providers.groq_provider.time.sleep", lambda seconds: sleeps.append(seconds))
 
     for _index in range(48):

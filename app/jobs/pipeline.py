@@ -61,7 +61,7 @@ class SubtitlePipeline:
         audio_path = job_dir / "audio" / "audio.wav"
         if not audio_path.exists():
             self.store.update_status(job_id, JobStatus.AUDIO_EXTRACTING)
-            self.store.update_progress(job_id, "audio", 0, detail="Ses ayriliyor")
+            self.store.update_progress(job_id, "audio", 0, detail="Extracting audio")
             extract_audio(
                 video_path,
                 audio_path,
@@ -73,7 +73,7 @@ class SubtitlePipeline:
                 ),
             )
         else:
-            self.store.update_progress(job_id, "audio", 100, state="completed", detail="Hazir audio kullanildi")
+            self.store.update_progress(job_id, "audio", 100, state="completed", detail="Using existing audio")
         metadata = self.store.get(job_id)
         metadata.status = JobStatus.AUDIO_EXTRACTED
         metadata.files.audio = relative_to_job(audio_path, job_dir)
@@ -89,11 +89,11 @@ class SubtitlePipeline:
                 "chunk",
                 100,
                 state="completed",
-                detail=f"{len(manifest.chunks)} chunk hazir",
+                detail=f"{len(manifest.chunks)} chunks ready",
             )
         else:
             self.store.update_status(job_id, JobStatus.CHUNKING)
-            self.store.update_progress(job_id, "chunk", 0, detail="Parcalar hazirlaniyor")
+            self.store.update_progress(job_id, "chunk", 0, detail="Preparing chunks")
             manifest = splitter.split(
                 audio_path,
                 job_dir,
@@ -117,7 +117,7 @@ class SubtitlePipeline:
             source = load_transcript(source_json)
             if not source_txt.exists():
                 source_txt.write_text("\n".join(segment.text for segment in source.segments) + "\n", encoding="utf-8")
-            self.store.update_progress(job_id, "transcription", 100, state="completed", detail="Kaynak transcript hazir")
+            self.store.update_progress(job_id, "transcription", 100, state="completed", detail="Source transcript ready")
         else:
             self.store.update_status(job_id, JobStatus.TRANSCRIBING)
             self.store.update_progress(job_id, "transcription", 0, detail=f"0/{total_chunks} chunk")
@@ -138,7 +138,7 @@ class SubtitlePipeline:
                             job_id,
                             "transcription",
                             (index - 1) / total_chunks * 100,
-                            detail=f"{index}/{total_chunks} chunk deneniyor ({attempt}/{total})",
+                            detail=f"{index}/{total_chunks} chunk attempt ({attempt}/{total})",
                         ),
                     )
                     chunk_checkpoint.parent.mkdir(parents=True, exist_ok=True)
@@ -175,7 +175,7 @@ class SubtitlePipeline:
         if metadata.translation_enabled and metadata.target_languages:
             self.store.update_status(job_id, JobStatus.TRANSLATING)
             total_languages = len(metadata.target_languages)
-            self.store.update_progress(job_id, "translation", 0, detail=f"0/{total_languages} dil", force=True)
+            self.store.update_progress(job_id, "translation", 0, detail=f"0/{total_languages} languages", force=True)
             translation_provider = self.translation_provider or GroqTranslationProvider(self.settings)
             for index, lang in enumerate(metadata.target_languages, start=1):
                 output = job_dir / "translations" / f"{lang}.json"
@@ -185,7 +185,7 @@ class SubtitlePipeline:
                         job_id,
                         "translation",
                         index / total_languages * 100,
-                        detail=f"{index}/{total_languages} dil",
+                        detail=f"{index}/{total_languages} languages",
                     )
                 else:
                     translated = _translate_with_optional_checkpoints(
@@ -214,13 +214,13 @@ class SubtitlePipeline:
                     job_id,
                     "translation",
                     index / total_languages * 100,
-                    detail=f"{index}/{total_languages} dil",
+                    detail=f"{index}/{total_languages} languages",
                 )
         elif metadata.target_languages:
-            translation_detail = "Ceviri kapali"
+            translation_detail = "Translation disabled"
             self.store.update_progress(job_id, "translation", 100, state="completed", detail=translation_detail)
         else:
-            translation_detail = "Hedef dil yok"
+            translation_detail = "No target language"
             self.store.update_progress(job_id, "translation", 100, state="completed", detail=translation_detail)
         metadata = self.store.get(job_id)
         metadata.status = JobStatus.TRANSLATED
@@ -321,7 +321,7 @@ class SubtitlePipeline:
         separated_dir = job_dir / "separated" / lang
         silent_video_path = separated_dir / "video.mp4"
         audio_path = separated_dir / "audio.m4a"
-        self.store.update_progress(job_id, "separate", 0, detail=f"{lang} ses ayriliyor")
+        self.store.update_progress(job_id, "separate", 0, detail=f"Extracting {lang} audio")
         try:
             separate_rendered_media(render_path, silent_video_path, audio_path)
         except Exception as exc:

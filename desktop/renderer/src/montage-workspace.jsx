@@ -10,27 +10,27 @@ function MontageStepGuide({ draft, ready }) {
   const hasClips = draft.clips.length > 0;
   const steps = [
     {
-      label: "Videoları ekle",
-      detail: "Kullanacağınız kaynak videoları seçin.",
+      label: "Add videos",
+      detail: "Select the source videos you want to use.",
       complete: hasAssets,
       active: !hasAssets
     },
     {
-      label: "Kesitleri oluştur",
-      detail: "Videoyu oynatıp In ve Out noktalarını belirleyin.",
+      label: "Create clips",
+      detail: "Play the video and set the In and Out points.",
       complete: hasClips,
       active: hasAssets && !hasClips
     },
     {
-      label: "Sırala ve gönder",
-      detail: "Timeline sırasını ve proje ayarlarını kontrol edin.",
+      label: "Arrange and submit",
+      detail: "Review the timeline order and project settings.",
       complete: ready,
       active: hasClips && !ready
     }
   ];
 
   return (
-    <ol className="montageStepGuide" aria-label="Montaj oluşturma adımları">
+    <ol className="montageStepGuide" aria-label="Montage creation steps">
       {steps.map((step, index) => (
         <li
           className={[
@@ -69,11 +69,11 @@ export function MontageWorkspace({
     <main className="montageWorkspace">
       <header className="montageWorkspaceHeader">
         <div>
-          <p className="montageWorkspaceKicker">Montaj çalışma alanı</p>
-          <h2>Videolarından tek bir akış oluştur</h2>
+          <p className="montageWorkspaceKicker">Montage workspace</p>
+          <h2>Turn your videos into one continuous sequence</h2>
           <p>
-            Kaynaklarını ekle, istediğin bölümleri kesit olarak seç ve final
-            sırasını timeline üzerinde belirle.
+            Add your sources, select the sections you want as clips, and set
+            their final order on the timeline.
           </p>
         </div>
         <Clapperboard aria-hidden="true" size={28} />
@@ -92,25 +92,25 @@ export function MontageWorkspace({
         <section className="montageWorkspaceSettings">
           <div className="montageWorkspaceSectionHeading">
             <div>
-              <h3>Proje ve çıktı ayarları</h3>
+              <h3>Project and output settings</h3>
               <p>
-                Montaj tamamlandıktan sonra başlayacak transkripsiyon ve çeviri
-                seçeneklerini belirleyin.
+                Choose the transcription and translation options that start
+                after the montage is complete.
               </p>
             </div>
-            <HelpTip id="montage-settings-help" label="Proje ayarları yardımı">
-              Kaynak dili konuşulan dili, hedef diller ise üretilecek
-              çevirileri belirler. Çeviri kapalıysa yalnız kaynak altyazısı
-              hazırlanır.
+            <HelpTip id="montage-settings-help" label="Project settings help">
+              Source language identifies the spoken language, while Target
+              languages determine the translations to produce. When translation
+              is disabled, only the source subtitles are prepared.
             </HelpTip>
           </div>
           <div className="montageSettingsGrid">
             <label>
               <span className="montageSettingLabel">
-                Çıktı profili
-                <HelpTip id="montage-profile-help" label="Çıktı profili yardımı">
-                  Yatay, dikey veya kare tuvali seçer. Kaynak görüntü kırpılmaz;
-                  boş alan siyah ile doldurulur.
+                Output profile
+                <HelpTip id="montage-profile-help" label="Output profile help">
+                  Selects a landscape, portrait, or square canvas. The source
+                  image is not cropped; empty space is filled with black.
                 </HelpTip>
               </span>
               <select
@@ -122,13 +122,13 @@ export function MontageWorkspace({
                 })}
               >
                 <option value="landscape_1080p30">
-                  Yatay 1920 x 1080 · 30 FPS
+                  Landscape 1920 x 1080 · 30 FPS
                 </option>
                 <option value="portrait_1080p30">
-                  Dikey 1080 x 1920 · 30 FPS
+                  Portrait 1080 x 1920 · 30 FPS
                 </option>
                 <option value="square_1080p30">
-                  Kare 1080 x 1080 · 30 FPS
+                  Square 1080 x 1080 · 30 FPS
                 </option>
               </select>
             </label>
@@ -142,7 +142,7 @@ export function MontageWorkspace({
               <>
                 <div
                   className="montageUploadTrack"
-                  aria-label="Montaj yükleme ilerlemesi"
+                  aria-label="Montage upload progress"
                   role="progressbar"
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -155,13 +155,13 @@ export function MontageWorkspace({
                   />
                 </div>
                 <small aria-live="polite">
-                  Videolar yükleniyor · %{Math.round(normalizedUploadProgress)}
+                  Uploading videos · %{Math.round(normalizedUploadProgress)}
                 </small>
               </>
             ) : error ? (
               <small role="alert">{error}</small>
             ) : (
-              <small>Hazır olduğunuzda montajı oluşturabilirsiniz.</small>
+              <small>Create the montage when you are ready.</small>
             )}
           </div>
           <button
@@ -170,7 +170,7 @@ export function MontageWorkspace({
             type="submit"
           >
             <UploadCloud size={18} />
-            <span>{disabled ? "Yükleniyor" : "Montajı oluştur"}</span>
+            <span>{disabled ? "Uploading" : "Create montage"}</span>
           </button>
         </footer>
       </form>

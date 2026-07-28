@@ -84,7 +84,7 @@ def test_root_serves_web_ui():
     assert response.status_code == 200
     assert "text/html" in response.headers["content-type"]
     assert "YaverSub" in response.text
-    assert "ffmpeg kontrol ediliyor" in response.text
+    assert "Checking ffmpeg" in response.text
     assert "Subtitle Editor" in response.text
     assert 'id="saveEditor"' in response.text
     assert 'id="projectName"' in response.text
@@ -93,8 +93,8 @@ def test_root_serves_web_ui():
     assert 'id="translationModel"' in response.text
     assert 'id="sourceLang"' not in response.text
     assert 'id="targetLanguages"' not in response.text
-    assert "Kaynak dil secilmedi." in response.text
-    assert "Kayitli projeler" in response.text
+    assert "No source language selected." in response.text
+    assert "Saved projects" in response.text
 
 
 def test_root_contains_montage_contract():
@@ -139,17 +139,17 @@ def test_web_ui_video_edit_uses_preview_and_trim_range():
     assert 'id="videoEditEntryPanel"' in source
     assert "function renderVideoEditEntryPanel(metadata)" in source
     assert "function videoEditLanguages(metadata)" in source
-    assert "Videoyu düzenle" in source
-    assert "Render hazır" in source
-    assert "Düzenlenmiş video var" in source
-    assert "Edit devam ediyor" in source
+    assert "Edit video" in source
+    assert "Ready to render" in source
+    assert "Edited video available" in source
+    assert "Edit in progress" in source
     assert "const editButton = rendered" not in source
     assert 'id="editPreviewVideo"' in source
     assert "width: min(100%, 760px)" in source
     assert "max-width: 920px" in source
     assert 'id="toggleTrimEdit"' in source
     assert 'id="toggleSpeedEdit"' in source
-    assert "Kes / hiz" not in source
+    assert "Trim / speed" not in source
     assert 'id="editTrimControls" class="edit-transform-controls" hidden' in source
     assert 'id="editSpeedControls" class="edit-transform-controls" hidden' in source
     assert 'id="editTrimStart" type="range"' in source
@@ -162,7 +162,7 @@ def test_web_ui_video_edit_uses_preview_and_trim_range():
     assert "isEditProgressRunning(metadata)" in source
     assert "/replace-audio" in source
     assert "/concat" in source
-    assert "İçe aktar" in source
+    assert "Import" in source
     assert "function importConcatEditVideos" in source
     assert 'addEventListener("change", (event) => importConcatEditVideos' in source
     assert "function concatEditVideos()" in source
@@ -173,7 +173,7 @@ def test_web_ui_video_edit_uses_preview_and_trim_range():
     assert "moveImportedClip" in source
     assert "removeImportedClip" in source
     assert "dragstart" in source
-    assert "Uygulamak icin once video ice aktar." in source
+    assert "Import a video before applying." in source
     assert "/transform" in source
     assert "/separate/${encodeURIComponent(lang)}" in source
     assert "window.confirm(confirmMessage)" in source
@@ -182,8 +182,8 @@ def test_web_ui_video_edit_uses_preview_and_trim_range():
     assert "body: JSON.stringify({ start_seconds: start, end_seconds: end, speed: 1 })" in source
     assert "function applySpeedEditVideo()" in source
     assert "body: JSON.stringify({ start_seconds: null, end_seconds: null, speed })" in source
-    assert "Tum video seciliyken kesme uygulanmaz." in source
-    assert "1x hiz zaten mevcut hizdir." in source
+    assert "No trim is applied when the whole video is selected." in source
+    assert "1x speed is already the current speed." in source
     assert 'id="editStartSeconds"' not in source
     assert 'id="editEndSeconds"' not in source
 
@@ -214,12 +214,12 @@ def test_desktop_video_edit_uses_preview_and_hidden_file_inputs():
     assert 'className="editPreviewVideo"' in source
     assert "width: min(100%, 760px)" in styles
     assert "max-width: 920px" in styles
-    assert 'aria-label="Kesme baslangici"' in source
-    assert 'aria-label="Kesme bitisi"' in source
+    assert 'aria-label="Trim start"' in source
+    assert 'aria-label="Trim end"' in source
     assert "chooseEditAudio" in source
     assert "editAudioInputRef.current?.click()" in source
     assert "replaceEditAudio(lang, event.target.files?.[0])" in source
-    assert "İçe aktar" in source
+    assert "Import" in source
     assert "function importConcatEditVideos" in source
     assert "onChange={(event) => importConcatEditVideos(Array.from(event.target.files || []))}" in source
     assert "async function concatEditVideos(lang)" in source
@@ -230,7 +230,7 @@ def test_desktop_video_edit_uses_preview_and_hidden_file_inputs():
     assert "moveImportedClip" in source
     assert "reorderImportedClip" in source
     assert "setImportedEditClips((current) => current.filter" in source
-    assert "Uygulamak icin once video ice aktar." in source
+    assert "Import a video before applying." in source
     assert "window.confirm(confirmMessage)" in source
     assert 'editTransformMode === "trim"' in source
     assert 'editTransformMode === "speed"' in source
@@ -252,10 +252,10 @@ def test_ui_separate_outputs_are_labeled_separately():
 
     assert "separated_video" in web_source
     assert "separated_audio" in web_source
-    assert "sessiz video MP4" in web_source
-    assert "ayri ses M4A" in web_source
-    assert "sessiz video MP4" in desktop_source
-    assert "ayri ses M4A" in desktop_source
+    assert "silent video MP4" in web_source
+    assert "separated audio M4A" in web_source
+    assert "silent video MP4" in desktop_source
+    assert "separated audio M4A" in desktop_source
     assert "/separate/${encodeURIComponent(lang)}" in web_source
     assert "/separate/${lang}" in desktop_source
 
@@ -499,7 +499,7 @@ def test_get_stale_active_job_marks_interrupted(tmp_path):
 def test_startup_recovery_marks_active_jobs_interrupted_and_keeps_terminal_jobs(tmp_path):
     store = JobStore(tmp_path)
     active = store.create(source_lang=None, target_languages=[], project_name="Aktif")
-    store.update_progress(active.job_id, "translation", 37, detail="rate limit bekleniyor")
+    store.update_progress(active.job_id, "translation", 37, detail="waiting for rate limit")
     active = store.get(active.job_id)
     active.status = JobStatus.TRANSLATING
     store.save(active)

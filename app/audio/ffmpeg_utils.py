@@ -169,8 +169,8 @@ def iter_render_encoder_candidates(ffmpeg: str, render_preset: RenderPreset = Re
     available_encoders = get_available_video_encoders(ffmpeg)
     candidates = [encoder for encoder in GPU_RENDER_ENCODERS if encoder in available_encoders]
     verified = [encoder for encoder in candidates if _encoder_smoke_test(ffmpeg, encoder)]
-    # CPU encoder'ı her zaman fallback olarak ekle — GPU bulunmazsa render
-    # sessizce başarısız olmak yerine CPU ile devam eder.
+    # Always add the CPU encoder as a fallback so rendering continues on the
+    # CPU instead of failing silently when no GPU is available.
     verified.append(CPU_RENDER_ENCODER)
     return verified
 
@@ -178,14 +178,14 @@ def iter_render_encoder_candidates(ffmpeg: str, render_preset: RenderPreset = Re
 def require_ffmpeg() -> str:
     ffmpeg = get_ffmpeg_path()
     if not _check_binary(ffmpeg):
-        raise FFmpegError("FFmpeg bulunamadi. Kurulum: https://ffmpeg.org/download.html")
+        raise FFmpegError("FFmpeg was not found. Install it from https://ffmpeg.org/download.html")
     return str(ffmpeg)
 
 
 def require_ffprobe() -> str:
     ffprobe = get_ffprobe_path()
     if not _check_binary(ffprobe):
-        raise FFmpegError("ffprobe bulunamadi. Kurulum: https://ffmpeg.org/download.html")
+        raise FFmpegError("ffprobe was not found. Install it from https://ffmpeg.org/download.html")
     return str(ffprobe)
 
 
@@ -196,7 +196,7 @@ def _run_ffmpeg(args: list[str], timeout: int = 600) -> None:
     result = subprocess.run(args, capture_output=True, timeout=timeout, check=False)
     if result.returncode != 0:
         stderr = result.stderr.decode("utf-8", errors="ignore")
-        raise FFmpegError(f"FFmpeg hatasi: {stderr[:500]}")
+        raise FFmpegError(f"FFmpeg error: {stderr[:500]}")
 
 
 def _run_ffmpeg_with_progress(
@@ -232,9 +232,9 @@ def _run_ffmpeg_with_progress(
     except subprocess.TimeoutExpired:
         process.kill()
         _, stderr = process.communicate()
-        raise FFmpegError(f"FFmpeg zaman asimi: {stderr[:500]}")
+        raise FFmpegError(f"FFmpeg timed out: {stderr[:500]}")
     if process.returncode != 0:
-        raise FFmpegError(f"FFmpeg hatasi: {stderr[:500]}")
+        raise FFmpegError(f"FFmpeg error: {stderr[:500]}")
 
 
 def parse_ffmpeg_progress_percent(progress: dict[str, str], duration_seconds: float) -> float | None:
@@ -357,7 +357,7 @@ def get_duration_ffprobe(filepath: Path) -> float:
     )
     if result.returncode != 0:
         stderr = result.stderr.decode("utf-8", errors="ignore")
-        raise FFmpegError(f"ffprobe hatasi: {stderr[:500]}")
+        raise FFmpegError(f"ffprobe error: {stderr[:500]}")
     return float(result.stdout.decode("utf-8").strip())
 
 
@@ -368,13 +368,13 @@ def parse_ffprobe_video_dimensions(output: str) -> tuple[int, int]:
         width = int(stream["width"])
         height = int(stream["height"])
     except (KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError) as exc:
-        raise FFmpegError("Video boyutlari ffprobe ciktisindan okunamadi.") from exc
+        raise FFmpegError("Video dimensions could not be read from ffprobe output.") from exc
 
     rotation = _ffprobe_stream_rotation(stream)
     if abs(rotation) % 180 == 90:
         width, height = height, width
     if width <= 0 or height <= 0:
-        raise FFmpegError("Video boyutlari ffprobe ciktisinda gecersiz.")
+        raise FFmpegError("Video dimensions in ffprobe output are invalid.")
     return width, height
 
 
@@ -398,7 +398,7 @@ def get_video_dimensions_ffprobe(filepath: Path) -> tuple[int, int]:
     )
     if result.returncode != 0:
         stderr = result.stderr.decode("utf-8", errors="ignore")
-        raise FFmpegError(f"ffprobe hatasi: {stderr[:500]}")
+        raise FFmpegError(f"ffprobe error: {stderr[:500]}")
     return parse_ffprobe_video_dimensions(result.stdout.decode("utf-8", errors="ignore"))
 
 
@@ -442,7 +442,7 @@ def has_audio_stream(filepath: Path) -> bool:
     )
     if result.returncode != 0:
         stderr = result.stderr.decode("utf-8", errors="ignore")
-        raise FFmpegError(f"ffprobe hatasi: {stderr[:500]}")
+        raise FFmpegError(f"ffprobe error: {stderr[:500]}")
     return bool(result.stdout.decode("utf-8", errors="ignore").strip())
 
 
@@ -570,14 +570,14 @@ def burn_in_subtitles(
     if last_error is not None:
         raise last_error
     if render_preset == RenderPreset.CPU_QUALITY:
-        raise FFmpegError("CPU render encoder bulunamadi: libx264 ffmpeg icinde kullanilabilir degil.")
-    raise FFmpegError("GPU render encoder bulunamadi. Lutfen CPU Quality presetini deneyin.")
+        raise FFmpegError("No CPU render encoder was found: libx264 is not available in ffmpeg.")
+    raise FFmpegError("No GPU render encoder was found. Try the CPU Quality preset.")
 
 
 def separate_rendered_media(render_path: Path, silent_video_path: Path, audio_path: Path) -> None:
     ffmpeg = require_ffmpeg()
     if not has_audio_stream(render_path):
-        raise FFmpegError("Rendered MP4 icinde ayrilacak audio stream bulunamadi.")
+        raise FFmpegError("No audio stream was found to separate in the rendered MP4.")
     silent_video_path.parent.mkdir(parents=True, exist_ok=True)
     audio_path.parent.mkdir(parents=True, exist_ok=True)
     _run_ffmpeg(
@@ -723,7 +723,7 @@ def trim_and_speed_video(
     gpu_encoders = _gpu_edit_encoder_candidates(ffmpeg)
     if not gpu_encoders and not allow_cpu_fallback:
         raise FFmpegError(
-            "GPU edit encoder bulunamadi. Transform islemi icin h264_nvenc, h264_qsv veya h264_amf gerekiyor; CPU fallback yok."
+            "No GPU edit encoder was found. h264_nvenc, h264_qsv, or h264_amf is required for the transform; CPU fallback is disabled."
         )
     encoders = gpu_encoders if not allow_cpu_fallback else [*gpu_encoders, CPU_RENDER_ENCODER]
     last_error: Exception | None = None
@@ -739,7 +739,7 @@ def trim_and_speed_video(
                 break
     if last_error is not None:
         raise last_error
-    raise FFmpegError("CPU edit encoder bulunamadi: libx264 ffmpeg icinde kullanilabilir degil.")
+    raise FFmpegError("No CPU edit encoder was found: libx264 is not available in ffmpeg.")
 
 
 def _trim_and_speed_video_once(
@@ -795,7 +795,7 @@ def _select_gpu_edit_encoder(ffmpeg: str) -> str:
     candidates = _gpu_edit_encoder_candidates(ffmpeg)
     if not candidates:
         raise FFmpegError(
-            "GPU edit encoder bulunamadi. Transform islemi icin h264_nvenc, h264_qsv veya h264_amf gerekiyor; CPU fallback yok."
+            "No GPU edit encoder was found. h264_nvenc, h264_qsv, or h264_amf is required for the transform; CPU fallback is disabled."
         )
     return candidates[0]
 

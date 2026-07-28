@@ -195,7 +195,7 @@ def test_pipeline_skips_translation_when_disabled(monkeypatch, tmp_path):
     assert (job_dir / "subtitles" / "source.srt").exists()
     assert not (job_dir / "translations" / "en.json").exists()
     assert "en" not in done.files.subtitles
-    assert done.extra["progress"]["stages"]["translation"]["detail"] == "Ceviri kapali"
+    assert done.extra["progress"]["stages"]["translation"]["detail"] == "Translation disabled"
 
 
 def test_pipeline_translates_target_languages_one_after_another(monkeypatch, tmp_path):
@@ -331,7 +331,7 @@ def test_pipeline_resume_uses_translation_partial_and_refreshes_progress(tmp_pat
         metadata.job_id,
         "translation",
         1,
-        detail="tr batch 1/103 rate limit bekleniyor 90s",
+        detail="tr batch 1/103 waiting for rate limit 90s",
     )
     metadata = store.get(metadata.job_id)
     metadata.status = JobStatus.FAILED
@@ -345,7 +345,7 @@ def test_pipeline_resume_uses_translation_partial_and_refreshes_progress(tmp_pat
     assert done.status == JobStatus.SUBTITLE_GENERATED
     assert translation_provider.missing_ids == [3]
     assert translation_provider.progress_detail == "tr batch 1/1 resume detail"
-    assert "rate limit bekleniyor" not in json.dumps(done.extra.get("progress", {}), ensure_ascii=False)
+    assert "waiting for rate limit" not in json.dumps(done.extra.get("progress", {}), ensure_ascii=False)
     assert (job_dir / "translations" / "tr.json").exists()
 
 

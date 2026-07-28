@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 
 const presets = [
-  { value: "best_mp4", label: "En iyi kalite · MP4" },
-  { value: "mp4_1080", label: "En fazla 1080p · MP4" },
-  { value: "mp4_720", label: "En fazla 720p · MP4" },
-  { value: "m4a", label: "Ses · M4A" }
+  { value: "best_mp4", label: "Best quality · MP4" },
+  { value: "mp4_1080", label: "Up to 1080p · MP4" },
+  { value: "mp4_720", label: "Up to 720p · MP4" },
+  { value: "m4a", label: "Audio · M4A" }
 ];
 
 const activeStatuses = new Set(["created", "downloading", "postprocessing"]);
@@ -33,15 +33,15 @@ function timePartsToSeconds(parts) {
 async function readError(response) {
   try {
     const payload = await response.json();
-    return payload.detail || response.statusText || "İşlem tamamlanamadı.";
+    return payload.detail || response.statusText || "The operation could not be completed.";
   } catch {
-    return response.statusText || "İşlem tamamlanamadı.";
+    return response.statusText || "The operation could not be completed.";
   }
 }
 
 async function requestJson(apiBaseUrl, path, options = {}) {
   if (!apiBaseUrl) {
-    throw new Error("Backend bilgisi bekleniyor.");
+    throw new Error("Waiting for backend information.");
   }
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
@@ -57,7 +57,7 @@ async function requestJson(apiBaseUrl, path, options = {}) {
 }
 
 function formatDuration(seconds) {
-  if (!Number.isFinite(seconds)) return "Süre bilinmiyor";
+  if (!Number.isFinite(seconds)) return "Duration unknown";
   const total = Math.max(0, Math.round(seconds));
   const hours = Math.floor(total / 3600);
   const minutes = Math.floor((total % 3600) / 60);
@@ -81,13 +81,13 @@ function formatBytes(bytes) {
 
 function statusLabel(status) {
   return {
-    created: "Hazırlanıyor",
-    downloading: "İndiriliyor",
-    postprocessing: "Dosya hazırlanıyor",
-    completed: "Tamamlandı",
-    cancelled: "İptal edildi",
-    interrupted: "Uygulama kapanınca kesildi",
-    failed: "İndirme başarısız"
+    created: "Preparing",
+    downloading: "Downloading",
+    postprocessing: "Preparing file",
+    completed: "Completed",
+    cancelled: "Cancelled",
+    interrupted: "Interrupted when the app closed",
+    failed: "Download failed"
   }[status] || status;
 }
 
@@ -100,27 +100,27 @@ function DownloaderSidebar({
   onSelectDirectory
 }) {
   return (
-    <aside className="downloaderSidebar" aria-label="İndirme geçmişi">
+    <aside className="downloaderSidebar" aria-label="Download history">
       <section className="downloaderDirectory">
         <div>
-          <strong>İndirme klasörü</strong>
+          <strong>Download folder</strong>
           <p title={backendInfo.downloadsDir || ""}>
-            {backendInfo.downloadsDir || "Klasör bilgisi bekleniyor"}
+            {backendInfo.downloadsDir || "Waiting for folder information"}
           </p>
         </div>
         <div className="downloaderDirectoryActions">
           <button className="ghostButton" type="button" onClick={onOpenDirectory}>
-            Aç
+            Open
           </button>
           <button className="ghostButton" type="button" onClick={onSelectDirectory}>
-            Değiştir
+            Change
           </button>
         </div>
       </section>
 
       <section className="downloadHistory">
         <div className="downloadHistoryHeading">
-          <strong>Son indirmeler</strong>
+          <strong>Recent downloads</strong>
           <span>{records.length}</span>
         </div>
         {records.length ? (
@@ -132,14 +132,14 @@ function DownloaderSidebar({
                 type="button"
                 onClick={() => onSelect(item)}
               >
-                <span>{item.title || "Adsız indirme"}</span>
+                <span>{item.title || "Untitled download"}</span>
                 <small>{statusLabel(item.status)}</small>
               </button>
             ))}
           </div>
         ) : (
           <p className="downloadEmptyCopy">
-            Tamamlanan ve yarım kalan indirmeler burada görünür.
+            Completed and interrupted downloads appear here.
           </p>
         )}
       </section>
@@ -155,12 +155,12 @@ function ToolStatus({
   onCheck
 }) {
   if (!status) {
-    return <div className="toolStatus skeletonLine">yt-dlp durumu alınıyor…</div>;
+    return <div className="toolStatus skeletonLine">Getting yt-dlp status…</div>;
   }
   if (!status.supported) {
     return (
       <div className="toolStatus error" role="status">
-        Bu platform için doğrulanmış bir yt-dlp paketi desteklenmiyor.
+        A verified yt-dlp package is not supported for this platform.
       </div>
     );
   }
@@ -168,8 +168,8 @@ function ToolStatus({
     return (
       <div className="toolStatus">
         <div>
-          <strong>yt-dlp kurulumu gerekli</strong>
-          <p>Yalnızca resmi kararlı sürüm, SHA-256 doğrulamasından sonra kurulur.</p>
+          <strong>yt-dlp installation required</strong>
+          <p>Only the official stable release is installed after SHA-256 verification.</p>
         </div>
         <button
           className="primarySmall"
@@ -177,7 +177,7 @@ function ToolStatus({
           type="button"
           onClick={onInstall}
         >
-          {busyAction === "install" ? "Kuruluyor…" : "Kur"}
+          {busyAction === "install" ? "Installing…" : "Install"}
         </button>
       </div>
     );
@@ -186,9 +186,9 @@ function ToolStatus({
     return (
       <div className="toolStatus">
         <div>
-          <strong>Sistem yt-dlp {status.version} kullanılıyor</strong>
+          <strong>System yt-dlp {status.version} in use</strong>
           <p title={status.executablePath || ""}>
-            {status.executablePath || "Sistem PATH üzerinden bulundu."}
+            {status.executablePath || "Found through the system PATH."}
           </p>
         </div>
       </div>
@@ -200,8 +200,8 @@ function ToolStatus({
         <strong>yt-dlp {status.version}</strong>
         <p>
           {status.updateAvailable
-            ? `${status.latestVersion} sürümü hazır.`
-            : "Kararlı sürüm kullanıma hazır."}
+            ? `${status.latestVersion} is available.`
+            : "The stable release is ready to use."}
         </p>
       </div>
       <div className="toolStatusActions">
@@ -212,7 +212,7 @@ function ToolStatus({
             type="button"
             onClick={onUpdate}
           >
-            {busyAction === "update" ? "Güncelleniyor…" : "Güncelle"}
+            {busyAction === "update" ? "Updating…" : "Update"}
           </button>
         ) : null}
         <button
@@ -221,7 +221,7 @@ function ToolStatus({
           type="button"
           onClick={onCheck}
         >
-          Güncellemeleri denetle
+          Check for updates
         </button>
       </div>
     </div>
@@ -251,18 +251,18 @@ function PreviewCard({
         />
       ) : (
         <div className="downloadThumbnailPlaceholder" aria-hidden="true">
-          Önizleme
+          Preview
         </div>
       )}
       <div className="downloadPreviewBody">
         <div className="downloadPreviewMeta">
-          <span>{preview.extractor || "Kaynak"}</span>
+          <span>{preview.extractor || "Source"}</span>
           <span>{formatDuration(preview.duration)}</span>
         </div>
         <h2>{preview.title}</h2>
 
         <label>
-          Çıktı biçimi
+          Output format
           <select
             disabled={disabled}
             value={preset}
@@ -283,13 +283,13 @@ function PreviewCard({
             type="checkbox"
             onChange={(event) => setRangeEnabled(event.target.checked)}
           />
-          Belirli aralığı indir
+          Download a specific range
         </label>
         {rangeEnabled ? (
           <div className="downloadRangeFields">
             <TimeFields
               disabled={disabled}
-              label="Başlangıç"
+              label="Start"
               value={range.start}
               onChange={(start) =>
                 setRange((current) => ({ ...current, start }))
@@ -298,7 +298,7 @@ function PreviewCard({
             <div className="downloadEndRange">
               <TimeFields
                 disabled={disabled || range.endAtMediaEnd}
-                label="Bitiş"
+                label="End"
                 value={range.end}
                 onChange={(end) =>
                   setRange((current) => ({ ...current, end }))
@@ -316,12 +316,12 @@ function PreviewCard({
                     }))
                   }
                 />
-                Videonun sonuna kadar
+                Until the end of the video
               </label>
             </div>
             <p>
-              Kesim noktaları en yakın anahtar kareye hizalanabilir; sonuç kare
-              hassasiyetinde olmayabilir.
+              Cut points may align to the nearest keyframe, so the result may
+              not be frame-accurate.
             </p>
           </div>
         ) : null}
@@ -331,7 +331,7 @@ function PreviewCard({
           type="button"
           onClick={onStart}
         >
-          İndirmeyi başlat
+          Start download
         </button>
       </div>
     </section>
@@ -340,9 +340,9 @@ function PreviewCard({
 
 function TimeFields({ label, value, onChange, disabled }) {
   const fields = [
-    { key: "minutes", label: "Dakika", max: undefined },
-    { key: "seconds", label: "Saniye", max: 59 },
-    { key: "milliseconds", label: "Milisaniye", max: 999 }
+    { key: "minutes", label: "Minutes", max: undefined },
+    { key: "seconds", label: "Seconds", max: 59 },
+    { key: "milliseconds", label: "Milliseconds", max: 999 }
   ];
   return (
     <fieldset className="downloadTimeGroup" disabled={disabled}>
@@ -411,9 +411,9 @@ function ProjectImportForm({
         onCreate(form);
       }}
     >
-      <h3>YaverSub projesi oluştur</h3>
+      <h3>Create a YaverSub project</h3>
       <label>
-        Proje adı
+        Project name
         <input
           maxLength="200"
           value={form.projectName}
@@ -427,7 +427,7 @@ function ProjectImportForm({
       </label>
       <div className="downloadProjectColumns">
         <label>
-          Kaynak dil
+          Source language
           <select
             value={form.sourceLang}
             onChange={(event) =>
@@ -445,7 +445,7 @@ function ProjectImportForm({
           </select>
         </label>
         <label>
-          Çeviri modeli
+          Translation model
           <select
             disabled={!form.translationEnabled}
             value={form.translationModel}
@@ -475,10 +475,10 @@ function ProjectImportForm({
             }))
           }
         />
-        Çeviriyi etkinleştir
+        Enable translation
       </label>
       <fieldset className="downloadTargetLanguages">
-        <legend>Hedef diller</legend>
+        <legend>Target languages</legend>
         {languages
           .filter((language) => language.code !== form.sourceLang)
           .map((language) => (
@@ -493,7 +493,7 @@ function ProjectImportForm({
           ))}
       </fieldset>
       <button className="primaryButton" disabled={busy} type="submit">
-        {busy ? "Proje oluşturuluyor…" : "Projeyi oluştur ve işle"}
+        {busy ? "Creating project…" : "Create and process project"}
       </button>
     </form>
   );
@@ -525,7 +525,7 @@ function DownloadProgressCard({
         <strong>{Math.round(progress.percent || 0)}%</strong>
       </div>
       <div
-        aria-label={`İndirme ilerlemesi yüzde ${Math.round(progress.percent || 0)}`}
+        aria-label={`Download progress ${Math.round(progress.percent || 0)} percent`}
         aria-valuemax="100"
         aria-valuemin="0"
         aria-valuenow={Math.round(progress.percent || 0)}
@@ -536,9 +536,9 @@ function DownloadProgressCard({
       </div>
       <div className="downloadProgressMeta">
         {bytes ? <span>{bytes}</span> : null}
-        {progress.speed ? <span>{formatBytes(progress.speed)}/sn</span> : null}
-        {Number.isFinite(progress.eta) ? <span>Kalan {formatDuration(progress.eta)}</span> : null}
-        <span>{progress.phase === "postprocess" ? "FFmpeg işlemi" : statusLabel(record.status)}</span>
+        {progress.speed ? <span>{formatBytes(progress.speed)}/s</span> : null}
+        {Number.isFinite(progress.eta) ? <span>Remaining {formatDuration(progress.eta)}</span> : null}
+        <span>{progress.phase === "postprocess" ? "FFmpeg processing" : statusLabel(record.status)}</span>
       </div>
 
       {record.error_detail ? (
@@ -555,21 +555,21 @@ function DownloadProgressCard({
             type="button"
             onClick={onCancel}
           >
-            İptal et
+            Cancel
           </button>
         ) : null}
         {retryableStatuses.has(record.status) ? (
           <button className="primarySmall" disabled={busy} type="button" onClick={onRetry}>
-            Yeniden dene
+            Retry
           </button>
         ) : null}
         {record.status === "completed" ? (
           <>
             <button className="primarySmall" type="button" onClick={onOpen}>
-              Dosyayı aç
+              Open file
             </button>
             <button className="ghostButton" type="button" onClick={onShow}>
-              Klasörde göster
+              Show in folder
             </button>
           </>
         ) : null}
@@ -657,7 +657,7 @@ export function DownloaderWorkspace({
           if (
             checked.updateAvailable &&
             window.confirm(
-              `yt-dlp ${checked.version} → ${checked.latestVersion} güncellensin mi?`
+              `Update yt-dlp ${checked.version} → ${checked.latestVersion}?`
             )
           ) {
             setToolAction("update");
@@ -720,13 +720,13 @@ export function DownloaderWorkspace({
 
   async function runToolAction(action) {
     if (!window.yaversub) {
-      setError("yt-dlp yönetimi yalnızca masaüstü uygulamasında kullanılabilir.");
+      setError("yt-dlp management is only available in the desktop app.");
       return;
     }
     const confirmation =
       action === "install"
-        ? "Resmi kararlı yt-dlp sürümü indirilip SHA-256 ile doğrulansın mı?"
-        : `yt-dlp ${toolStatus?.version || ""} → ${toolStatus?.latestVersion || "yeni sürüm"} güncellensin mi?`;
+        ? "Download the official stable yt-dlp release and verify it with SHA-256?"
+        : `Update yt-dlp ${toolStatus?.version || ""} → ${toolStatus?.latestVersion || "new release"}?`;
     if (!window.confirm(confirmation)) return;
     setToolAction(action);
     setError("");
@@ -754,7 +754,7 @@ export function DownloaderWorkspace({
       if (status.updateAvailable) {
         await runToolAction("update");
       } else if (!status.error) {
-        setNotice("yt-dlp güncel.");
+        setNotice("yt-dlp is up to date.");
       }
     } catch (caught) {
       setError(caught.message);
@@ -801,7 +801,7 @@ export function DownloaderWorkspace({
             : endSeconds > preview.duration + 0.001))
       ) {
         setError(
-          "Dakika, saniye ve milisaniye alanlarını kontrol edin; başlangıç bitişten önce olmalı ve video süresi aşılmamalı."
+          "Check the minutes, seconds, and milliseconds fields. The start must come before the end and the range must not exceed the video duration."
         );
         return;
       }
@@ -910,8 +910,8 @@ export function DownloaderWorkspace({
           <div>
             <h1>Video Downloader</h1>
             <p>
-              Herkese açık bir bağlantıyı önizleyin, güvenli bir çıktı biçimi
-              seçin ve indirmeyi YaverSub içinde takip edin.
+              Preview a public link, choose a safe output format, and track the
+              download in YaverSub.
             </p>
           </div>
         </header>
@@ -936,7 +936,7 @@ export function DownloaderWorkspace({
         ) : null}
 
         <form className="downloadUrlForm" onSubmit={previewUrl}>
-          <label htmlFor="download-url">Video bağlantısı</label>
+          <label htmlFor="download-url">Video URL</label>
           <div>
             <input
               id="download-url"
@@ -956,12 +956,12 @@ export function DownloaderWorkspace({
               }
               type="submit"
             >
-              {busy && !preview ? "Önizleniyor…" : "Önizle"}
+              {busy && !preview ? "Previewing…" : "Preview"}
             </button>
           </div>
           <small>
-            Yalnızca herkese açık HTTP(S) bağlantıları; çerez, oturum ve oynatma
-            listesi kullanılmaz.
+            Public HTTP(S) links only. Cookies, sessions, and playlists are not
+            used.
           </small>
         </form>
 

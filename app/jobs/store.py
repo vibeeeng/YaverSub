@@ -19,11 +19,11 @@ PROGRESS_LABELS = {
     "audio": "Audio",
     "chunk": "Chunk",
     "transcription": "Transcript",
-    "translation": "Ceviri",
+    "translation": "Translation",
     "subtitle": "SRT",
     "render": "Render",
     "edit": "Edit",
-    "separate": "Ses ayirma",
+    "separate": "Audio extraction",
 }
 
 ACTIVE_DELETE_STATUSES = {

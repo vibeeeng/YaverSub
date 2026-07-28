@@ -446,7 +446,7 @@ ipcMain.handle("backend:selectJobsDir", async () => {
     return { ...backendInfo, cancelled: true, error: "JOBS_DIR environment override is active." };
   }
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: "Cikti klasoru sec",
+    title: "Select output folder",
     defaultPath: backendInfo.jobsDir || defaultJobsDir(),
     properties: ["openDirectory", "createDirectory"]
   });
@@ -473,7 +473,7 @@ ipcMain.handle("backend:selectDownloadsDir", async () => {
     };
   }
   const result = await dialog.showOpenDialog(mainWindow, {
-    title: "İndirme klasörü seç",
+    title: "Select download folder",
     defaultPath: backendInfo.downloadsDir || defaultDownloadsDir(),
     properties: ["openDirectory", "createDirectory"]
   });

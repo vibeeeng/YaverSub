@@ -7,21 +7,21 @@ import {
 } from "./montage-time.mjs";
 
 
-test("dakika ve ondalikli saniyeyi milisaniyeye donusturur", () => {
+test("converts minutes and decimal seconds to milliseconds", () => {
   assert.equal(timeFieldsToMilliseconds("1", "12,5"), 72_500);
   assert.equal(timeFieldsToMilliseconds("0", "12.5"), 12_500);
 });
 
 
-test("oynatici zamanini dakika ve saniye alanlarina ayirir", () => {
+test("splits player time into minute and second fields", () => {
   assert.deepEqual(millisecondsToTimeFields(72_500), {
     minutes: "1",
-    seconds: "12,5"
+    seconds: "12.5"
   });
 });
 
 
-test("gecersiz alan degerlerini reddeder", () => {
+test("rejects invalid field values", () => {
   const invalidValues = [
     ["-1", "0"],
     ["1,5", "0"],
@@ -35,7 +35,7 @@ test("gecersiz alan degerlerini reddeder", () => {
 });
 
 
-test("timeline zamanini okunabilir gosterir", () => {
-  assert.equal(formatHumanTime(72_500), "1 dk 12,5 sn");
-  assert.equal(formatHumanTime(20_000), "0 dk 20 sn");
+test("formats timeline time for display", () => {
+  assert.equal(formatHumanTime(72_500), "1 min 12.5 sec");
+  assert.equal(formatHumanTime(20_000), "0 min 20 sec");
 });

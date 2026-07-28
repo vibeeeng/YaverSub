@@ -30,7 +30,7 @@ function fileExtension(file) {
 
 
 function formatDuration(milliseconds) {
-  if (!Number.isFinite(milliseconds)) return "Sure okunmadi";
+  if (!Number.isFinite(milliseconds)) return "Duration unavailable";
   const totalSeconds = Math.max(0, milliseconds) / 1000;
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
@@ -73,12 +73,12 @@ export function validateMontageDraft(draft) {
     (total, clip) => total + Math.max(0, Number(clip.outMs) - Number(clip.inMs)),
     0
   );
-  if (draft.assets.length < 1 || draft.assets.length > 20) return "1-20 video secin.";
-  if (draft.clips.length < 1 || draft.clips.length > 30) return "1-30 kesit ekleyin.";
+  if (draft.assets.length < 1 || draft.assets.length > 20) return "Select 1-20 videos.";
+  if (draft.clips.length < 1 || draft.clips.length > 30) return "Add 1-30 clips.";
   if (draft.clips.some((clip) => Number(clip.outMs) - Number(clip.inMs) < 100)) {
-    return "Kesit en az 0,1 saniye olmalı.";
+    return "The clip must be at least 0.1 seconds long.";
   }
-  if (totalDurationMs > 7200000) return "Toplam sure 2 saati gecemez.";
+  if (totalDurationMs > 7200000) return "The total duration cannot exceed 2 hours.";
   return "";
 }
 
@@ -162,11 +162,11 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
     const incoming = Array.from(fileList || []);
     const unsupported = incoming.find((file) => !SUPPORTED_EXTENSIONS.has(fileExtension(file)));
     if (unsupported) {
-      setLocalError("Yalniz MP4, MOV, WEBM veya MKV video ekleyin.");
+      setLocalError("Add MP4, MOV, WEBM, or MKV videos only.");
       return;
     }
     if (draft.assets.length + incoming.length > MAX_ASSETS) {
-      setLocalError("Maksimum 20 video eklenebilir.");
+      setLocalError("You can add a maximum of 20 videos.");
       return;
     }
     const additions = incoming.map((file) => ({
@@ -216,27 +216,27 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
     const start = timeFieldsToMilliseconds(inTime.minutes, inTime.seconds);
     const end = timeFieldsToMilliseconds(outTime.minutes, outTime.seconds);
     if (!activeAsset) {
-      setLocalError("Once bir kaynak video secin.");
+      setLocalError("Select a source video first.");
       return;
     }
     if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end <= start) {
-      setLocalError("Geçerli Başlangıç ve Bitiş değerleri girin.");
+      setLocalError("Enter valid Start and End values.");
       return;
     }
     if (end - start < MIN_CLIP_DURATION_MS) {
-      setLocalError("Kesit en az 0,1 saniye olmalı.");
+      setLocalError("The clip must be at least 0.1 seconds long.");
       return;
     }
     if (activeAsset.durationMs && end > activeAsset.durationMs + 50) {
-      setLocalError("Kesit kaynak suresini asamaz.");
+      setLocalError("The clip cannot exceed the source duration.");
       return;
     }
     if (draft.clips.length >= MAX_CLIPS) {
-      setLocalError("Maksimum 30 kesit eklenebilir.");
+      setLocalError("You can add a maximum of 30 clips.");
       return;
     }
     if (totalDurationMs + end - start > MAX_DURATION_MS) {
-      setLocalError("Toplam sure 2 saati gecemez.");
+      setLocalError("The total duration cannot exceed 2 hours.");
       return;
     }
     onChange({
@@ -270,20 +270,20 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
   }
 
   return (
-    <section className="montage-editor" aria-label="Montaj editoru">
+    <section className="montage-editor" aria-label="Montage editor">
       <div className="montage-section montage-sources">
         <div className="montage-section-header">
           <span className="montage-section-title">
-            <strong>Kaynak videolar</strong>
-            <HelpTip id="montage-sources-help" label="Kaynak videolar yardımı">
-              Montajda kullanacağınız videoları ekleyin. Aynı videodan birden
-              fazla kesit oluşturabilirsiniz.
+            <strong>Source videos</strong>
+            <HelpTip id="montage-sources-help" label="Source videos help">
+              Add the videos you want to use in the montage. You can create
+              multiple clips from the same video.
             </HelpTip>
           </span>
           <small>{draft.assets.length} / 20</small>
         </div>
         <label className="montage-file-input">
-          Video ekle
+          Add video
           <input
             type="file"
             multiple
@@ -295,7 +295,7 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
             }}
           />
         </label>
-        <small>Maksimum 20 video</small>
+        <small>Maximum 20 videos</small>
         <div className="montage-asset-list">
           {draft.assets.length ? draft.assets.map((asset) => (
             <div className={`montage-asset-row ${asset.id === draft.activeAssetId ? "active" : ""}`} key={asset.id}>
@@ -305,27 +305,27 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
               </button>
               <ControlHint
                 id={`montage-remove-source-${asset.id}`}
-                text="Bu videoyu ve ona bağlı bütün kesitleri montajdan kaldırır."
+                text="Removes this video and all of its clips from the montage."
               >
                 <button
                   type="button"
                   className="montage-remove-button"
                   disabled={disabled}
-                  aria-label={`${asset.file.name} kaynagini kaldir`}
+                  aria-label={`Remove source ${asset.file.name}`}
                   onClick={() => removeAsset(asset.id)}
                 >
-                  Kaldir
+                  Remove
                 </button>
               </ControlHint>
             </div>
-          )) : <p className="montage-empty">Henuz kaynak video eklenmedi.</p>}
+          )) : <p className="montage-empty">No source videos have been added yet.</p>}
         </div>
       </div>
 
       <div className="montage-section montage-preview">
         <div className="montage-section-header">
-          <strong>Kesit secimi</strong>
-          <small>{activeAsset?.file.name || "Kaynak secin"}</small>
+          <strong>Clip selection</strong>
+          <small>{activeAsset?.file.name || "Select a source"}</small>
         </div>
         {previewUrl ? (
           <video
@@ -336,19 +336,19 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
             src={previewUrl}
             onLoadedMetadata={updateActiveDuration}
           />
-        ) : <p className="montage-empty">Onizleme icin bir kaynak secin.</p>}
+        ) : <p className="montage-empty">Select a source to preview.</p>}
         <div className="montage-cut-fields">
           <fieldset className="montage-time-group">
             <legend className="montage-field-label">
-              Başlangıç
-              <HelpTip id="montage-start-help" label="Başlangıç zamanı yardımı">
-                Kesitin başlayacağı dakika ve saniyeyi girin veya videoyu
-                istediğiniz kareye getirip oynatıcıdan alın.
+              Start
+              <HelpTip id="montage-start-help" label="Start time help">
+                Enter the minute and second where the clip starts, or move the
+                video to the frame you want and use the player time.
               </HelpTip>
             </legend>
             <div className="montage-time-parts">
               <label>
-                Dakika
+                Minutes
                 <input
                   type="number"
                   min="0"
@@ -362,7 +362,7 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
                 />
               </label>
               <label>
-                Saniye
+                Seconds
                 <input
                   type="text"
                   inputMode="decimal"
@@ -379,15 +379,15 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
           </fieldset>
           <fieldset className="montage-time-group">
             <legend className="montage-field-label">
-              Bitiş
-              <HelpTip id="montage-end-help" label="Bitiş zamanı yardımı">
-                Kesitin biteceği dakika ve saniyeyi girin. Bitiş zamanı,
-                başlangıçtan en az 0,1 saniye ileride olmalıdır.
+              End
+              <HelpTip id="montage-end-help" label="End time help">
+                Enter the minute and second where the clip ends. The end time
+                must be at least 0.1 seconds after the start time.
               </HelpTip>
             </legend>
             <div className="montage-time-parts">
               <label>
-                Dakika
+                Minutes
                 <input
                   type="number"
                   min="0"
@@ -401,7 +401,7 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
                 />
               </label>
               <label>
-                Saniye
+                Seconds
                 <input
                   type="text"
                   inputMode="decimal"
@@ -420,26 +420,26 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
         <div className="montage-inline-actions">
           <ControlHint
             id="montage-set-start-help"
-            text="Oynatıcının mevcut zamanını kesitin başlangıcı olarak kullanır."
+            text="Use the player's current time as the clip start."
           >
             <button type="button" disabled={disabled || !activeAsset} onClick={() => useCurrentTime(setInTime)}>
-              Başlangıcı oynatıcıdan al
+              Use the player's current time as the clip start.
             </button>
           </ControlHint>
           <ControlHint
             id="montage-set-end-help"
-            text="Oynatıcının mevcut zamanını kesitin bitişi olarak kullanır."
+            text="Use the player's current time as the clip end."
           >
             <button type="button" disabled={disabled || !activeAsset} onClick={() => useCurrentTime(setOutTime)}>
-              Bitişi oynatıcıdan al
+              Use the player's current time as the clip end.
             </button>
           </ControlHint>
           <ControlHint
             id="montage-add-clip-help"
-            text="Seçili başlangıç ve bitiş aralığını timeline sonuna ekler."
+            text="Adds the selected start and end range to the end of the timeline."
           >
             <button type="button" disabled={disabled || !activeAsset || draft.clips.length >= MAX_CLIPS} onClick={addClip}>
-              Kesit ekle
+              Add clip
             </button>
           </ControlHint>
         </div>
@@ -451,19 +451,19 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
             <strong>Timeline</strong>
             <HelpTip
               id="montage-timeline-help"
-              label="Timeline yardımı"
+              label="Timeline help"
               placement="end"
             >
-              Timeline sırası final videonun sırasıdır. Yukarı ve Aşağı
-              düğmeleriyle kesitlerin yerini değiştirebilirsiniz.
+              The timeline order is the final video order. Use the Up and Down
+              buttons to rearrange clips.
             </HelpTip>
           </span>
           <small>{formatDuration(totalDurationMs)} · {draft.clips.length} / 30</small>
         </div>
-        <small>Maksimum 30 kesit</small>
+        <small>Maximum 30 clips</small>
         <p className="montage-help-copy">
-          Timeline sırası final videonun sırasıdır. Kesitleri Yukarı ve Aşağı
-          düğmeleriyle düzenleyin.
+          The timeline order is the final video order. Arrange clips with the
+          Up and Down buttons.
         </p>
         <ol className="montage-clip-list" id="desktopMontageTimeline">
           {draft.clips.length ? draft.clips.map((clip, index) => {
@@ -471,7 +471,7 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
             return (
               <li className="montage-clip-row" key={clip.id}>
                 <div>
-                  <strong>{source?.file.name || "Kaynak kaldirildi"}</strong>
+                  <strong>{source?.file.name || "Source removed"}</strong>
                   <small>
                     {formatHumanTime(clip.inMs)} → {formatHumanTime(clip.outMs)}
                     {" · "}
@@ -481,32 +481,32 @@ export function MontageEditor({ draft, onChange, disabled, error }) {
                 <div className="montage-clip-actions">
                   <ControlHint
                     id={`montage-move-up-${clip.id}`}
-                    text="Bu kesiti final videoda bir sıra önceye taşır."
+                    text="Moves this clip one position earlier in the final video."
                   >
-                    <button type="button" disabled={disabled || index === 0} aria-label="Kesiti yukari tasi" onClick={() => moveClip(index, -1)}>
-                      Yukari
+                    <button type="button" disabled={disabled || index === 0} aria-label="Move clip up" onClick={() => moveClip(index, -1)}>
+                      Up
                     </button>
                   </ControlHint>
                   <ControlHint
                     id={`montage-move-down-${clip.id}`}
-                    text="Bu kesiti final videoda bir sıra sonraya taşır."
+                    text="Moves this clip one position later in the final video."
                   >
-                    <button type="button" disabled={disabled || index === draft.clips.length - 1} aria-label="Kesiti asagi tasi" onClick={() => moveClip(index, 1)}>
-                      Asagi
+                    <button type="button" disabled={disabled || index === draft.clips.length - 1} aria-label="Move clip down" onClick={() => moveClip(index, 1)}>
+                      Down
                     </button>
                   </ControlHint>
                   <ControlHint
                     id={`montage-delete-${clip.id}`}
-                    text="Bu kesiti timeline’dan kaldırır; kaynak video korunur."
+                    text="Removes this clip from the timeline while keeping the source video."
                   >
-                    <button type="button" disabled={disabled} aria-label="Kesiti sil" onClick={() => removeClip(clip.id)}>
-                      Sil
+                    <button type="button" disabled={disabled} aria-label="Delete clip" onClick={() => removeClip(clip.id)}>
+                      Delete
                     </button>
                   </ControlHint>
                 </div>
               </li>
             );
-          }) : <li className="montage-empty">Henuz timeline kesiti eklenmedi.</li>}
+          }) : <li className="montage-empty">No timeline clips have been added yet.</li>}
         </ol>
       </div>
 

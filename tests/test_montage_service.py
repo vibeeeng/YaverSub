@@ -428,5 +428,5 @@ def test_validate_rendered_output_rejects_wrong_dimensions(
         ),
     )
 
-    with pytest.raises(MontageServiceError, match="dogrulanamadi"):
+    with pytest.raises(MontageServiceError, match="could not be verified"):
         validate_rendered_output(output, manifest)

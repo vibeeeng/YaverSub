@@ -40,53 +40,53 @@ def classify_ytdlp_error(text: str) -> tuple[str, str]:
         (
             ("sign in", "login", "authentication", "age-restricted"),
             "authentication_required",
-            "Bu içerik oturum açmayı gerektiriyor.",
+            "This content requires sign-in.",
         ),
         (
             ("geo", "country", "region"),
             "region_restricted",
-            "Bu içerik bulunduğunuz bölgede kullanılamıyor.",
+            "This content is unavailable in your region.",
         ),
         (
             ("requested format",),
             "format_unavailable",
-            "Seçilen indirme biçimi bu içerikte bulunamadı.",
+            "The selected download format is not available for this content.",
         ),
         (
             ("ffmpeg",),
             "ffmpeg_error",
-            "FFmpeg birleştirme veya dönüştürme işlemi başarısız oldu.",
+            "FFmpeg merge or conversion failed.",
         ),
         (
             ("no space", "disk full"),
             "disk_full",
-            "İndirme klasöründe yeterli alan yok.",
+            "There is not enough space in the download folder.",
         ),
         (
             ("permission denied", "access is denied"),
             "permission_denied",
-            "İndirme klasörüne yazılamadı.",
+            "The download folder could not be written to.",
         ),
         (
             ("unsupported url",),
             "unsupported_url",
-            "Bu bağlantı yt-dlp tarafından desteklenmiyor.",
+            "This link is not supported by yt-dlp.",
         ),
         (
             ("video unavailable", "removed", "not available"),
             "media_unavailable",
-            "Bu içerik kaldırılmış veya kullanılamıyor.",
+            "This content has been removed or is unavailable.",
         ),
         (
             ("timed out", "network", "connection", "fragment"),
             "network_error",
-            "Ağ bağlantısı nedeniyle indirme tamamlanamadı.",
+            "The download could not be completed because of a network connection problem.",
         ),
     ]
     for needles, code, message in mappings:
         if any(needle in lower for needle in needles):
             return code, message
-    return "download_failed", "İndirme tamamlanamadı."
+    return "download_failed", "The download could not be completed."
 
 
 def _progress_from_payload(
@@ -145,8 +145,8 @@ def stop_active_downloads(store: DownloadStore) -> int:
         }:
             record.status = DownloadStatus.INTERRUPTED
             record.error_code = "app_shutdown"
-            record.error_detail = "Uygulama kapandığı için indirme kesildi."
-            record.progress.detail = "Uygulama kapandı"
+            record.error_detail = "The download was interrupted because the app closed."
+            record.progress.detail = "App closed"
             store.save(record)
             stopped += 1
     return stopped
@@ -195,14 +195,14 @@ class DownloaderService:
         except subprocess.TimeoutExpired as exc:
             _terminate_process_tree(process)
             process.wait(timeout=5)
-            raise ValueError("Medya önizlemesi zaman aşımına uğradı.") from exc
+            raise ValueError("The media preview timed out.") from exc
 
         lines = [line.strip() for line in (output or "").splitlines() if line.strip()]
         if process.returncode != 0:
             _, message = classify_ytdlp_error("\n".join(lines[-20:])[-4000:])
             raise ValueError(message)
         if not lines:
-            raise ValueError("Medya önizleme bilgisi alınamadı.")
+            raise ValueError("Media preview information could not be retrieved.")
         try:
             preview = parse_preview_json(lines[-1])
             preview.url = validate_public_url(preview.url)
@@ -210,7 +210,7 @@ class DownloaderService:
                 preview.thumbnail_url = validate_public_url(preview.thumbnail_url)
             return preview
         except (KeyError, TypeError, ValueError) as exc:
-            raise ValueError("Medya önizleme bilgisi geçersiz.") from exc
+            raise ValueError("Media preview information is invalid.") from exc
 
     def create_download(
         self,
@@ -318,7 +318,7 @@ class DownloaderService:
             if output_path is None:
                 record.status = DownloadStatus.FAILED
                 record.error_code = "output_missing"
-                record.error_detail = "İndirilen dosya doğrulanamadı."
+                record.error_detail = "The downloaded file could not be verified."
                 self.store.save(record)
                 return
 
@@ -357,8 +357,8 @@ class DownloaderService:
             _terminate_process_tree(process)
         record.status = DownloadStatus.CANCELLED
         record.error_code = "cancelled"
-        record.error_detail = "İndirme iptal edildi."
-        record.progress.detail = "İptal edildi"
+        record.error_detail = "The download was cancelled."
+        record.progress.detail = "Cancelled"
         self.store.save(record)
         return record
 

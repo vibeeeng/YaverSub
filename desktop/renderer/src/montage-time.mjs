@@ -2,7 +2,7 @@ function formatSeconds(millisecondsWithinMinute) {
   const seconds = (millisecondsWithinMinute / 1000)
     .toFixed(3)
     .replace(/\.?0+$/, "");
-  return seconds.replace(".", ",");
+  return seconds;
 }
 
 
@@ -36,5 +36,5 @@ export function millisecondsToTimeFields(milliseconds) {
 
 export function formatHumanTime(milliseconds) {
   const fields = millisecondsToTimeFields(milliseconds);
-  return `${fields.minutes} dk ${fields.seconds} sn`;
+  return `${fields.minutes} min ${fields.seconds} sec`;
 }

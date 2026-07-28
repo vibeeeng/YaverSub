@@ -153,7 +153,7 @@ def test_preview_failure_is_classified_without_raw_stderr(service_harness):
         ["ERROR: requested format is not available"],
         returncode=1,
     )
-    with pytest.raises(ValueError, match="Seçilen indirme biçimi"):
+    with pytest.raises(ValueError, match="The selected download format"):
         service_harness.service.preview("https://example.com/video")
 
 
@@ -248,7 +248,7 @@ def test_retry_resets_failed_record_without_removing_part_file(service_harness):
     record = service_harness.create_record("best_mp4")
     record.status = DownloadStatus.FAILED
     record.error_code = "network_error"
-    record.error_detail = "İndirme tamamlanamadı."
+    record.error_detail = "The download could not be completed."
     record.progress = DownloadProgress(phase="download", percent=35)
     service_harness.store.save(record)
     part_file = service_harness.downloads_dir / "Example [abc].mp4.part"
@@ -291,5 +291,5 @@ def test_error_classifier_maps_common_failures_to_bounded_messages():
     )
     assert classify_ytdlp_error("some unknown internal detail") == (
         "download_failed",
-        "İndirme tamamlanamadı.",
+        "The download could not be completed.",
     )

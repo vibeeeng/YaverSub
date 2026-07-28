@@ -257,7 +257,7 @@ def test_trim_and_speed_video_requires_gpu_encoder(monkeypatch, tmp_path):
     monkeypatch.setattr(ffmpeg_utils, "iter_render_encoder_candidates", lambda ffmpeg, render_preset=RenderPreset.SOURCE: [])
     monkeypatch.setattr(ffmpeg_utils, "_run_ffmpeg", fake_run)
 
-    with pytest.raises(ffmpeg_utils.FFmpegError, match="GPU edit encoder bulunamadi"):
+    with pytest.raises(ffmpeg_utils.FFmpegError, match="No GPU edit encoder was found"):
         ffmpeg_utils.trim_and_speed_video(tmp_path / "video.mp4", tmp_path / "edited" / "final.mp4", None, None, 1)
 
     assert calls == []
@@ -577,7 +577,7 @@ def test_parse_ffprobe_video_dimensions_uses_rotation_metadata():
 
 
 def test_parse_ffprobe_video_dimensions_rejects_missing_dimensions():
-    with pytest.raises(ffmpeg_utils.FFmpegError, match="Video boyutlari"):
+    with pytest.raises(ffmpeg_utils.FFmpegError, match="Video dimensions"):
         ffmpeg_utils.parse_ffprobe_video_dimensions('{"streams": [{}]}')
 
 

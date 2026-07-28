@@ -226,7 +226,7 @@ def test_create_probe_or_cut_bound_failure_marks_job_failed(
         monkeypatch.setattr(
             "app.api.montage_routes.probe_media",
             lambda path: (_ for _ in ()).throw(
-                MontageValidationError("HDR kaynak desteklenmiyor.")
+                MontageValidationError("HDR sources are not supported.")
             ),
         )
     else:
@@ -386,7 +386,7 @@ def test_retry_corrupt_asset_returns_conflict(client, monkeypatch):
     monkeypatch.setattr(
         "app.montage.service.probe_media",
         lambda path: (_ for _ in ()).throw(
-            MontageValidationError("Video bilgileri okunamadi.")
+            MontageValidationError("Video metadata could not be read.")
         ),
     )
 

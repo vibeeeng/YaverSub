@@ -81,7 +81,7 @@ def parse_probe_json(raw: str) -> MediaProbe:
         TypeError,
         ValueError,
     ) as exc:
-        raise MontageValidationError("Video bilgileri okunamadi.") from exc
+        raise MontageValidationError("Video metadata could not be read.") from exc
 
     if (
         not math.isfinite(duration_seconds)
@@ -90,12 +90,12 @@ def parse_probe_json(raw: str) -> MediaProbe:
         or height <= 0
         or not video_codec
     ):
-        raise MontageValidationError("Video bilgileri okunamadi.")
+        raise MontageValidationError("Video metadata could not be read.")
 
     transfer = video.get("color_transfer")
     if isinstance(transfer, str) and transfer.lower() in HDR_TRANSFERS:
         raise MontageValidationError(
-            "HDR kaynaklar bu surumde desteklenmiyor."
+            "HDR sources are not supported in this version."
         )
 
     audio = next(
@@ -136,7 +136,7 @@ def parse_probe_json(raw: str) -> MediaProbe:
             color_space=video.get("color_space"),
         )
     except ValueError as exc:
-        raise MontageValidationError("Video bilgileri okunamadi.") from exc
+        raise MontageValidationError("Video metadata could not be read.") from exc
 
 
 def probe_media(path: Path) -> MediaProbe:
@@ -165,9 +165,9 @@ def probe_media(path: Path) -> MediaProbe:
             check=False,
         )
     except (FFmpegError, OSError, subprocess.TimeoutExpired) as exc:
-        raise MontageValidationError("Video bilgileri okunamadi.") from exc
+        raise MontageValidationError("Video metadata could not be read.") from exc
     if result.returncode != 0:
-        raise MontageValidationError("Video bilgileri okunamadi.")
+        raise MontageValidationError("Video metadata could not be read.")
     stdout = result.stdout
     if isinstance(stdout, bytes):
         raw = stdout.decode("utf-8", errors="replace")

@@ -5,7 +5,7 @@ from app.models import SubtitleRenderStyle
 from app.subtitles.editing import parse_srt_timestamp
 
 
-# Landscape (16:9) için varsayılan sanal çözünürlük.
+# Default virtual resolution for landscape (16:9).
 _DEFAULT_PLAY_RES_X = 1920
 _DEFAULT_PLAY_RES_Y = 1080
 SRT_BLOCK_RE = re.compile(
@@ -21,25 +21,24 @@ def _resolve_play_res(
     video_width: int | None,
     video_height: int | None,
 ) -> tuple[int, int]:
-    """Video boyutlarına göre ASS PlayRes değerlerini belirler.
+    """Resolve ASS PlayRes values from the video dimensions.
 
-    Dikey (portrait) videolarda PlayRes, videonun aspect ratio'suna göre
-    ayarlanır.  Bu sayede ffmpeg/libass font boyutunu doğru ölçekler
-    ve alt yazı ekran dışına taşmaz.
+    For portrait videos, PlayRes follows the video's aspect ratio. This lets
+    ffmpeg/libass scale the font correctly and keeps subtitles on screen.
     """
     if video_width is None or video_height is None or video_width <= 0 or video_height <= 0:
         return _DEFAULT_PLAY_RES_X, _DEFAULT_PLAY_RES_Y
 
     aspect = video_width / video_height
     if aspect >= 1.0:
-        # Landscape veya kare -> standart 1920x1080
+        # Landscape or square -> standard 1920x1080
         return _DEFAULT_PLAY_RES_X, _DEFAULT_PLAY_RES_Y
 
-    # Portrait video: PlayRes'i videonun aspect ratio'suna orantıla.
-    # Yükseklik referans alınır, genişlik orantılanır.
+    # Portrait video: scale PlayRes to the video's aspect ratio.
+    # Use height as the reference and scale width proportionally.
     play_res_y = _DEFAULT_PLAY_RES_Y
     play_res_x = round(play_res_y * aspect)
-    # Çift sayıya yuvarla (ffmpeg uyumluluğu)
+    # Round to an even number for ffmpeg compatibility.
     play_res_x = play_res_x + (play_res_x % 2)
     return play_res_x, play_res_y
 
@@ -48,16 +47,16 @@ def _scale_font_size(
     font_size: int,
     play_res_x: int,
 ) -> int:
-    """Portrait videolarda font boyutunu ekran genişliğine orantıla.
+    """Scale font size to screen width for portrait videos.
 
-    Font boyutu, yatay video için kalibre edilmiştir (1920px genişlik).
-    Daha dar portrait videolarda font'u küçültmek gerekir, aksi halde
-    kelimeler sarılsa bile satır başına çok az kelime sığar.
+    Font size is calibrated for landscape video (1920px wide). It must be
+    reduced on narrower portrait videos or too few words fit on each line,
+    even with wrapping.
     """
     if play_res_x >= _DEFAULT_PLAY_RES_X:
         return font_size
     ratio = play_res_x / _DEFAULT_PLAY_RES_X
-    # Doğrusal küçültme yerine yumuşak ölçekleme — çok küçülmesin.
+    # Use gentle scaling instead of linear reduction to avoid tiny text.
     # ratio=0.56 (9:16) -> scale_factor ≈ 0.72
     scale_factor = 0.4 + 0.6 * ratio
     return max(18, round(font_size * scale_factor))
@@ -170,7 +169,7 @@ def _ass_position(
 
 
 def _ass_color(hex_color: str, opacity: int = 100) -> str:
-    """Hex rengi ASS &HAABBGGRR formatına çevirir. opacity: 0-100."""
+    """Convert a hex color to ASS &HAABBGGRR format. opacity: 0-100."""
     alpha = round((100 - opacity) * 2.55)
     alpha_hex = f"{max(0, min(255, alpha)):02X}"
     red = hex_color[1:3]

@@ -27,7 +27,7 @@ def test_merge_chunk_segments_removes_overlap_duplicates_and_renumbers():
     assert [segment.text for segment in result] == ["Same text", "Next text"]
 
 
-# --- offset_words testleri ---
+# --- offset_words tests ---
 
 
 def test_offset_words_applies_chunk_offset():
@@ -49,11 +49,11 @@ def test_offset_words_skips_empty():
     assert result == []
 
 
-# --- refine_segment_boundaries testleri ---
+# --- refine_segment_boundaries tests ---
 
 
 def test_refine_trims_segment_end_to_last_word():
-    """Segment sonu son kelimenin end'ine + padding'e kırpılır."""
+    """The segment end is trimmed to the last word end plus padding."""
     segments = [
         TranscriptSegment(id=1, start=0.0, end=10.25, text="Hello world test"),
     ]
@@ -66,12 +66,12 @@ def test_refine_trims_segment_end_to_last_word():
     assert len(result) == 1
     # start: 4.96 - 0.15 = 4.81
     assert result[0].start == 4.81
-    # end: 5.9 + 0.4 = 6.3 (< 10.25 orijinal, kabul)
+    # end: 5.9 + 0.4 = 6.3 (< original 10.25, accepted)
     assert result[0].end == 6.3
 
 
 def test_refine_trims_segment_start_forward():
-    """Konuşma segment başından çok sonra başlıyorsa start ileri alınır."""
+    """Move the start forward when speech begins well after the segment start."""
     segments = [
         TranscriptSegment(id=1, start=0.0, end=28.0, text="Okay so you think"),
     ]
@@ -82,14 +82,14 @@ def test_refine_trims_segment_start_forward():
         {"word": "think", "start": 5.54, "end": 5.8},
     ]
     result = refine_segment_boundaries(segments, words)
-    # start: 4.96 - 0.15 = 4.81 (orijinal 0.0'dan ileri)
+    # start: 4.96 - 0.15 = 4.81 (later than original 0.0)
     assert result[0].start == 4.81
-    # end: 5.8 + 0.4 = 6.2 (orijinal 28.0'dan çok kısa)
+    # end: 5.8 + 0.4 = 6.2 (much shorter than original 28.0)
     assert result[0].end == 6.2
 
 
 def test_refine_does_not_extend_beyond_original():
-    """Refinement orijinal segment sınırlarını aşamaz."""
+    """Refinement cannot extend beyond the original segment bounds."""
     segments = [
         TranscriptSegment(id=1, start=5.0, end=7.0, text="Short"),
     ]
@@ -97,14 +97,14 @@ def test_refine_does_not_extend_beyond_original():
         {"word": "Short", "start": 5.1, "end": 6.8},
     ]
     result = refine_segment_boundaries(segments, words)
-    # end: 6.8 + 0.4 = 7.2 > 7.0 orijinal => min(7.2, 7.0) = 7.0
+    # end: 6.8 + 0.4 = 7.2 > original 7.0 => min(7.2, 7.0) = 7.0
     assert result[0].end == 7.0
-    # start: 5.1 - 0.15 = 4.95 < 5.0 => ama max(4.95, 0.0) = 4.95 — fark: start orijinalden küçük olabilir
+    # start: 5.1 - 0.15 = 4.95 < 5.0, but max(4.95, 0.0) = 4.95; start may precede the original
     assert result[0].start == 4.95
 
 
 def test_refine_drops_hallucinated_segment_with_no_matching_words():
-    """Word data varken eşleşen kelimesi olmayan segment halüsinasyondur, atlanır."""
+    """A segment without matching words is a hallucination and is skipped."""
     segments = [
         TranscriptSegment(id=1, start=0.0, end=5.0, text="Ghost text"),
     ]
@@ -116,17 +116,17 @@ def test_refine_drops_hallucinated_segment_with_no_matching_words():
 
 
 def test_refine_falls_back_to_trim_when_no_words():
-    """Word data boşsa fallback olarak trim_long_segments çalışır."""
+    """When word data is empty, trim_long_segments runs as the fallback."""
     segments = [
         TranscriptSegment(id=1, start=0.0, end=28.0, text="Short text"),
     ]
     result = refine_segment_boundaries(segments, [])
-    # trim fallback: 2 kelime * 0.55 = 1.1 + 1.5 = 2.6, actual 28, excess 25.4 > 2.0 => kırpılır
+    # trim fallback: 2 words * 0.55 = 1.1 + 1.5 = 2.6, actual 28, excess 25.4 > 2.0 => trimmed
     assert result[0].end == 2.6
 
 
 def test_refine_multiple_segments():
-    """Birden fazla segment'te doğru kelimeler doğru segment'lere eşleşir."""
+    """Across multiple segments, each word matches the correct segment."""
     segments = [
         TranscriptSegment(id=1, start=0.0, end=10.0, text="First part"),
         TranscriptSegment(id=2, start=30.0, end=41.0, text="Second part"),
@@ -150,7 +150,7 @@ def test_refine_multiple_segments():
 
 
 def test_merge_with_words_uses_refinement():
-    """merge_chunk_segments word data varsa refine kullanır."""
+    """merge_chunk_segments uses refinement when word data is available."""
     chunks = [
         [TranscriptSegment(id=0, start=0.0, end=28.0, text="Hello world")],
     ]
@@ -165,16 +165,16 @@ def test_merge_with_words_uses_refinement():
 
 
 def test_merge_without_words_uses_trim_fallback():
-    """merge_chunk_segments word data yoksa trim fallback kullanır."""
+    """merge_chunk_segments uses the trim fallback without word data."""
     chunks = [
         [TranscriptSegment(id=0, start=0.0, end=28.0, text="Short")],
     ]
     result = merge_chunk_segments(chunks, all_words=None)
-    # Fallback trim: 1 kelime * 0.55 = 0.55 + 1.5 = 2.05, actual 28, excess > 2 => kırpılır
+    # Fallback trim: 1 word * 0.55 = 0.55 + 1.5 = 2.05, actual 28, excess > 2 => trimmed
     assert result[0].end == 2.05
 
 
-# --- trim_long_segments (fallback) testleri ---
+# --- trim_long_segments (fallback) tests ---
 
 
 def test_trim_long_segments_trims_excessive():
@@ -182,7 +182,7 @@ def test_trim_long_segments_trims_excessive():
         TranscriptSegment(id=1, start=0.0, end=28.0, text="Short text"),
     ]
     result = trim_long_segments(segments)
-    # 2 kelime * 0.55 = 1.1 + 1.5 = 2.6, actual 28, excess > 2.0 => kırpılır
+    # 2 words * 0.55 = 1.1 + 1.5 = 2.6, actual 28, excess > 2.0 => trimmed
     assert result[0].end == 2.6
 
 

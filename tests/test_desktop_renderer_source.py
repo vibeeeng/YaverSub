@@ -4,6 +4,20 @@ from pathlib import Path
 RENDERER_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "main.jsx"
 RENDERER_STYLE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "styles.css"
 MONTAGE_SOURCE = Path(__file__).resolve().parents[1] / "desktop" / "renderer" / "src" / "montage.jsx"
+MONTAGE_TIME_SOURCE = (
+    Path(__file__).resolve().parents[1]
+    / "desktop"
+    / "renderer"
+    / "src"
+    / "montage-time.mjs"
+)
+MONTAGE_TIME_TEST_SOURCE = (
+    Path(__file__).resolve().parents[1]
+    / "desktop"
+    / "renderer"
+    / "src"
+    / "montage-time.test.mjs"
+)
 MONTAGE_WORKSPACE_SOURCE = (
     Path(__file__).resolve().parents[1]
     / "desktop"
@@ -19,6 +33,17 @@ README_SOURCE = Path(__file__).resolve().parents[1] / "README.md"
 FEATURE_SOURCE = Path(__file__).resolve().parents[1] / "docs" / "feature.md"
 TECH_SOURCE = Path(__file__).resolve().parents[1] / "docs" / "tech.md"
 NOTICES_SOURCE = Path(__file__).resolve().parents[1] / "THIRD_PARTY_NOTICES.md"
+PIPELINE_SOURCE = Path(__file__).resolve().parents[1] / "app" / "jobs" / "pipeline.py"
+JOB_STORE_SOURCE = Path(__file__).resolve().parents[1] / "app" / "jobs" / "store.py"
+RECOVERY_SOURCE = Path(__file__).resolve().parents[1] / "app" / "jobs" / "recovery.py"
+GROQ_SOURCE = Path(__file__).resolve().parents[1] / "app" / "providers" / "groq_provider.py"
+MONTAGE_SERVICE_SOURCE = (
+    Path(__file__).resolve().parents[1] / "app" / "montage" / "service.py"
+)
+MONTAGE_ROUTES_SOURCE = (
+    Path(__file__).resolve().parents[1] / "app" / "api" / "montage_routes.py"
+)
+FFMPEG_SOURCE = Path(__file__).resolve().parents[1] / "app" / "audio" / "ffmpeg_utils.py"
 
 
 def test_desktop_downloader_workspace_has_approved_states_and_actions():
@@ -26,24 +51,24 @@ def test_desktop_downloader_workspace_has_approved_states_and_actions():
 
     assert "export function DownloaderWorkspace" in source
     assert "<h1>Video Downloader</h1>" in source
-    assert "En iyi kalite · MP4" in source
-    assert "En fazla 1080p · MP4" in source
-    assert "En fazla 720p · MP4" in source
-    assert "Ses · M4A" in source
-    assert "Belirli aralığı indir" in source
-    assert "Dakika" in source
-    assert "Saniye" in source
-    assert "Milisaniye" in source
-    assert "Videonun sonuna kadar" in source
+    assert "Best quality · MP4" in source
+    assert "Up to 1080p · MP4" in source
+    assert "Up to 720p · MP4" in source
+    assert "Audio · M4A" in source
+    assert "Download a specific range" in source
+    assert "Minutes" in source
+    assert "Seconds" in source
+    assert "Milliseconds" in source
+    assert "Until the end of the video" in source
     assert "function timePartsToSeconds" in source
     assert "end_at_media_end: range.endAtMediaEnd" in source
-    assert "Güncellemeleri denetle" in source
-    assert "YaverSub projesi oluştur" in source
+    assert "Check for updates" in source
+    assert "Create a YaverSub project" in source
     assert 'record.preset !== "m4a"' in source
     assert "window.yaversub.installYtDlp" in source
     assert "window.yaversub.updateYtDlp" in source
     assert 'status.source === "system"' in source
-    assert "Sistem yt-dlp" in source
+    assert "System yt-dlp" in source
     assert 'status?.source === "managed"' in source
     assert "/downloads/preview" in source
     assert "/cancel" in source
@@ -66,7 +91,7 @@ def test_desktop_navigation_mounts_downloader_outside_edit_routes():
     style = RENDERER_STYLE.read_text(encoding="utf-8")
 
     assert 'import { DownloaderWorkspace } from "./downloader.jsx"' in source
-    assert ">Projeler<" in source
+    assert ">Projects<" in source
     assert ">Downloader<" in source
     assert 'activeTab === "downloader"' in source
     assert "apiBaseUrl={apiBaseUrl}" in source
@@ -101,8 +126,8 @@ def test_desktop_has_multi_video_montage_editor_contract():
     assert 'body.append("files", asset.file)' in main_source
     assert 'body.append("timeline", JSON.stringify(' in main_source
     assert '"/montage/retry"' in main_source
-    assert "Maksimum 20 video" in montage_source
-    assert "Maksimum 30 kesit" in montage_source
+    assert "Maximum 20 videos" in montage_source
+    assert "Maximum 30 clips" in montage_source
     assert "output_profile: draft.outputProfile" in montage_source
     assert "in_ms:" in montage_source and "out_ms:" in montage_source
 
@@ -111,22 +136,72 @@ def test_desktop_montage_uses_human_minute_second_cut_fields():
     source = MONTAGE_SOURCE.read_text(encoding="utf-8")
 
     for text in (
-        "Başlangıç",
-        "Bitiş",
-        "Dakika",
-        "Saniye",
-        "Başlangıcı oynatıcıdan al",
-        "Bitişi oynatıcıdan al",
-        "Kesit en az 0,1 saniye olmalı.",
+        "Start",
+        "End",
+        "Minutes",
+        "Seconds",
+        "Use the player's current time as the clip start.",
+        "Use the player's current time as the clip end.",
+        "The clip must be at least 0.1 seconds long.",
     ):
         assert text in source
 
     assert "In (ms)" not in source
     assert "Out (ms)" not in source
-    assert "100 ms olmali" not in source
+    assert "must be 100 ms" not in source
     assert "timeFieldsToMilliseconds" in source
     assert "millisecondsToTimeFields" in source
     assert "formatHumanTime" in source
+
+
+def test_montage_time_copy_and_test_names_are_english():
+    source = MONTAGE_TIME_SOURCE.read_text(encoding="utf-8")
+    test_source = MONTAGE_TIME_TEST_SOURCE.read_text(encoding="utf-8")
+
+    assert 'return `${fields.minutes} min ${fields.seconds} sec`' in source
+    assert '"converts minutes and decimal seconds to milliseconds"' in test_source
+    assert '"splits player time into minute and second fields"' in test_source
+    assert '"rejects invalid field values"' in test_source
+    assert '"formats timeline time for display"' in test_source
+    assert '"1 min 12.5 sec"' in test_source
+    assert '"0 min 20 sec"' in test_source
+
+
+def test_product_owned_backend_and_web_runtime_copy_is_english():
+    sources = {
+        "pipeline": PIPELINE_SOURCE.read_text(encoding="utf-8"),
+        "store": JOB_STORE_SOURCE.read_text(encoding="utf-8"),
+        "recovery": RECOVERY_SOURCE.read_text(encoding="utf-8"),
+        "groq": GROQ_SOURCE.read_text(encoding="utf-8"),
+        "montage": MONTAGE_SERVICE_SOURCE.read_text(encoding="utf-8"),
+        "montage_routes": MONTAGE_ROUTES_SOURCE.read_text(encoding="utf-8"),
+        "ffmpeg": FFMPEG_SOURCE.read_text(encoding="utf-8"),
+        "web": WEB_SOURCE.read_text(encoding="utf-8"),
+    }
+
+    expected_copy = {
+        "pipeline": (
+            "Extracting audio",
+            "Preparing chunks",
+            "Translation disabled",
+            "No target language",
+        ),
+        "store": ("Translation", "Audio extraction"),
+        "recovery": ("The application closed or the job was interrupted.",),
+        "groq": ("waiting", "model entered cooldown; trying fallback"),
+        "montage": (
+            "Montage render in progress.",
+            "GPU render failed; trying CPU.",
+            "Montage completed.",
+        ),
+        "montage_routes": ("Montage queued.",),
+        "ffmpeg": ("FFmpeg error:", "ffprobe error:"),
+        "web": ("ffmpeg not found", "API unavailable"),
+    }
+    for source_name, strings in expected_copy.items():
+        for text in strings:
+            assert text in sources[source_name]
+
 
 
 def test_desktop_montage_is_a_first_class_dedicated_workspace():
@@ -135,8 +210,8 @@ def test_desktop_montage_is_a_first_class_dedicated_workspace():
     nav_start = main_source.index('<div className="modeSwitch"')
     nav_end = main_source.index("</div>", nav_start)
     nav = main_source[nav_start:nav_end]
-    assert nav.index("<span>Projeler</span>") < nav.index("<span>Montaj</span>")
-    assert nav.index("<span>Montaj</span>") < nav.index("<span>Downloader</span>")
+    assert nav.index("<span>Projects</span>") < nav.index("<span>Montage</span>")
+    assert nav.index("<span>Montage</span>") < nav.index("<span>Downloader</span>")
     assert 'setActiveTab("montage")' in nav
 
     sidebar_start = main_source.index('<aside className="sidebar">')
@@ -144,7 +219,7 @@ def test_desktop_montage_is_a_first_class_dedicated_workspace():
     sidebar = main_source[sidebar_start:sidebar_end]
     assert "<MontageEditor" not in sidebar
     assert "inputModeSwitch" not in sidebar
-    assert "Montajli proje" not in sidebar
+    assert "Montage project" not in sidebar
 
     assert 'activeTab === "montage"' in main_source
     assert "<MontageWorkspace" in main_source
@@ -157,10 +232,10 @@ def test_desktop_montage_workspace_has_persistent_guidance_and_accessible_help()
     combined = workspace + editor
 
     for text in (
-        "Videoları ekle",
-        "Kesitleri oluştur",
-        "Sırala ve gönder",
-        "Timeline sırası final videonun sırasıdır",
+        "Add videos",
+        "Create clips",
+        "Arrange and submit",
+        "The timeline order is the final video order",
     ):
         assert text in combined
 
@@ -226,7 +301,7 @@ def test_desktop_montage_workspace_reuses_common_settings_and_upload_lock():
     assert "onSubmit={onSubmit}" in workspace
     assert "disabled={disabled || !canSubmit}" in workspace
     assert "uploadProgress" in workspace
-    assert 'aria-label="Montaj yükleme ilerlemesi"' in workspace
+    assert 'aria-label="Montage upload progress"' in workspace
 
 
 def test_desktop_montage_busy_state_locks_shared_settings():
@@ -264,11 +339,11 @@ def test_desktop_montage_collapses_before_minimum_columns_overflow():
 def test_readme_describes_the_dedicated_desktop_montage_workspace():
     readme = README_SOURCE.read_text(encoding="utf-8")
 
-    assert "**Montaj** sekmesini" in readme
-    assert "Videoları ekle" in readme
-    assert "Kesitleri oluştur" in readme
-    assert "Sırala ve gönder" in readme
-    assert "üzerine geldiğinizde" in readme
+    assert "**Montage** tab" in readme
+    assert "Add videos" in readme
+    assert "Create clips" in readme
+    assert "Arrange and submit" in readme
+    assert "when you hover over" in readme
 
 
 def test_desktop_montage_editor_has_responsive_styles():
@@ -374,8 +449,8 @@ def test_render_actions_are_compact_and_stay_on_one_line():
     renderer_style = RENDERER_STYLE.read_text(encoding="utf-8")
     web_source = WEB_SOURCE.read_text(encoding="utf-8")
 
-    assert '<span>{hasSubtitle ? "Değiştir" : "Yükle"}</span>' in renderer_source
-    assert 'hasSubtitle ? "Değiştir" : "Yükle"' in web_source
+    assert '<span>{hasSubtitle ? "Replace" : "Upload"}</span>' in renderer_source
+    assert 'hasSubtitle ? "Replace" : "Upload"' in web_source
 
     react_actions = renderer_style[
         renderer_style.index(".renderActionButtons {") : renderer_style.index(".renderLangLabel", renderer_style.index(".renderActionButtons {"))
@@ -402,10 +477,10 @@ def test_video_edit_uses_hash_route_and_isolated_view():
     assert "setJobHash(activeJob?.job_id || route.jobId)" in source
     assert "panelVideoEditEntry" in source
     assert "editEntryLanguages" in source
-    assert "Videoyu düzenle" in source
-    assert "Render hazır" in source
-    assert "Düzenlenmiş video var" in source
-    assert "Edit devam ediyor" in source
+    assert "Edit video" in source
+    assert "Ready to render" in source
+    assert "Edited video available" in source
+    assert "Edit in progress" in source
     assert "<span>Edit</span>" not in source
     assert "window.confirm(confirmMessage)" in source
 
@@ -416,7 +491,7 @@ def test_video_edit_uses_hash_route_and_isolated_view():
     assert "SubtitleStyleControls" in studio_settings
     assert "setEditHash(activeJob.job_id, lang)" in source
     assert "renderActionItem" in source
-    assert "Yeniden render" not in source
+    assert "Render again" not in source
 
     edit_start = source.index("function renderEditView")
     edit_end = source.index('if (route.view === "edit")', edit_start)
@@ -460,10 +535,10 @@ def test_render_failure_uses_progress_stage_detail():
 def test_video_edit_separates_trim_and_speed_actions():
     source = RENDERER_SOURCE.read_text(encoding="utf-8")
 
-    assert "Kes / hiz" not in source
+    assert "Trim / speed" not in source
     assert "function hasEditGpuEncoder(healthPayload)" in source
     assert "async function confirmEditCpuFallbackIfNeeded()" in source
-    assert "GPU bulunamadı, CPU ile devam etmek istiyor musunuz?" in source
+    assert "No GPU was found. Do you want to continue with the CPU?" in source
     assert "setEditTransformMode" in source
     assert 'editTransformMode === "trim"' in source
     assert 'editTransformMode === "speed"' in source
@@ -471,8 +546,8 @@ def test_video_edit_separates_trim_and_speed_actions():
     assert "body: JSON.stringify({ start_seconds: start, end_seconds: end, speed: 1, allow_cpu_fallback: allowCpuFallback })" in source
     assert "function applySpeedEditVideo(lang)" in source
     assert "body: JSON.stringify({ start_seconds: null, end_seconds: null, speed, allow_cpu_fallback: allowCpuFallback })" in source
-    assert "Tum video seciliyken kesme uygulanmaz." in source
-    assert "1x hiz zaten mevcut hizdir." in source
+    assert "No trim is applied when the whole video is selected." in source
+    assert "1x speed is already the current speed." in source
     edit_start = source.index("function renderEditView")
     edit_end = source.index('if (route.view === "edit")', edit_start)
     edit_view = source[edit_start:edit_end]
@@ -493,7 +568,7 @@ def test_video_edit_imports_clips_before_concat_apply():
     assert "moveImportedClip" in source
     assert "reorderImportedClip" in source
     assert "draggable" in source
-    assert "Uygulamak icin once video ice aktar." in source
+    assert "Import a video before applying." in source
 
 
 def test_electron_groq_key_onboarding_uses_secure_ipc_and_never_prefills_the_key():
@@ -502,8 +577,8 @@ def test_electron_groq_key_onboarding_uses_secure_ipc_and_never_prefills_the_key
     main_source = MAIN_SOURCE.read_text(encoding="utf-8")
     preload_source = PRELOAD_SOURCE.read_text(encoding="utf-8")
 
-    assert "Groq API anahtarı gerekli" in renderer_source
-    assert "Groq API anahtarı tanımlı" in renderer_source
+    assert "Groq API key required" in renderer_source
+    assert "Groq API key configured" in renderer_source
     assert 'type="password"' in renderer_source
     assert 'autoComplete="new-password"' in renderer_source
     assert 'event.key === "Escape" && !required' in renderer_source

@@ -3,13 +3,13 @@ from difflib import SequenceMatcher
 
 from app.models import Chunk, TranscriptSegment
 
-# Word-level refinement padding sabitleri.
-# Segment sınırları word timestamp'lerine göre düzeltilirken
-# konuşma öncesi/sonrasına eklenen küçük dolgu süreleri.
-START_PADDING_SECONDS = 0.15  # ilk kelimenin start'ından önce
-END_PADDING_SECONDS = 0.4  # son kelimenin end'inden sonra
+# Word-level refinement padding constants.
+# Small padding durations added before and after speech when segment boundaries
+# are adjusted using word timestamps.
+START_PADDING_SECONDS = 0.15  # before the first word starts
+END_PADDING_SECONDS = 0.4  # after the last word ends
 
-# Segment süresi kırpma sabitleri (word data olmadığında fallback).
+# Segment-duration trimming constants (fallback when word data is unavailable).
 MAX_SECONDS_PER_WORD = 0.55
 MAX_PADDING_SECONDS = 1.5
 MIN_SEGMENT_DURATION = 1.0
@@ -32,15 +32,17 @@ def _is_duplicate(previous: TranscriptSegment, current: TranscriptSegment) -> bo
 
 
 def _estimate_max_duration(text: str) -> float:
-    """Kelime sayısından tahmini maksimum segment süresini hesaplar (fallback)."""
+    """Estimate the maximum segment duration from its word count (fallback)."""
     word_count = len(text.split())
     estimated_speech = word_count * MAX_SECONDS_PER_WORD
     return max(estimated_speech + MAX_PADDING_SECONDS, MIN_SEGMENT_DURATION)
 
 
 def trim_long_segments(segments: list[TranscriptSegment]) -> list[TranscriptSegment]:
-    """Tahmini konuşma süresinden belirgin şekilde uzun segment'lerin end
-    timestamp'ini kırpar.  Word data yoksa fallback olarak kullanılır."""
+    """Trim end timestamps for segments much longer than estimated speech.
+
+    Used as a fallback when word data is unavailable.
+    """
     trimmed: list[TranscriptSegment] = []
     for segment in segments:
         actual_duration = segment.end - segment.start
@@ -62,7 +64,7 @@ def trim_long_segments(segments: list[TranscriptSegment]) -> list[TranscriptSegm
 
 
 def offset_words(raw_words: Iterable[dict], chunk: Chunk) -> list[dict]:
-    """Raw word timestamp'lerine chunk offset'ini uygular."""
+    """Apply the chunk offset to raw word timestamps."""
     words: list[dict] = []
     for raw in raw_words:
         word_text = str(raw.get("word", "")).strip()
@@ -78,17 +80,18 @@ def refine_segment_boundaries(
     segments: list[TranscriptSegment],
     words: list[dict],
 ) -> list[TranscriptSegment]:
-    """Word-level timestamp'lerle segment start/end sınırlarını gerçek konuşma
-    zamanlarına göre düzeltir.  Her segment için zaman aralığına düşen
-    kelimeleri bulur ve ilk/son kelimenin timestamp'lerine göre segment
-    sınırlarını daraltır."""
+    """Align segment boundaries to actual speech using word-level timestamps.
+
+    Finds the words within each segment's time range and narrows the segment
+    boundaries to the first and last word timestamps.
+    """
     if not words:
         return trim_long_segments(segments)
 
     refined: list[TranscriptSegment] = []
     for segment in segments:
-        # Bu segment'in orijinal zaman aralığına düşen kelimeleri bul.
-        # Küçük tolerans: segment sınırları ile word sınırları tam örtüşmeyebilir.
+        # Find words within this segment's original time range.
+        # Small tolerance: segment and word boundaries may not align exactly.
         seg_words = [
             w
             for w in words
@@ -97,8 +100,8 @@ def refine_segment_boundaries(
         if seg_words:
             new_start = round(max(0.0, seg_words[0]["start"] - START_PADDING_SECONDS), 3)
             new_end = round(seg_words[-1]["end"] + END_PADDING_SECONDS, 3)
-            # Daraltma yalnızca orijinal sınırları küçültüyorsa uygula.
-            # Segment'i orijinalinden uzatmamalıyız.
+            # Narrow only when the original bounds become smaller.
+            # Do not extend a segment beyond its original end.
             refined.append(
                 TranscriptSegment(
                     id=segment.id,
@@ -108,9 +111,9 @@ def refine_segment_boundaries(
                 )
             )
         else:
-            # Word data varken eşleşen kelime bulunamadıysa bu segment
-            # büyük olasılıkla Whisper halüsinasyonudur (sessizlikte
-            # üretilmiş sahte metin).  Segment atlanır.
+            # With word data present, a segment with no matching word is likely
+            # a Whisper hallucination (synthetic text generated during silence).
+            # Skip the segment.
             continue
     return refined
 

@@ -35,21 +35,21 @@ import { MontageWorkspace } from "./montage-workspace.jsx";
 import "./styles.css";
 
 const languages = [
-  { code: "tr", label: "Turkce" },
-  { code: "en", label: "Ingilizce" },
-  { code: "de", label: "Almanca" },
-  { code: "fr", label: "Fransizca" },
-  { code: "es", label: "Ispanyolca" },
-  { code: "it", label: "Italyanca" },
-  { code: "pt", label: "Portekizce" },
-  { code: "nl", label: "Hollandaca" },
-  { code: "ar", label: "Arapca" },
-  { code: "ru", label: "Rusca" },
-  { code: "uk", label: "Ukraynaca" },
-  { code: "fa", label: "Farsca" },
-  { code: "ja", label: "Japonca" },
-  { code: "ko", label: "Korece" },
-  { code: "zh", label: "Cince" }
+  { code: "tr", label: "Turkish" },
+  { code: "en", label: "English" },
+  { code: "de", label: "German" },
+  { code: "fr", label: "French" },
+  { code: "es", label: "Spanish" },
+  { code: "it", label: "Italian" },
+  { code: "pt", label: "Portuguese" },
+  { code: "nl", label: "Dutch" },
+  { code: "ar", label: "Arabic" },
+  { code: "ru", label: "Russian" },
+  { code: "uk", label: "Ukrainian" },
+  { code: "fa", label: "Persian" },
+  { code: "ja", label: "Japanese" },
+  { code: "ko", label: "Korean" },
+  { code: "zh", label: "Chinese" }
 ];
 
 const terminalStatuses = new Set(["subtitle_generated", "rendered", "failed", "interrupted"]);
@@ -67,7 +67,7 @@ const supportedVideoExtensions = new Set([".mp4", ".mov", ".webm", ".mkv"]);
 const montageRetrySuffix = "/montage/retry";
 const supportedAudioExtensions = new Set([".mp3", ".wav", ".m4a", ".aac", ".flac", ".ogg", ".opus", ".wma"]);
 const renderPresets = [
-  { value: "source", label: "Orijinal (GPU)" },
+  { value: "source", label: "Original (GPU)" },
   { value: "fullhd_1080p_60", label: "1080p 60fps (GPU)" },
   { value: "fullhd_1080p_30", label: "1080p 30fps (GPU)" },
   { value: "hd_720p_60", label: "720p 60fps (GPU)" },
@@ -76,7 +76,7 @@ const renderPresets = [
   { value: "cpu_quality", label: "CPU Quality" }
 ];
 const renderPresetLabels = {
-  source: "Orijinal (GPU)",
+  source: "Original (GPU)",
   fullhd_1080p_60: "1080p 60fps (GPU)",
   fullhd_1080p_30: "1080p 30fps (GPU)",
   hd_720p_60: "720p 60fps (GPU)",
@@ -87,7 +87,7 @@ const renderPresetLabels = {
 const subtitleStylePresets = [
   {
     value: "color_band",
-    label: "Renkli bant",
+    label: "Color band",
     style: {
       style_preset: "color_band",
       position_x: 50,
@@ -102,7 +102,7 @@ const subtitleStylePresets = [
   },
   {
     value: "classic_white",
-    label: "Klasik beyaz",
+    label: "Classic white",
     style: {
       style_preset: "classic_white",
       position_x: 50,
@@ -117,7 +117,7 @@ const subtitleStylePresets = [
   },
   {
     value: "black_box",
-    label: "\u015eeffaf siyah bant",
+    label: "Transparent black band",
     style: {
       style_preset: "black_box",
       position_x: 50,
@@ -132,7 +132,7 @@ const subtitleStylePresets = [
   },
   {
     value: "yellow_pop",
-    label: "Sar\u0131 vurgu",
+    label: "Yellow highlight",
     style: {
       style_preset: "yellow_pop",
       position_x: 50,
@@ -147,7 +147,7 @@ const subtitleStylePresets = [
   },
   {
     value: "social_large",
-    label: "B\u00fcy\u00fck sosyal",
+    label: "Large social",
     style: {
       style_preset: "social_large",
       position_x: 50,
@@ -181,22 +181,22 @@ const fallbackTranslationModels = {
   ]
 };
 const statusLabels = {
-  created: "Olusturuldu",
-  montage_rendering: "Montaj render",
-  audio_extracting: "Ses ayriliyor",
-  audio_extracted: "Ses hazir",
-  chunking: "Parcalaniyor",
-  chunked: "Parcalar hazir",
+  created: "Created",
+  montage_rendering: "Montage render",
+  audio_extracting: "Extracting audio",
+  audio_extracted: "Audio ready",
+  chunking: "Splitting",
+  chunked: "Chunks ready",
   transcribing: "Transcript",
-  transcribed: "Transcript hazir",
-  translating: "Ceviri",
-  translated: "Ceviri hazir",
+  transcribed: "Transcript ready",
+  translating: "Translation",
+  translated: "Translation ready",
   subtitle_generating: "SRT",
-  subtitle_generated: "SRT hazir",
+  subtitle_generated: "SRT ready",
   rendering: "Render",
-  rendered: "Render hazir",
-  interrupted: "Kesildi",
-  failed: "Hata"
+  rendered: "Render ready",
+  interrupted: "Interrupted",
+  failed: "Error"
 };
 const defaultPreviewVideoSize = { width: 1920, height: 1080 };
 const defaultPreviewFrameRect = { left: 0, top: 0, width: 100, height: 100 };
@@ -316,16 +316,16 @@ function summarizeJobError(error) {
 
   // Specific common errors
   if (lowerText.includes("no render encoder") || lowerText.includes("failed to find encoder")) {
-    return "Ekran karti (GPU) render destegi bulunamadi. Lutfen render preset menusunden 'CPU Quality' secin.";
+    return "No graphics card (GPU) render support was found. Select 'CPU Quality' from the render preset menu.";
   }
   if (lowerText.includes("width not divisible by 2")) {
-    return "Video boyutu uyumsuzlugu: Genislik veya yukseklik tek sayi (pixel) olamaz. Lutfen farkli bir preset veya video kullanin.";
+    return "Video dimensions are incompatible: width and height cannot be odd pixel values. Use a different preset or video.";
   }
   if (lowerText.includes("groq json validation failed")) {
-    return "Ceviri servisi gecici olarak beklenen formati uretemedi. Lutfen tekrar deneyin.";
+    return "The translation service could not produce the expected format temporarily. Try again.";
   }
   if (lowerText.includes("timeout") || lowerText.includes("deadline exceeded")) {
-    return "Islem zaman asimina ugradi. Internet baglantinizi kontrol edip tekrar deneyin.";
+    return "The operation timed out. Check your internet connection and try again.";
   }
 
   const firstLine = text.split(/\r?\n/).find(Boolean) || text;
@@ -443,7 +443,7 @@ function App() {
   const request = useCallback(
     async (path, options = {}) => {
       if (!apiBaseUrl) {
-        throw new Error("Backend bilgisi bekleniyor.");
+        throw new Error("Waiting for backend information.");
       }
       const response = await fetch(`${apiBaseUrl}${path}`, options);
       if (!response.ok) {
@@ -458,7 +458,7 @@ function App() {
     (body, path = "/jobs") =>
       new Promise((resolve, reject) => {
         if (!apiBaseUrl) {
-          reject(new Error("Backend bilgisi bekleniyor."));
+          reject(new Error("Waiting for backend information."));
           return;
         }
         const xhr = new XMLHttpRequest();
@@ -574,7 +574,7 @@ function App() {
         applyBackendInfo(info);
         setGroqKeyStatus(keyStatus);
         if (info?.migratedJobs > 0) {
-          setNotice(`${info.migratedJobs} eski proje yeni cikti klasorune tasindi.`);
+          setNotice(`${info.migratedJobs} existing projects were moved to the new output folder.`);
         }
       }
     }
@@ -690,7 +690,7 @@ function App() {
     setUploadNotice("");
     setUploadProgress(0);
     if (!form.file) {
-      setUploadNotice("Video dosyasi secilmedi.");
+      setUploadNotice("No video file selected.");
       return;
     }
     const extension = `.${form.file.name.split(".").pop() || ""}`.toLowerCase();
@@ -699,7 +699,7 @@ function App() {
       return;
     }
     if (!form.sourceLang) {
-      setUploadNotice("Kaynak dil secilmedi.");
+      setUploadNotice("No source language selected.");
       return;
     }
     setBusy(true);
@@ -740,7 +740,7 @@ function App() {
       return;
     }
     if (!form.sourceLang) {
-      setUploadNotice("Kaynak dil secilmedi.");
+      setUploadNotice("No source language selected.");
       return;
     }
 
@@ -800,7 +800,7 @@ function App() {
       return;
     }
     const name = job.project_name || job.project_slug || job.job_id;
-    const confirmed = window.confirm(`"${name}" projesini silmek istiyor musunuz? Bu islem geri alinamaz.`);
+    const confirmed = window.confirm(`Delete the project "${name}"? This action cannot be undone.`);
     if (!confirmed) {
       return;
     }
@@ -854,7 +854,7 @@ function App() {
       return;
     }
     const langLabel = lang === "source" ? "Source" : getLanguageLabel(lang);
-    if (!window.confirm(`${langLabel} dilinde render alınacak. Onaylıyor musunuz?`)) {
+    if (!window.confirm(`Render in ${langLabel}?`)) {
       return;
     }
     setNotice("");
@@ -909,7 +909,7 @@ function App() {
         body.append("file", file);
         const job = await request(`/jobs/${activeJob.job_id}/subtitles/${lang}/upload`, { method: "POST", body });
         setActiveJob(job);
-        setNotice("SRT yuklendi.");
+        setNotice("SRT uploaded.");
       } catch (error) {
         setNotice(error.message);
       } finally {
@@ -924,7 +924,7 @@ function App() {
       return;
     }
     const langLabel = lang === "source" ? "Source" : getLanguageLabel(lang);
-    if (!window.confirm(`${langLabel} ön izlemedeki videodan ses ayrıştırılacak. Onaylıyor musunuz?`)) {
+    if (!window.confirm(`Extract audio from the ${langLabel} preview video?`)) {
       return;
     }
     setNotice("");
@@ -984,23 +984,23 @@ function App() {
     if (hasEditGpuEncoder(currentHealth)) {
       return false;
     }
-    return window.confirm("GPU bulunamadı, CPU ile devam etmek istiyor musunuz? Bu işlem daha uzun sürebilir.") ? true : null;
+    return window.confirm("No GPU was found. Do you want to continue with the CPU? This may take longer.") ? true : null;
   }
 
   function chooseEditAudio() {
-    setNotice("Ses dosyasi secin.");
+    setNotice("Select an audio file.");
     editAudioInputRef.current?.click();
   }
 
   async function replaceEditAudio(lang, selectedFile = null) {
     const file = selectedFile || editAudioInputRef.current?.files?.[0];
     if (!file) {
-      setNotice("Ses dosyasi secin.");
+      setNotice("Select an audio file.");
       return;
     }
     const extension = `.${file.name.split(".").pop() || ""}`.toLowerCase();
     if (!supportedAudioExtensions.has(extension)) {
-      setNotice("Desteklenmeyen ses formati.");
+      setNotice("Unsupported audio format.");
       return;
     }
     const body = new FormData();
@@ -1012,14 +1012,14 @@ function App() {
   }
 
   function chooseConcatVideos() {
-    setNotice("İçe aktarılacak video dosyasi secin.");
+    setNotice("Select video files to import.");
     editConcatInputRef.current?.click();
   }
 
   function importConcatEditVideos(selectedFiles = null) {
     const files = selectedFiles || Array.from(editConcatInputRef.current?.files || []);
     if (!files.length) {
-      setNotice("İçe aktarılacak video dosyasi secin.");
+      setNotice("Select video files to import.");
       return;
     }
     const validClips = [];
@@ -1027,7 +1027,7 @@ function App() {
     for (const file of files) {
       const extension = `.${file.name.split(".").pop() || ""}`.toLowerCase();
       if (!supportedVideoExtensions.has(extension)) {
-        setNotice("Desteklenmeyen video formati.");
+        setNotice("Unsupported video format.");
         rejected = true;
         continue;
       }
@@ -1076,7 +1076,7 @@ function App() {
     const files = importedEditClips.filter((clip) => clip.file && clip.importId !== activeId).map((clip) => clip.file);
     const persistedCount = importedEditClips.filter((clip) => clip.importId && clip.importId !== activeId).length;
     if (!files.length && !persistedCount) {
-      setNotice("Uygulamak icin once video ice aktar.");
+      setNotice("Import a video before applying.");
       return;
     }
     const body = new FormData();
@@ -1120,20 +1120,20 @@ function App() {
     const resolvedEnd = editTrim.trimEnd === null ? duration : Number(editTrim.trimEnd);
     const end = duration > 0 ? resolvedEnd : null;
     if ((start !== null && (!Number.isFinite(start) || start < 0)) || (end !== null && (!Number.isFinite(end) || end < 0))) {
-      setNotice("Kesme degerleri gecersiz.");
+      setNotice("The trim values are invalid.");
       return;
     }
     if (start !== null && end !== null && end <= start) {
-      setNotice("Bitis saniyesi baslangictan buyuk olmali.");
+      setNotice("The end time must be greater than the start time.");
       return;
     }
     const trimActive = start > 0.05 || (duration > 0 && end !== null && end < duration - 0.05);
     if (!trimActive) {
-      setNotice("Tum video seciliyken kesme uygulanmaz.");
+      setNotice("No trim is applied when the whole video is selected.");
       return;
     }
     const confirmEnd = end === null ? duration : end;
-    const confirmMessage = `Secili aralik ${formatSeconds(start)} - ${formatSeconds(confirmEnd)} kesilecek. Ön izlemedeki video guncellenecek. Onayliyor musunuz?`;
+    const confirmMessage = `Trim the selected range ${formatSeconds(start)} - ${formatSeconds(confirmEnd)}? The preview video will be updated.`;
     if (!window.confirm(confirmMessage)) {
       return;
     }
@@ -1151,14 +1151,14 @@ function App() {
   async function applySpeedEditVideo(lang) {
     const speed = Number(editTrim.speed || 1);
     if (!Number.isFinite(speed) || speed < 0.25 || speed > 4) {
-      setNotice("Hiz 0.25 ile 4.0 arasinda olmali.");
+      setNotice("Speed must be between 0.25 and 4.0.");
       return;
     }
     if (speed === 1) {
-      setNotice("1x hiz zaten mevcut hizdir.");
+      setNotice("1x speed is already the current speed.");
       return;
     }
-    const confirmMessage = `${speed}x hiz uygulanacak. Ön izlemedeki video guncellenecek. Onayliyor musunuz?`;
+    const confirmMessage = `Apply ${speed}x speed? The preview video will be updated.`;
     if (!window.confirm(confirmMessage)) {
       return;
     }
@@ -1225,7 +1225,7 @@ function App() {
       return;
     }
     if (activeJob?.status === "rendering") {
-      setNotice("Render devam ederken cikti klasoru degistirilemez.");
+      setNotice("The output folder cannot be changed while rendering is in progress.");
       return;
     }
     setNotice("");
@@ -1270,11 +1270,11 @@ function App() {
   async function saveGroqApiKey(event) {
     event.preventDefault();
     if (!groqApiKey.trim()) {
-      setGroqKeyError("Groq API anahtarını girin.");
+      setGroqKeyError("Enter the Groq API key.");
       return;
     }
     if (!window.yaversub?.saveGroqApiKey) {
-      setGroqKeyError("Bu ayar yalnızca masaüstü uygulamasında kullanılabilir.");
+      setGroqKeyError("This setting is only available in the desktop app.");
       return;
     }
 
@@ -1293,8 +1293,8 @@ function App() {
       const secureStorageUnavailable = error.message?.includes("Secure storage");
       setGroqKeyError(
         secureStorageUnavailable
-          ? "Güvenli anahtar saklama kullanılamıyor. GROQ_API_KEY ortam değişkenini veya .env dosyasını kullanın."
-          : "Groq API anahtarı kaydedilemedi. Tekrar deneyin."
+          ? "Secure key storage is unavailable. Use the GROQ_API_KEY environment variable or an .env file."
+          : "The Groq API key could not be saved. Try again."
       );
     } finally {
       setGroqKeyBusy(false);
@@ -1305,7 +1305,7 @@ function App() {
     if (!window.yaversub?.removeGroqApiKey || !groqKeyStatus?.stored) {
       return;
     }
-    if (!window.confirm("Uygulamada güvenli olarak saklanan Groq API anahtarı kaldırılsın mı?")) {
+    if (!window.confirm("Remove the Groq API key stored securely in the app?")) {
       return;
     }
 
@@ -1321,7 +1321,7 @@ function App() {
       setActiveJob(null);
       setJobs([]);
     } catch {
-      setNotice("Groq API anahtarı kaldırılamadı. Tekrar deneyin.");
+      setNotice("The Groq API key could not be removed. Try again.");
     } finally {
       setGroqKeyBusy(false);
     }
@@ -1412,8 +1412,8 @@ function App() {
   const groqKeyDialogOpen = Boolean(window.yaversub && (groqSetupRequired || groqKeyDialogMode));
   const groqKeyChangeDisabled = groqKeyBusy || activeDeleteStatuses.has(activeJob?.status);
   const groqConfigurationLabel = groqConfigured
-    ? (groqKeyStatus?.stored ? "Güvenli olarak saklanıyor" : ".env / ortam değişkeni ile tanımlı")
-    : "Transkripsiyon için gerekli";
+    ? (groqKeyStatus?.stored ? "Stored securely" : "Configured through .env / environment variable")
+    : "Required for transcription";
   const activeFiles = activeJob?.files || {};
   const hasSubtitles = Boolean(
     activeFiles.source_subtitle ||
@@ -1427,7 +1427,7 @@ function App() {
   ])).sort();
   const targetLanguages = (activeJob?.target_languages || []).filter((l) => l !== "source");
   const subtitleActionLanguages = ["source", ...targetLanguages];
-  const targetSummary = form.targets.length ? form.targets.map(getLanguageLabel).join(", ") : "Hedef dil sec";
+  const targetSummary = form.targets.length ? form.targets.map(getLanguageLabel).join(", ") : "Select target languages";
   const montageValidation = validateMontageDraft(montageDraft);
   const activeProjectName = activeJob?.project_name || activeJob?.project_slug || activeJob?.job_id || "";
 
@@ -1446,19 +1446,19 @@ function App() {
     return (
       <>
         <label>
-          Proje adi
+          Project name
           <input
             defaultValue={projectNameRef.current}
             disabled={busy}
             onChange={(event) => {
               projectNameRef.current = event.target.value;
             }}
-            placeholder="Video adindan turetilir"
+            placeholder="Derived from the video name"
           />
         </label>
 
         <label>
-          Kaynak dil
+          Source language
           <select
             value={form.sourceLang}
             disabled={busy}
@@ -1476,7 +1476,7 @@ function App() {
         </label>
 
         <label>
-          Hedef diller
+          Target languages
           <div className="targetDropdown" ref={targetMenuRef}>
             <button
               type="button"
@@ -1528,12 +1528,12 @@ function App() {
                 translationEnabled: event.target.checked
               })}
             />
-            Ceviri yap
+            Enable translation
           </span>
         </label>
 
         <label>
-          Ceviri modeli
+          Translation model
           <select
             value={form.translationModel}
             disabled={busy || !form.translationEnabled}
@@ -1584,12 +1584,12 @@ function App() {
             <div className="jobHeroContent">
               <div className="jobHeroLeft">
                 <p className="eyebrow">Video edit</p>
-                <h2>{activeJob?.project_name || activeJob?.project_slug || route.jobId || "Proje yukleniyor"}</h2>
+                <h2>{activeJob?.project_name || activeJob?.project_slug || route.jobId || "Loading project"}</h2>
               </div>
               <div className="jobHeroRight">
                 <button className="primarySmall secondary" onClick={goBackToJob}>
                   <XCircle size={14} />
-                  <span>Geri</span>
+                  <span>Back</span>
                 </button>
               </div>
             </div>
@@ -1599,14 +1599,14 @@ function App() {
 
           {!activeJob ? (
             <div className="panel panelEditVideo wide">
-              <div className="emptyState">Job metadata yukleniyor.</div>
+              <div className="emptyState">Loading job metadata.</div>
             </div>
           ) : !editHasVideo ? (
             <div className="panel panelEditVideo wide">
-              <div className="emptyState">Bu dil icin duzenlenebilir video bulunamadi.</div>
+              <div className="emptyState">No editable video was found for this language.</div>
               <button className="primarySmall secondary" onClick={goBackToJob}>
                 <XCircle size={14} />
-                <span>Geri</span>
+                <span>Back</span>
               </button>
             </div>
           ) : (
@@ -1628,7 +1628,7 @@ function App() {
                     )}
                   >
                     <Download size={14} />
-                    <span>Indir</span>
+                    <span>Download</span>
                   </a>
                   <button className="primarySmall secondary" disabled={busy} onClick={() => resetEditVideo(lang)}>
                     <RotateCcw size={14} />
@@ -1636,7 +1636,7 @@ function App() {
                   </button>
                   <button className="primarySmall secondary" disabled={busy} onClick={goBackToJob}>
                     <XCircle size={14} />
-                    <span>Geri</span>
+                    <span>Back</span>
                   </button>
                 </div>
               </div>
@@ -1667,11 +1667,11 @@ function App() {
                 />
                 <button className="actionButton" disabled={busy} onClick={chooseEditAudio}>
                   <AudioWaveform size={16} />
-                  <span>Farkli ses</span>
+                  <span>Replace audio</span>
                 </button>
                 <button className="actionButton" disabled={busy} onClick={chooseConcatVideos}>
                   <UploadCloud size={16} />
-                  <span>İçe aktar</span>
+                  <span>Import</span>
                 </button>
                 <button
                   className={`actionButton ${editTransformMode === "trim" ? "active" : ""}`}
@@ -1680,7 +1680,7 @@ function App() {
                   aria-expanded={editTransformMode === "trim"}
                 >
                   <Scissors size={16} />
-                  <span>Kes</span>
+                  <span>Trim</span>
                 </button>
                 <button
                   className={`actionButton ${editTransformMode === "speed" ? "active" : ""}`}
@@ -1689,19 +1689,19 @@ function App() {
                   aria-expanded={editTransformMode === "speed"}
                 >
                   <Zap size={16} />
-                  <span>Hız</span>
+                  <span>Speed</span>
                 </button>
                 <button className="actionButton" disabled={busy} onClick={() => separateLanguage(lang)}>
                   <Scissors size={16} />
-                  <span>Ön izlemeden sesi ayır</span>
+                  <span>Extract audio from preview</span>
                 </button>
               </div>
               <div className="importedClipsPanel">
                 <div className="importedClipsHeader">
-                  <span>İçe aktarılan klipler</span>
+                  <span>Imported clips</span>
                   <button className="actionButton" disabled={busy} onClick={() => concatEditVideos(lang)}>
                     <CheckCircle2 size={16} />
-                    <span>Uygula</span>
+                    <span>Apply</span>
                   </button>
                 </div>
                 {importedEditClips.length ? (
@@ -1724,7 +1724,7 @@ function App() {
                       >
                         <div className="importedClipInfo">
                           <strong>{clip.name || clip.file?.name}</strong>
-                          <span>{formatFileSize(clip.size || clip.file?.size)} · {index + 1}. klip{clip.importId ? "" : " · yuklenmedi"}</span>
+                          <span>{formatFileSize(clip.size || clip.file?.size)} · clip {index + 1}{clip.importId ? "" : " · not uploaded"}</span>
                         </div>
                         <div className="importedClipActions">
                           <button
@@ -1735,7 +1735,7 @@ function App() {
                               event.stopPropagation();
                               moveImportedClip(clip.id, -1);
                             }}
-                            aria-label="Yukari tasi"
+                            aria-label="Move up"
                           >
                             <ChevronUp size={15} />
                           </button>
@@ -1747,7 +1747,7 @@ function App() {
                               event.stopPropagation();
                               moveImportedClip(clip.id, 1);
                             }}
-                            aria-label="Asagi tasi"
+                            aria-label="Move down"
                           >
                             <ChevronDown size={15} />
                           </button>
@@ -1759,7 +1759,7 @@ function App() {
                               event.stopPropagation();
                               setImportedEditClips((current) => current.filter((item) => item.id !== clip.id));
                             }}
-                            aria-label="Kaldir"
+                            aria-label="Remove"
                           >
                             <Trash2 size={15} />
                           </button>
@@ -1768,7 +1768,7 @@ function App() {
                     ))}
                   </div>
                 ) : (
-                  <div className="emptyState compact">İçe aktarilan klip yok.</div>
+                  <div className="emptyState compact">No imported clips.</div>
                 )}
               </div>
               {editTransformMode === "trim" ? (
@@ -1787,7 +1787,7 @@ function App() {
                         step="0.1"
                         value={editTrim.trimStart}
                         onChange={(event) => updateTrimStart(event.target.value)}
-                        aria-label="Kesme baslangici"
+                        aria-label="Trim start"
                       />
                       <input
                         type="range"
@@ -1796,19 +1796,19 @@ function App() {
                         step="0.1"
                         value={editTrim.trimEnd ?? editTrim.duration}
                         onChange={(event) => updateTrimEnd(event.target.value)}
-                        aria-label="Kesme bitisi"
+                        aria-label="Trim end"
                       />
                     </div>
                   </div>
                   <button className="actionButton" disabled={busy} onClick={() => applyTrimEditVideo(lang)}>
                     <Scissors size={16} />
-                    <span>Uygula</span>
+                    <span>Apply</span>
                   </button>
                 </div>
               ) : null}
               {editTransformMode === "speed" ? (
                 <div className="editTransformPanel">
-                <div className="speedPresetGroup" aria-label="Hiz">
+                <div className="speedPresetGroup" aria-label="Speed">
                   {editSpeedPresets.map((speed) => (
                     <button
                       key={speed}
@@ -1823,7 +1823,7 @@ function App() {
                 </div>
                 <button className="actionButton" disabled={busy} onClick={() => applySpeedEditVideo(lang)}>
                   <Zap size={16} />
-                  <span>Uygula</span>
+                  <span>Apply</span>
                 </button>
                 </div>
               ) : null}
@@ -1861,9 +1861,9 @@ function App() {
   }
 
   function getEditEntryStatus(lang) {
-    if (isEditProgressRunning(activeJob)) return "Edit devam ediyor";
-    if (activeJob?.files?.edited_videos?.[lang]) return "Düzenlenmiş video var";
-    return "Render hazır";
+    if (isEditProgressRunning(activeJob)) return "Edit in progress";
+    if (activeJob?.files?.edited_videos?.[lang]) return "Edited video available";
+    return "Ready to render";
   }
 
   function handleDownloadedProjectCreated(job) {
@@ -1886,24 +1886,24 @@ function App() {
           <div className="brandMark">YS</div>
           <div>
             <h1>YaverSub</h1>
-            <p>Desktop kontrol paneli</p>
+            <p>Desktop control panel</p>
           </div>
         </div>
 
-        <div className="modeSwitch" aria-label="Çalışma alanı">
+        <div className="modeSwitch" aria-label="Workspace">
           <button
             className={activeTab === "project" ? "active" : ""}
             type="button"
             onClick={() => setActiveTab("project")}
           >
-            <span>Projeler</span>
+            <span>Projects</span>
           </button>
           <button
             className={activeTab === "montage" ? "active" : ""}
             type="button"
             onClick={() => setActiveTab("montage")}
           >
-            <span>Montaj</span>
+            <span>Montage</span>
           </button>
           <button
             className={activeTab === "downloader" ? "active" : ""}
@@ -1937,30 +1937,30 @@ function App() {
             type="submit"
           >
             <UploadCloud size={18} />
-            <span>{busy ? "Calisiyor" : "Yukle"}</span>
+            <span>{busy ? "Working" : "Upload"}</span>
           </button>
           {uploadNotice ? <div className="uploadNotice">{uploadNotice}</div> : null}
         </form>
 
         <div className="storagePanel">
-          <span>Cikti klasoru</span>
-          <strong title={backend.jobsDir || "Tarayici modunda mevcut origin kullanilir"}>
-            {backend.jobsDir || "Tarayici modu"}
+          <span>Output folder</span>
+          <strong title={backend.jobsDir || "The current origin is used in browser mode"}>
+            {backend.jobsDir || "Browser mode"}
           </strong>
           {window.yaversub ? (
             <div className="storageActions">
               <button type="button" className="ghostButton" onClick={openJobsDir}>
                 <FolderOpen size={16} />
-                <span>Ac</span>
+                <span>Open</span>
               </button>
               <button
                 type="button"
                 className="ghostButton"
                 onClick={selectJobsDir}
                 disabled={busy || backend.jobsDirSource === "env"}
-                title={backend.jobsDirSource === "env" ? "JOBS_DIR aktifken uygulama icinden degistirilemez" : "Cikti klasoru degistir"}
+                title={backend.jobsDirSource === "env" ? "Cannot be changed in the app while JOBS_DIR is active" : "Change output folder"}
               >
-                <span>Degistir</span>
+                <span>Change</span>
               </button>
             </div>
           ) : null}
@@ -1971,10 +1971,10 @@ function App() {
             <div className="groqSettingsHeader">
               <span>Groq API</span>
               <span className={`groqStatusBadge ${groqConfigured ? "configured" : "missing"}`}>
-                {groqConfigured ? "Tanımlı" : "Eksik"}
+                {groqConfigured ? "Configured" : "Missing"}
               </span>
             </div>
-            <strong>{groqConfigured ? "Groq API anahtarı tanımlı" : "Groq API anahtarı eksik"}</strong>
+            <strong>{groqConfigured ? "Groq API key configured" : "Groq API key missing"}</strong>
             <small>{groqConfigurationLabel}</small>
             <div className="storageActions">
               <button
@@ -1982,26 +1982,26 @@ function App() {
                 className="ghostButton"
                 onClick={openGroqKeyDialog}
                 disabled={groqKeyChangeDisabled}
-                title={groqKeyChangeDisabled ? "Devam eden iş tamamlandıktan sonra değiştirilebilir" : "Yeni Groq API anahtarı gir"}
+                title={groqKeyChangeDisabled ? "Can be changed after the current job is complete" : "Enter a new Groq API key"}
               >
-                <span>Değiştir</span>
+                <span>Change</span>
               </button>
               <button
                 type="button"
                 className="ghostButton groqRemoveButton"
                 onClick={removeGroqApiKey}
                 disabled={groqKeyChangeDisabled || !groqKeyStatus?.stored}
-                title={groqKeyStatus?.stored ? "Uygulamada saklanan anahtarı kaldır" : "Uygulamada saklanan anahtar yok"}
+                title={groqKeyStatus?.stored ? "Remove the key stored in the app" : "No key is stored in the app"}
               >
-                <span>Kaldır</span>
+                <span>Remove</span>
               </button>
             </div>
           </div>
         ) : null}
 
         <div className="projectsHeader">
-          <span>Kayitli projeler</span>
-          <button className="iconButton" title="Yenile" onClick={() => refreshJobs({ clearNotice: true })}>
+          <span>Saved projects</span>
+          <button className="iconButton" title="Refresh" onClick={() => refreshJobs({ clearNotice: true })}>
             <RefreshCw size={16} />
           </button>
         </div>
@@ -2031,8 +2031,8 @@ function App() {
                   type="button"
                   className="projectDeleteButton"
                   disabled={deleteDisabled}
-                  title={deleteDisabled ? "Devam eden proje silinemez" : "Sil"}
-                  aria-label={`${job.project_name || job.project_slug || job.job_id} projesini sil`}
+                  title={deleteDisabled ? "A project in progress cannot be deleted" : "Delete"}
+                  aria-label={`Delete project ${job.project_name || job.project_slug || job.job_id}`}
                   onClick={(event) => deleteJob(event, job)}
                 >
                   <Trash2 size={15} />
@@ -2046,20 +2046,20 @@ function App() {
               style={{ width: "100%", marginTop: "4px" }}
               onClick={() => setProjectsExpanded(!projectsExpanded)}
             >
-              {projectsExpanded ? "Daha Az Göster" : "Tümünü Gör"}
+              {projectsExpanded ? "Show less" : "View all"}
             </button>
           )}
         </div>
           </>
         ) : activeTab === "montage" ? (
           <p className="modeHelp">
-            Kaynak videoları, kesit seçimini ve timeline sırasını sağdaki geniş
-            çalışma alanında yönetin.
+            Manage source videos, clip selection, and timeline order in the
+            wide workspace on the right.
           </p>
         ) : (
           <p className="modeHelp">
-            Bağlantı önizleme, indirme geçmişi ve yt-dlp yönetimi sağdaki
-            çalışma alanında.
+            Link preview, download history, and yt-dlp management are in the
+            workspace on the right.
           </p>
         )}
       </aside>
@@ -2096,26 +2096,26 @@ function App() {
           <div className="jobHeroContent">
             <div className="jobHeroLeft">
               <div className="jobHeroLabelLine">
-                <p className="eyebrow">Aktif is</p>
+                <p className="eyebrow">Active job</p>
                 <button className="refreshSmall" onClick={() => { refreshHealth({ clearNotice: true }); refreshJobs({ clearNotice: true }); }}>
                   <RefreshCw size={12} />
-                  <span>Yenile</span>
+                  <span>Refresh</span>
                 </button>
               </div>
-              <h2>{activeJob?.project_name || activeJob?.project_slug || activeJob?.job_id || "Secili proje yok"}</h2>
+              <h2>{activeJob?.project_name || activeJob?.project_slug || activeJob?.job_id || "No project selected"}</h2>
             </div>
 
             {(activeJob?.status === "failed" || renderFailure) && (
               <div className="jobHeroErrorContainer">
                 <button className="jobHeroError" onClick={() => setShowErrorBubble(!showErrorBubble)}>
                   <AlertTriangle size={18} />
-                  <span>Render Basarisiz</span>
+                  <span>Render failed</span>
                 </button>
                 {showErrorBubble && (
                   <div className="errorBubble">
                     <div className="errorBubbleHeader">
-                      <strong>Render Hatasi</strong>
-                      <button onClick={() => setShowErrorBubble(false)}>Kapat</button>
+                      <strong>Render error</strong>
+                      <button onClick={() => setShowErrorBubble(false)}>Close</button>
                     </div>
                     <p>{summarizeJobError(renderFailure || activeJob?.error)}</p>
                     <pre>{String(renderFailure || activeJob?.error || "")}</pre>
@@ -2125,18 +2125,18 @@ function App() {
             )}
 
             <div className="jobHeroRight">
-              <StatusPill ok={backendOk} label="Backend" detail={backend.apiBaseUrl || "bekleniyor"} />
-              <StatusPill ok={health?.status === "ok"} label="API" detail={health?.status || "bekleniyor"} />
-              <StatusPill ok={health?.ffmpeg_ready} label="ffmpeg" detail={health?.ffmpeg_ready ? "hazir" : "kontrol"} />
+              <StatusPill ok={backendOk} label="Backend" detail={backend.apiBaseUrl || "waiting"} />
+              <StatusPill ok={health?.status === "ok"} label="API" detail={health?.status || "waiting"} />
+              <StatusPill ok={health?.ffmpeg_ready} label="ffmpeg" detail={health?.ffmpeg_ready ? "ready" : "check"} />
               <ModelIndicator model={form.translationModel} enabled={form.translationEnabled} />
               <div className={`statusBadge status-${activeJob?.status || "idle"}`}>
                 <Activity size={16} />
-                <span>{statusLabels[activeJob?.status] || activeJob?.status || "Beklemede"}</span>
+                <span>{statusLabels[activeJob?.status] || activeJob?.status || "Waiting"}</span>
               </div>
               {canResumeJob(activeJob) ? (
                 <button className="ghostButton" type="button" disabled={busy} onClick={() => resumeJob(activeJob.job_id)}>
                   <RotateCcw size={16} />
-                  <span>Devam et</span>
+                  <span>Resume</span>
                 </button>
               ) : null}
             </div>
@@ -2147,7 +2147,7 @@ function App() {
           <div className="panel panelWorkflow">
             <div className="panelTitle">
               <Blocks size={18} />
-              <h3>Is akisi</h3>
+              <h3>Workflow</h3>
             </div>
             <Progress job={activeJob} uploadProgress={uploadProgress} />
           </div>
@@ -2155,7 +2155,7 @@ function App() {
           <div className="panel panelOutputs">
             <div className="panelTitle">
               <Download size={18} />
-              <h3>Ciktilar</h3>
+              <h3>Outputs</h3>
             </div>
             <Outputs job={activeJob} apiBaseUrl={apiBaseUrl} />
           </div>
@@ -2190,12 +2190,12 @@ function App() {
                             onClick={() => renderLanguage(lang)}
                           >
                             <Play size={14} />
-                            <span>{rendered ? "Yeniden" : "Render"}</span>
+                            <span>{rendered ? "Rerender" : "Render"}</span>
                           </button>
                         ) : null}
                         <button className="actionButton ghost" disabled={busy} onClick={() => uploadSubtitle(lang)}>
                           <UploadCloud size={14} />
-                          <span>{hasSubtitle ? "Değiştir" : "Yükle"}</span>
+                          <span>{hasSubtitle ? "Replace" : "Upload"}</span>
                         </button>
                       </div>
                     </div>
@@ -2204,7 +2204,7 @@ function App() {
               </div>
             </div>
             {renderPreset === "source" ? (
-              <span className="renderHint">GPU hatasinda CPU Quality secin.</span>
+              <span className="renderHint">Select CPU Quality if a GPU error occurs.</span>
             ) : null}
             <div className="renderInfoLine">
               <span className="renderHint">{getRenderSettingsLabel(activeJob)}</span>
@@ -2214,7 +2214,7 @@ function App() {
           <div className="panel panelPreview">
             <div className="panelTitle">
               <Eye size={18} />
-              <h3>Studio Onizleme</h3>
+              <h3>Studio Preview</h3>
             </div>
             <div className="studioLayout">
               <div className="studioPreviewArea">
@@ -2235,7 +2235,7 @@ function App() {
                   <div className="panelVideoEditEntry">
                     <div className="panelTitle compactTitle">
                       <Scissors size={16} />
-                      <h3>Video düzenleme</h3>
+                      <h3>Video editing</h3>
                     </div>
                     <div className="videoEditProject" title={activeProjectName}>{activeProjectName}</div>
                     <div className="videoEditEntries">
@@ -2260,7 +2260,7 @@ function App() {
                                 }}
                               >
                                 <Scissors size={15} />
-                                <span>Videoyu düzenle</span>
+                                <span>Edit video</span>
                               </button>
                             </summary>
                             <div className="videoEditEntryBody">
@@ -2270,7 +2270,7 @@ function App() {
                                 href={buildDownloadUrl(apiBaseUrl, activeJob.job_id, downloadKind, lang, downloadVersion)}
                               >
                                 <Download size={14} />
-                                <span>MP4 indir</span>
+                                <span>Download MP4</span>
                               </a>
                             </div>
                           </details>
@@ -2315,7 +2315,7 @@ function App() {
                 onClick={saveEditor}
               >
                 <Save size={14} />
-                <span>{savingEditor ? "Kaydediliyor" : "Kaydet"}</span>
+                <span>{savingEditor ? "Saving" : "Save"}</span>
               </button>
             </div>
             <div className="dualEditorLayout">
@@ -2323,7 +2323,7 @@ function App() {
                 <div className="editorPane">
                   <div className="editorPaneLabel">
                     {getLanguageLabel(editorTargetLang)}
-                    {editorTargetDoc.is_edited && <span className="editedBadge">düzenlendi</span>}
+                    {editorTargetDoc.is_edited && <span className="editedBadge">edited</span>}
                   </div>
                   <Editor doc={editorTargetDoc} which="target" onChange={updateEditorSegment} />
                 </div>
@@ -2332,14 +2332,14 @@ function App() {
                 <div className="editorPane">
                   <div className="editorPaneLabel">
                     Source
-                    {editorSourceDoc.is_edited && <span className="editedBadge">düzenlendi</span>}
+                    {editorSourceDoc.is_edited && <span className="editedBadge">edited</span>}
                   </div>
                   <Editor doc={editorSourceDoc} which="source" onChange={updateEditorSegment} />
                 </div>
               )}
               {!editorSourceDoc && !editorTargetDoc && (
                 <div className="emptyState editorEmptyHint">
-                  {hasSubtitles ? "Dil seçin" : "Subtitle hazır olduğunda dil seçin"}
+                  {hasSubtitles ? "Select a language" : "Select a language when subtitles are ready"}
                 </div>
               )}
             </div>
@@ -2366,8 +2366,8 @@ function GroqKeyDialog({
   const groqDialogRef = useRef(null);
   const onCancelRef = useRef(onCancel);
   const storageMessage = storageError === "insecure_linux_backend"
-    ? "Linux anahtar deposu şifreleme sunmadığı için anahtar uygulamada saklanamaz. GROQ_API_KEY ortam değişkenini veya .env dosyasını kullanıp uygulamayı yeniden başlatın."
-    : "Bu sistemde güvenli anahtar saklama kullanılamıyor. GROQ_API_KEY ortam değişkenini veya .env dosyasını kullanıp uygulamayı yeniden başlatın.";
+    ? "The key cannot be stored in the app because the Linux key store does not provide encryption. Use the GROQ_API_KEY environment variable or an .env file, then restart the app."
+    : "Secure key storage is unavailable on this system. Use the GROQ_API_KEY environment variable or an .env file, then restart the app.";
 
   useEffect(() => {
     onCancelRef.current = onCancel;
@@ -2433,19 +2433,19 @@ function GroqKeyDialog({
         </div>
         <div className="groqKeyDialogCopy">
           <h2 id="groq-key-dialog-title">
-            {required ? "Groq API anahtarı gerekli" : "Groq API anahtarını değiştir"}
+            {required ? "Groq API key required" : "Change Groq API key"}
           </h2>
           <p id="groq-key-dialog-description">
             {required
-              ? "Transkripsiyona başlayabilmek için anahtarınızı bir kez girin. Anahtar işletim sisteminin güvenli deposuyla şifrelenir."
-              : "Yeni anahtarı girin. Kayıtlı anahtar güvenlik nedeniyle gösterilmez."}
+              ? "Enter your key once to start transcription. The key is encrypted using the operating system's secure storage."
+              : "Enter the new key. The saved key is not displayed for security."}
           </p>
         </div>
 
         {storageAvailable ? (
           <form className="groqKeyForm" onSubmit={onSubmit}>
             <label htmlFor="groq-api-key">
-              Groq API anahtarı
+              Groq API key
               <input
                 id="groq-api-key"
                 type="password"
@@ -2462,11 +2462,11 @@ function GroqKeyDialog({
             <div className="groqKeyDialogActions">
               {!required ? (
                 <button type="button" className="groqDialogCancel" onClick={onCancel} disabled={busy}>
-                  Vazgeç
+                  Cancel
                 </button>
               ) : null}
               <button type="submit" className="groqDialogSave" disabled={busy || !apiKey.trim()}>
-                {busy ? "Kaydediliyor…" : "Güvenli kaydet"}
+                {busy ? "Saving…" : "Save securely"}
               </button>
             </div>
           </form>
@@ -2479,7 +2479,7 @@ function GroqKeyDialog({
             {!required ? (
               <div className="groqKeyDialogActions">
                 <button type="button" className="groqDialogCancel" onClick={onCancel}>
-                  Kapat
+                  Close
                 </button>
               </div>
             ) : null}
@@ -2502,14 +2502,14 @@ function StatusPill({ ok, label, detail }) {
 function ModelIndicator({ model, enabled = true }) {
   if (!enabled) {
     return (
-      <div className="modelIndicator" title="Ceviri kapali">
+      <div className="modelIndicator" title="Translation disabled">
         <Cpu size={13} />
-        <span>Ceviri kapali</span>
+        <span>Translation disabled</span>
       </div>
     );
   }
   return (
-    <div className="modelIndicator" title={`${model} modeli kullaniliyor`}>
+    <div className="modelIndicator" title={`Using ${model}`}>
       <Cpu size={13} />
       <span>{model}</span>
     </div>
@@ -2525,7 +2525,7 @@ function JobError({ error }) {
     <div className="jobError" role="alert">
       <p>{summary}</p>
       <details>
-        <summary>Teknik detay</summary>
+        <summary>Technical details</summary>
         <pre>{String(error)}</pre>
       </details>
     </div>
@@ -2537,7 +2537,7 @@ const progressStages = [
   ["audio", "Audio", AudioWaveform],
   ["chunk", "Chunk", Blocks],
   ["transcription", "Transcript", FileText],
-  ["translation", "Ceviri", Languages],
+  ["translation", "Translation", Languages],
   ["subtitle", "SRT", FileType],
   ["render", "Render", Clapperboard],
   ["edit", "Edit", Scissors]
@@ -2552,7 +2552,7 @@ function markLocalRenderProgress(job) {
     ...progress.stages.render,
     percent: 0,
     state: "running",
-    detail: "Render basladi"
+    detail: "Render started"
   };
   progress.current_stage = "render";
   return {
@@ -2573,10 +2573,10 @@ function Progress({ job, uploadProgress }) {
       {montage ? (
         <div className={`progressStage montage ${montage.state || "pending"} ${montage.state === "running" ? "active" : ""}`}>
           <div className="progressStageHeader">
-            <strong><Clapperboard size={15} />Montaj</strong>
+            <strong><Clapperboard size={15} />Montage</strong>
             <small>{montage.detail || `${clampPercent(montage.percent)}%`}</small>
           </div>
-          <div className="progressBar" aria-label={`Montaj ${clampPercent(montage.percent)}%`}>
+          <div className="progressBar" aria-label={`Montage ${clampPercent(montage.percent)}%`}>
             <span style={{ width: `${clampPercent(montage.percent)}%` }} />
           </div>
         </div>
@@ -2665,7 +2665,7 @@ function buildProgressFromJob(job, uploadProgress = null) {
         percent = 35;
         state = "running";
       }
-      return [stage, { label, percent, detail: running ? "Calisiyor" : `${percent}%`, state }];
+      return [stage, { label, percent, detail: running ? "Working" : `${percent}%`, state }];
     })
   );
   if (uploadProgress !== null) {
@@ -2678,7 +2678,7 @@ function buildProgressFromJob(job, uploadProgress = null) {
   }
   if (status === "failed") {
     const failedStage = Object.entries(stages).find(([, item]) => item.state === "running")?.[0] || "upload";
-    stages[failedStage] = { ...stages[failedStage], state: "failed", detail: "Hata" };
+    stages[failedStage] = { ...stages[failedStage], state: "failed", detail: "Error" };
   }
   return { current_stage: runningStatus[status] || (uploadProgress !== null ? "upload" : null), stages };
 }
@@ -2693,7 +2693,7 @@ function clampPercent(value) {
 
 function Outputs({ job, apiBaseUrl }) {
   if (!job) {
-    return <div className="emptyState">Proje secilmedi</div>;
+    return <div className="emptyState">No project selected</div>;
   }
   const files = job.files || {};
   const links = [];
@@ -2724,10 +2724,10 @@ function Outputs({ job, apiBaseUrl }) {
     links.push([`${getLanguageLabel(lang)} edited MP4`, "edited_video", lang]);
   }
   for (const lang of Object.keys(files.separated_videos || {})) {
-    links.push([`${getLanguageLabel(lang)} sessiz video MP4`, "separated_video", lang]);
+    links.push([`${getLanguageLabel(lang)} silent video MP4`, "separated_video", lang]);
   }
   for (const lang of Object.keys(files.separated_audios || {})) {
-    links.push([`${getLanguageLabel(lang)} ayri ses M4A`, "separated_audio", lang]);
+    links.push([`${getLanguageLabel(lang)} separated audio M4A`, "separated_audio", lang]);
   }
 
   return (
@@ -2747,7 +2747,7 @@ function Outputs({ job, apiBaseUrl }) {
           <span>{label}</span>
         </a>
       ))}
-      {!links.length ? <div className="emptyState">Cikti bekleniyor</div> : null}
+      {!links.length ? <div className="emptyState">Waiting for output</div> : null}
     </div>
   );
 }
@@ -2756,7 +2756,7 @@ function getRenderSettingsLabel(job) {
   const settings = job?.extra?.render_settings || {};
   const entries = Object.entries(settings);
   if (!entries.length) {
-    return "Son render bilgisi yok";
+    return "No recent render information";
   }
   return entries
     .map(([lang, value]) => {
@@ -2770,7 +2770,7 @@ function getRenderSettingsLabel(job) {
 
 function getPreviewText(editor) {
   const segmentText = editor?.segments?.find((segment) => segment.text?.trim())?.text?.trim();
-  return segmentText || "Bu altyazi secilen stile gore gorunur";
+  return segmentText || "These subtitles appear using the selected style";
 }
 
 function computeContainRect(frameRect, mediaSize) {
@@ -2856,7 +2856,7 @@ function SubtitlePreview({ style, sampleText, thumbnailUrl, videoUrl, segments }
     ? activeSegment.text
     : isVideoPlaying
       ? ""
-      : (sampleText || "Bu altyazi secilen stile gore videoda boyle gorunur"));
+      : (sampleText || "These subtitles appear in the video using the selected style"));
 
   const bgStyle = thumbnailUrl && !videoUrl
     ? { backgroundImage: `url(${thumbnailUrl})`, backgroundSize: "cover", backgroundPosition: "center" }
@@ -3017,7 +3017,7 @@ function SubtitlePreview({ style, sampleText, thumbnailUrl, videoUrl, segments }
 
   return (
     <>
-      <div className="subtitlePreview" aria-label="Altyazi onizleme">
+      <div className="subtitlePreview" aria-label="Subtitle preview">
         <div
           ref={containerRef}
           className="subtitlePreviewFrame"
@@ -3025,7 +3025,7 @@ function SubtitlePreview({ style, sampleText, thumbnailUrl, videoUrl, segments }
           tabIndex={videoUrl ? undefined : 0}
           onClick={videoUrl ? undefined : openPreview}
           onKeyDown={videoUrl ? undefined : handlePreviewKeyDown}
-          aria-label={videoUrl ? undefined : "Altyazi onizlemeyi buyut"}
+          aria-label={videoUrl ? undefined : "Enlarge subtitle preview"}
           style={bgStyle}
         >
           {videoUrl ? (
@@ -3052,7 +3052,7 @@ function SubtitlePreview({ style, sampleText, thumbnailUrl, videoUrl, segments }
             {sampleOrDefault}
           </div>
           {videoUrl && (
-            <button className="customFullscreenButton" onClick={handleFullscreenToggle} title="Tam Ekran" type="button">
+            <button className="customFullscreenButton" onClick={handleFullscreenToggle} title="Full screen" type="button">
               <Maximize size={16} />
             </button>
           )}
@@ -3061,8 +3061,8 @@ function SubtitlePreview({ style, sampleText, thumbnailUrl, videoUrl, segments }
       {previewExpanded && !videoUrl ? (
         <div className="subtitlePreviewOverlay" role="dialog" aria-modal="true" onClick={handleOverlayClick}>
           <div className="subtitlePreviewModal">
-            <button className="subtitlePreviewClose" type="button" onClick={closePreview} aria-label="Onizlemeyi kapat">
-              Kapat
+            <button className="subtitlePreviewClose" type="button" onClick={closePreview} aria-label="Close preview">
+              Close
             </button>
             <div ref={largeContainerRef} className="subtitlePreviewFrame subtitlePreviewFrameLarge" style={bgStyle}>
               {!thumbnailUrl && <div className="subtitlePreviewNoise" />}
@@ -3091,7 +3091,7 @@ function SubtitleStyleControls({ style, onChange }) {
     <div className="subtitleStylePanel">
       <div className="styleControlsGrid">
         <label>
-          Altyazi stili
+          Subtitle style
           <select
             value={selectedPreset.value}
             onChange={(event) => {
@@ -3109,7 +3109,7 @@ function SubtitleStyleControls({ style, onChange }) {
           </select>
         </label>
         <label>
-          X konum
+          X position
           <input
             type="range"
             min="0"
@@ -3119,7 +3119,7 @@ function SubtitleStyleControls({ style, onChange }) {
           />
         </label>
         <label>
-          Y konum
+          Y position
           <input
             type="range"
             min="0"
@@ -3129,7 +3129,7 @@ function SubtitleStyleControls({ style, onChange }) {
           />
         </label>
         <label>
-          Boyut
+          Size
           <input
             type="number"
             min="18"
@@ -3139,15 +3139,15 @@ function SubtitleStyleControls({ style, onChange }) {
           />
         </label>
         <label>
-          Yazi
+          Text
           <input type="color" value={style.text_color} onChange={(event) => updateField("text_color", event.target.value)} />
         </label>
         <label>
-          Cizgi
+          Outline
           <input type="color" value={style.outline_color} onChange={(event) => updateField("outline_color", event.target.value)} />
         </label>
         <label>
-          Arka plan
+          Background
           <input type="color" value={style.box_color} onChange={(event) => updateField("box_color", event.target.value)} />
         </label>
         <label className="styleToggle">
@@ -3156,10 +3156,10 @@ function SubtitleStyleControls({ style, onChange }) {
             checked={style.box_enabled}
             onChange={(event) => updateField("box_enabled", event.target.checked)}
           />
-          Bant
+          Band
         </label>
         <label>
-          Kutu opaklığı
+          Box opacity
           <div className="rangeWithValue">
             <input
               type="range"

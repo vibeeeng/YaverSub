@@ -5,7 +5,10 @@ from app.jobs.store import ACTIVE_DELETE_STATUSES, JobStore
 from app.models import JobMetadata, JobStatus
 
 
-INTERRUPTED_JOB_MESSAGE = "Uygulama kapanmis veya is yarida kalmis. Devam et checkpoint'ten surer."
+INTERRUPTED_JOB_MESSAGE = (
+    "The application closed or the job was interrupted. "
+    "Resume continues from the checkpoint."
+)
 
 
 def interrupt_active_job(store: JobStore, metadata: JobMetadata, message: str = INTERRUPTED_JOB_MESSAGE) -> JobMetadata:

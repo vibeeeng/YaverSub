@@ -145,7 +145,7 @@ def test_probe_media_maps_process_failure_to_client_safe_error(tmp_path, monkeyp
         ),
     )
 
-    with pytest.raises(MontageValidationError, match="okunamadi"):
+    with pytest.raises(MontageValidationError, match="Video metadata could not be read"):
         probe_media(tmp_path / "source.mp4")
 
 
@@ -157,7 +157,7 @@ def test_probe_media_maps_missing_ffprobe_to_client_safe_error(
         lambda: (_ for _ in ()).throw(FFmpegError("private resolver detail")),
     )
 
-    with pytest.raises(MontageValidationError, match="okunamadi"):
+    with pytest.raises(MontageValidationError, match="Video metadata could not be read"):
         probe_media(tmp_path / "source.mp4")
 
 

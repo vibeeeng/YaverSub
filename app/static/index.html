@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1499,52 +1499,52 @@
         </div>
         <div>
           <h1>YaverSub</h1>
-          <p>Video yukle, job durumunu izle, ciktilari indir.</p>
+          <p>Upload a video, track job status, and download outputs.</p>
         </div>
       </div>
-      <div class="health-group" aria-label="Sistem durumu">
-        <div class="pill model-indicator"><span class="dot ok"></span><span id="selectedModelIndicator">qwen/qwen3-32b modeli kullaniliyor</span></div>
-        <div class="pill"><span id="healthDot" class="dot"></span><span id="healthText">API kontrol ediliyor</span></div>
-        <div class="pill"><span id="ffmpegDot" class="dot"></span><span id="ffmpegText">ffmpeg kontrol ediliyor</span></div>
+      <div class="health-group" aria-label="System status">
+        <div class="pill model-indicator"><span class="dot ok"></span><span id="selectedModelIndicator">Using qwen/qwen3-32b</span></div>
+        <div class="pill"><span id="healthDot" class="dot"></span><span id="healthText">Checking API</span></div>
+        <div class="pill"><span id="ffmpegDot" class="dot"></span><span id="ffmpegText">Checking ffmpeg</span></div>
       </div>
     </header>
 
-    <section class="grid" aria-label="Subtitle job kontrol paneli">
+    <section class="grid" aria-label="Subtitle job dashboard">
       <div class="panel">
-        <h2>Yeni proje</h2>
+        <h2>New project</h2>
         <form id="uploadForm" class="form">
-          <div class="input-mode-switch" role="group" aria-label="Kaynak turu">
+          <div class="input-mode-switch" role="group" aria-label="Source type">
             <label>
               <input type="radio" name="inputMode" value="single" checked>
-              Tek Video
+              Single video
             </label>
             <label>
               <input type="radio" name="inputMode" value="montage">
-              Montajli Proje
+              Montage project
             </label>
           </div>
           <label id="singleVideoPanel" class="drop">
-            <strong>Video dosyasi</strong>
+            <strong>Video file</strong>
             <input id="videoFile" name="file" type="file" accept=".mp4,.mov,.webm,.mkv" required>
           </label>
           <div id="montagePanel" class="montage-panel" hidden>
             <div class="montage-section">
               <div class="montage-section-head">
-                <strong>Kaynak videolar</strong>
+                <strong>Source videos</strong>
                 <small id="montageAssetCount">0 / 20</small>
               </div>
               <label>
-                Video ekle
+                Add video
                 <input id="montageFiles" type="file" accept=".mp4,.mov,.webm,.mkv" multiple>
               </label>
               <div id="montageAssets" class="montage-assets">
-                <div class="empty">Henuz kaynak video eklenmedi.</div>
+                <div class="empty">No source videos have been added yet.</div>
               </div>
             </div>
             <div class="montage-section">
               <div class="montage-section-head">
-                <strong>Kesit secimi</strong>
-                <small id="montageActiveSource">Kaynak secin</small>
+                <strong>Clip selection</strong>
+                <small id="montageActiveSource">Select a source</small>
               </div>
               <video id="montagePreview" class="montage-preview" controls preload="metadata"></video>
               <div class="montage-time-fields">
@@ -1558,18 +1558,18 @@
                 </label>
               </div>
               <div class="actions">
-                <button id="montageSetIn" class="btn ghost" type="button">In = oynatici</button>
-                <button id="montageSetOut" class="btn ghost" type="button">Out = oynatici</button>
-                <button id="montageAddClip" class="btn secondary" type="button">Kesit ekle</button>
+                <button id="montageSetIn" class="btn ghost" type="button">In = player</button>
+                <button id="montageSetOut" class="btn ghost" type="button">Out = player</button>
+                <button id="montageAddClip" class="btn secondary" type="button">Add clip</button>
               </div>
             </div>
             <div class="montage-section">
               <label>
-                Cikti profili
+                Output profile
                 <select id="montageProfile" name="montageProfile">
-                  <option value="landscape_1080p30">Yatay 1920 x 1080 · 30 FPS</option>
-                  <option value="portrait_1080p30">Dikey 1080 x 1920 · 30 FPS</option>
-                  <option value="square_1080p30">Kare 1080 x 1080 · 30 FPS</option>
+                  <option value="landscape_1080p30">Landscape 1920 x 1080 · 30 FPS</option>
+                  <option value="portrait_1080p30">Portrait 1080 x 1920 · 30 FPS</option>
+                  <option value="square_1080p30">Square 1080 x 1080 · 30 FPS</option>
                 </select>
               </label>
               <div class="montage-summary">
@@ -1577,28 +1577,28 @@
                 <small id="montageSummary">0:00.000 · 0 / 30</small>
               </div>
               <ol id="montageTimeline" class="montage-timeline">
-                <li class="empty">Henuz timeline kesiti eklenmedi.</li>
+                <li class="empty">No timeline clips have been added yet.</li>
               </ol>
             </div>
             <div id="montageError" class="montage-error" role="alert" hidden></div>
           </div>
           <label>
-            Proje adi
-            <input id="projectName" name="project_name" type="text" placeholder="Bos birakilirsa video adi kullanilir">
+            Project name
+            <input id="projectName" name="project_name" type="text" placeholder="Uses the video name when left blank">
           </label>
           <div class="field">
-            <span>Kaynak dil</span>
-            <button id="sourceLanguageButton" class="select-control" type="button" aria-haspopup="dialog" aria-label="Kaynak dil">
-              <span class="placeholder">Dil sec</span>
+            <span>Source language</span>
+            <button id="sourceLanguageButton" class="select-control" type="button" aria-haspopup="dialog" aria-label="Source language">
+              <span class="placeholder">Select a language</span>
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m6 9 6 6 6-6"></path>
               </svg>
             </button>
           </div>
           <div class="field">
-            <span>Hedef diller</span>
-            <button id="targetLanguagesButton" class="select-control" type="button" aria-haspopup="dialog" aria-label="Hedef diller">
-              <span class="placeholder">Dil sec</span>
+            <span>Target languages</span>
+            <button id="targetLanguagesButton" class="select-control" type="button" aria-haspopup="dialog" aria-label="Target languages">
+              <span class="placeholder">Select languages</span>
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="m6 9 6 6 6-6"></path>
               </svg>
@@ -1608,11 +1608,11 @@
           <label>
             <span>
               <input id="translationEnabled" type="checkbox" checked>
-              Ceviri yap
+              Enable translation
             </span>
           </label>
           <label>
-            Ceviri modeli
+            Translation model
             <select id="translationModel" name="translation_model"></select>
           </label>
           <input id="subtitleUploadInput" type="file" accept=".srt" hidden>
@@ -1621,7 +1621,7 @@
               <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M12 3v12"></path><path d="m7 8 5-5 5 5"></path><path d="M5 21h14"></path>
               </svg>
-              Yukle
+              Upload
             </button>
           </div>
         </form>
@@ -1629,19 +1629,19 @@
         <div class="alert" id="message"></div>
 
         <div class="project-section">
-          <h3>Kayitli projeler</h3>
+          <h3>Saved projects</h3>
           <div class="actions project-actions">
-            <button id="refreshProjects" class="btn ghost" type="button">Yenile</button>
+            <button id="refreshProjects" class="btn ghost" type="button">Refresh</button>
           </div>
           <div id="projects" class="project-list">
-            <div class="empty">Projeler yukleniyor.</div>
+            <div class="empty">Loading projects.</div>
           </div>
         </div>
       </div>
 
       <div class="status-layout">
         <div class="panel">
-          <h2>ID ile proje ac</h2>
+          <h2>Open project by ID</h2>
           <div class="form">
             <label>
               Job ID
@@ -1652,9 +1652,9 @@
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path>
                 </svg>
-                Takip et
+                Track
               </button>
-              <button id="stopPolling" class="btn ghost" type="button">Durdur</button>
+              <button id="stopPolling" class="btn ghost" type="button">Stop</button>
             </div>
           </div>
         </div>
@@ -1662,17 +1662,17 @@
         <div class="card workflow-card">
           <div class="status-head">
             <div>
-              <div class="section-title">Durum</div>
-              <div id="jobId" class="job-id">Job secilmedi</div>
+              <div class="section-title">Status</div>
+              <div id="jobId" class="job-id">No job selected</div>
             </div>
-            <div id="statusBadge" class="status-badge">Bekliyor</div>
+            <div id="statusBadge" class="status-badge">Waiting</div>
           </div>
           <div id="montageProgress" class="montage-progress" hidden>
             <div class="montage-progress-head">
-              <strong>Montaj</strong>
+              <strong>Montage</strong>
               <span id="montageProgressDetail">0%</span>
             </div>
-            <div class="montage-progress-track" aria-label="Montaj ilerlemesi">
+            <div class="montage-progress-track" aria-label="Montage progress">
               <span id="montageProgressBar" style="width: 0%"></span>
             </div>
           </div>
@@ -1683,22 +1683,22 @@
           <div class="card metadata-card">
             <h3>Metadata</h3>
             <div id="metadata" class="meta">
-              <div class="empty">Job yuklenince gorunur.</div>
+              <div class="empty">Visible when a job is loaded.</div>
             </div>
           </div>
 
           <div class="card outputs-card">
-            <h3>Ciktilar</h3>
+            <h3>Outputs</h3>
             <div id="outputs" class="outputs">
-              <div class="empty">Hazir cikti yok.</div>
+              <div class="empty">No outputs are ready.</div>
             </div>
           </div>
 
           <div class="card preview-card">
-            <h3>Onizleme</h3>
-            <div class="subtitle-preview" aria-label="Altyazi onizleme">
-              <div id="subtitlePreviewFrame" class="subtitle-preview-frame" role="button" tabindex="0" aria-label="Altyazi onizlemeyi buyut">
-                <div id="subtitlePreviewText" class="subtitle-preview-text">Bu altyazi</div>
+            <h3>Preview</h3>
+            <div class="subtitle-preview" aria-label="Subtitle preview">
+              <div id="subtitlePreviewFrame" class="subtitle-preview-frame" role="button" tabindex="0" aria-label="Enlarge subtitle preview">
+                <div id="subtitlePreviewText" class="subtitle-preview-text">These subtitles</div>
               </div>
             </div>
           </div>
@@ -1708,57 +1708,57 @@
             <div class="render-controls">
               <label>
                 <select id="renderPreset">
-                  <option value="source">Orijinal (GPU)</option>
+                  <option value="source">Original (GPU)</option>
                   <option value="fullhd_1080p_30">1080p (GPU)</option>
                   <option value="hd_720p_30">720p (GPU)</option>
                   <option value="sd_480p_30">480p (GPU)</option>
                   <option value="cpu_quality">CPU Quality</option>
                 </select>
               </label>
-              <div id="renderPresetHint" class="empty">GPU encoder yoksa bu mod hata verir; o durumda CPU Quality secin.</div>
-              <div id="renderSettingsInfo" class="empty">Son render bilgisi yok.</div>
+              <div id="renderPresetHint" class="empty">This mode fails without a GPU encoder; select CPU Quality instead.</div>
+              <div id="renderSettingsInfo" class="empty">No recent render information.</div>
               <div class="subtitle-style-panel">
                 <div class="style-controls-grid">
                   <label>
-                    Altyazi stili
+                    Subtitle style
                     <select id="subtitleStylePreset">
-                      <option value="color_band">Renkli bant</option>
-                      <option value="classic_white">Klasik beyaz</option>
-                      <option value="black_box">Seffaf siyah bant</option>
-                      <option value="yellow_pop">Sari vurgu</option>
-                      <option value="social_large">Buyuk sosyal</option>
+                      <option value="color_band">Color band</option>
+                      <option value="classic_white">Classic white</option>
+                      <option value="black_box">Transparent black band</option>
+                      <option value="yellow_pop">Yellow highlight</option>
+                      <option value="social_large">Large social</option>
                     </select>
                   </label>
                   <label>
-                    X konum
+                    X position
                     <input id="subtitlePositionX" type="range" min="0" max="100" value="50">
                   </label>
                   <label>
-                    Y konum
+                    Y position
                     <input id="subtitlePositionY" type="range" min="0" max="100" value="88">
                   </label>
                   <label>
-                    Boyut
+                    Size
                     <input id="subtitleFontSize" type="number" min="18" max="96" value="52">
                   </label>
                   <label>
-                    Yazi
+                    Text
                     <input id="subtitleTextColor" type="color" value="#ffffff">
                   </label>
                   <label>
-                    Cizgi
+                    Outline
                     <input id="subtitleOutlineColor" type="color" value="#000000">
                   </label>
                   <label>
-                    Arka plan
+                    Background
                     <input id="subtitleBoxColor" type="color" value="#000000">
                   </label>
                   <label class="style-toggle">
                     <input id="subtitleBoxEnabled" type="checkbox" checked>
-                    Bant
+                    Band
                   </label>
                   <label>
-                    Kutu opaklığı
+                    Box opacity
                     <div class="range-with-value">
                       <input id="subtitleBoxOpacity" type="range" min="0" max="100" value="60">
                       <span id="subtitleBoxOpacityVal">60%</span>
@@ -1768,18 +1768,18 @@
               </div>
             </div>
           <div id="renders" class="render-list">
-            <div class="empty">Subtitle hazir olunca render baslatilabilir.</div>
+            <div class="empty">Rendering can start when subtitles are ready.</div>
           </div>
         </div>
 
           <div class="card render-card" id="videoEditEntryPanel" hidden>
-            <h3>Video düzenleme</h3>
+            <h3>Video editing</h3>
             <div id="videoEditEntries" class="render-list"></div>
           </div>
 
           <div class="card error-card">
-            <h3>Hata</h3>
-            <div id="errorBox" class="empty">Hata yok.</div>
+            <h3>Error</h3>
+            <div id="errorBox" class="empty">No errors.</div>
             <div id="resumeJobAction" class="actions"></div>
           </div>
         </div>
@@ -1787,7 +1787,7 @@
         <div class="card editor-card" id="subtitleEditor">
           <div>
             <h3>Subtitle Editor</h3>
-            <div id="editorStatus" class="empty">Subtitle hazir olunca segmentler duzenlenebilir.</div>
+            <div id="editorStatus" class="empty">Segments can be edited when subtitles are ready.</div>
           </div>
           <div id="editorLanguages" class="language-buttons"></div>
           <div id="editorActions" class="actions" hidden>
@@ -1796,38 +1796,38 @@
                 <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"></path>
                 <path d="M17 21v-8H7v8"></path><path d="M7 3v5h8"></path>
               </svg>
-              Kaydet
+              Save
             </button>
-            <button id="reloadEditor" class="btn ghost" type="button">Yenile</button>
+            <button id="reloadEditor" class="btn ghost" type="button">Refresh</button>
           </div>
           <div id="editorRows" class="editor-table"></div>
         </div>
 
         <div class="edit-only-view" id="editOnlyView" hidden>
           <div class="card render-card" id="editMissingPanel" hidden>
-            <div class="empty">Bu dil icin duzenlenebilir video bulunamadi.</div>
-            <button id="missingEditBack" class="btn ghost" type="button">Geri</button>
+            <div class="empty">No editable video was found for this language.</div>
+            <button id="missingEditBack" class="btn ghost" type="button">Back</button>
           </div>
           <div class="card render-card" id="videoEditPanel" hidden>
             <h3>Video Edit <span id="videoEditLang"></span></h3>
             <div class="render-controls">
               <video id="editPreviewVideo" class="edit-preview-video" controls></video>
               <div class="actions">
-                <button id="replaceEditAudio" class="btn secondary" type="button">Farkli ses</button>
-                <button id="concatEditVideos" class="btn secondary" type="button">İçe aktar</button>
-                <button id="toggleTrimEdit" class="btn secondary" type="button" aria-expanded="false">Kes</button>
-                <button id="toggleSpeedEdit" class="btn secondary" type="button" aria-expanded="false">Hız</button>
-                <button id="separateEditAudio" class="btn ghost" type="button">Ön izlemeden sesi ayır</button>
-                <a id="downloadEditVideo" class="btn ghost" href="#">Ön izlemedeki videoyu indir</a>
+                <button id="replaceEditAudio" class="btn secondary" type="button">Replace audio</button>
+                <button id="concatEditVideos" class="btn secondary" type="button">Import</button>
+                <button id="toggleTrimEdit" class="btn secondary" type="button" aria-expanded="false">Trim</button>
+                <button id="toggleSpeedEdit" class="btn secondary" type="button" aria-expanded="false">Speed</button>
+                <button id="separateEditAudio" class="btn ghost" type="button">Extract audio from preview</button>
+                <a id="downloadEditVideo" class="btn ghost" href="#">Download preview video</a>
                 <button id="resetEditVideo" class="btn ghost" type="button">Reset</button>
-                <button id="closeVideoEdit" class="btn ghost" type="button">Geri</button>
+                <button id="closeVideoEdit" class="btn ghost" type="button">Back</button>
               </div>
               <input id="editAudioFile" class="visually-hidden" type="file" accept=".mp3,.wav,.m4a,.aac,.flac,.ogg,.opus,.wma">
               <input id="concatEditFiles" class="visually-hidden" type="file" multiple accept=".mp4,.mov,.webm,.mkv">
               <div id="importedClipsPanel" class="imported-clips-panel">
                 <div class="imported-clips-header">
-                  <span>İçe aktarılan klipler</span>
-                  <button id="applyConcatEditVideos" class="btn secondary" type="button">Uygula</button>
+                  <span>Imported clips</span>
+                  <button id="applyConcatEditVideos" class="btn secondary" type="button">Apply</button>
                 </div>
                 <div id="importedClipsList" class="imported-clips-list"></div>
               </div>
@@ -1839,14 +1839,14 @@
                     <span id="editTrimEndLabel">0:00.0</span>
                   </div>
                   <div class="dual-range" id="editTrimRange">
-                    <input id="editTrimStart" type="range" min="0" max="1" step="0.1" value="0" aria-label="Kesme baslangici">
-                    <input id="editTrimEnd" type="range" min="0" max="1" step="0.1" value="1" aria-label="Kesme bitisi">
+                    <input id="editTrimStart" type="range" min="0" max="1" step="0.1" value="0" aria-label="Trim start">
+                    <input id="editTrimEnd" type="range" min="0" max="1" step="0.1" value="1" aria-label="Trim end">
                   </div>
                 </div>
-                <button id="applyTrimEditVideo" class="btn secondary" type="button">Uygula</button>
+                <button id="applyTrimEditVideo" class="btn secondary" type="button">Apply</button>
               </div>
               <div id="editSpeedControls" class="edit-transform-controls" hidden>
-                <div class="speed-presets" aria-label="Hiz">
+                <div class="speed-presets" aria-label="Speed">
                   <button class="btn ghost" type="button" data-edit-speed="0.25">0.25x</button>
                   <button class="btn ghost" type="button" data-edit-speed="0.5">0.5x</button>
                   <button class="btn ghost active-speed" type="button" data-edit-speed="1">1x</button>
@@ -1855,7 +1855,7 @@
                   <button class="btn ghost" type="button" data-edit-speed="2">2x</button>
                   <button class="btn ghost" type="button" data-edit-speed="4">4x</button>
                 </div>
-                <button id="applySpeedEditVideo" class="btn secondary" type="button">Uygula</button>
+                <button id="applySpeedEditVideo" class="btn secondary" type="button">Apply</button>
               </div>
             </div>
           </div>
@@ -1865,10 +1865,10 @@
   </main>
   <div id="subtitlePreviewOverlay" class="subtitle-preview-overlay" role="dialog" aria-modal="true" hidden>
     <div class="subtitle-preview-modal">
-      <button id="subtitlePreviewClose" class="subtitle-preview-close" type="button" aria-label="Onizlemeyi kapat">Kapat</button>
+      <button id="subtitlePreviewClose" class="subtitle-preview-close" type="button" aria-label="Close preview">Close</button>
       <div class="subtitle-preview-frame subtitle-preview-frame-large">
         <div id="subtitlePreviewGuide" class="subtitle-preview-guide"></div>
-        <div id="subtitlePreviewTextLarge" class="subtitle-preview-text subtitle-preview-text-large">Bu altyazi secilen stile gore videoda boyle gorunur</div>
+        <div id="subtitlePreviewTextLarge" class="subtitle-preview-text subtitle-preview-text-large">These subtitles appear in the video using the selected style</div>
       </div>
     </div>
   </div>
@@ -1876,38 +1876,38 @@
   <div id="languageModal" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="languageModalTitle">
       <div class="modal-head">
-        <h3 id="languageModalTitle">Dil sec</h3>
-        <button id="closeLanguageModal" class="btn ghost" type="button" aria-label="Kapat">
+        <h3 id="languageModalTitle">Select a language</h3>
+        <button id="closeLanguageModal" class="btn ghost" type="button" aria-label="Close">
           <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
           </svg>
         </button>
       </div>
-      <input id="languageSearch" type="text" placeholder="Dil ara">
+      <input id="languageSearch" type="text" placeholder="Search languages">
       <div id="languageList" class="language-list"></div>
       <div class="actions">
-        <button id="doneLanguageModal" class="btn" type="button">Tamam</button>
+        <button id="doneLanguageModal" class="btn" type="button">Done</button>
       </div>
     </div>
   </div>
 
   <script>
     const languages = [
-      { code: "tr", label: "Turkce", name: "Turkish" },
-      { code: "en", label: "Ingilizce", name: "English" },
-      { code: "de", label: "Almanca", name: "German" },
-      { code: "fr", label: "Fransizca", name: "French" },
-      { code: "es", label: "Ispanyolca", name: "Spanish" },
-      { code: "it", label: "Italyanca", name: "Italian" },
-      { code: "pt", label: "Portekizce", name: "Portuguese" },
-      { code: "nl", label: "Hollandaca", name: "Dutch" },
-      { code: "ar", label: "Arapca", name: "Arabic" },
-      { code: "ru", label: "Rusca", name: "Russian" },
-      { code: "uk", label: "Ukraynaca", name: "Ukrainian" },
-      { code: "fa", label: "Farsca", name: "Persian" },
-      { code: "ja", label: "Japonca", name: "Japanese" },
-      { code: "ko", label: "Korece", name: "Korean" },
-      { code: "zh", label: "Cince", name: "Chinese" }
+      { code: "tr", label: "Turkish", name: "Turkish" },
+      { code: "en", label: "English", name: "English" },
+      { code: "de", label: "German", name: "German" },
+      { code: "fr", label: "French", name: "French" },
+      { code: "es", label: "Spanish", name: "Spanish" },
+      { code: "it", label: "Italian", name: "Italian" },
+      { code: "pt", label: "Portuguese", name: "Portuguese" },
+      { code: "nl", label: "Dutch", name: "Dutch" },
+      { code: "ar", label: "Arabic", name: "Arabic" },
+      { code: "ru", label: "Russian", name: "Russian" },
+      { code: "uk", label: "Ukrainian", name: "Ukrainian" },
+      { code: "fa", label: "Persian", name: "Persian" },
+      { code: "ja", label: "Japanese", name: "Japanese" },
+      { code: "ko", label: "Korean", name: "Korean" },
+      { code: "zh", label: "Chinese", name: "Chinese" }
     ];
     const fallbackTranslationModels = {
       default_model: "qwen/qwen3-32b",
@@ -1927,7 +1927,7 @@
       ]
     };
     const renderPresetLabels = {
-      source: "Orijinal (GPU)",
+      source: "Original (GPU)",
       fullhd_1080p_30: "1080p (GPU)",
       hd_720p_30: "720p (GPU)",
       sd_480p_30: "480p (GPU)",
@@ -1991,11 +1991,11 @@
       }
     };
     const subtitleStyleLabels = {
-      color_band: "Renkli bant",
-      classic_white: "Klasik beyaz",
-      black_box: "Seffaf siyah bant",
-      yellow_pop: "Sari vurgu",
-      social_large: "Buyuk sosyal"
+      color_band: "Color band",
+      classic_white: "Classic white",
+      black_box: "Transparent black band",
+      yellow_pop: "Yellow highlight",
+      social_large: "Large social"
     };
     const languagesByCode = new Map(languages.map((language) => [language.code, language]));
     const supportedVideoExtensions = new Set([".mp4", ".mov", ".webm", ".mkv"]);
@@ -2012,17 +2012,17 @@
       "rendered"
     ];
     const stepLabels = {
-      created: "Olustu",
-      montage_rendering: "Montaj",
+      created: "Created",
+      montage_rendering: "Montage",
       audio_extracting: "Audio",
       chunking: "Chunk",
       transcribing: "Transcript",
-      translating: "Ceviri",
+      translating: "Translation",
       subtitle_generating: "SRT",
-      subtitle_generated: "Hazir",
+      subtitle_generated: "Ready",
       rendering: "Render",
-      rendered: "Render hazir",
-      interrupted: "Kesildi",
+      rendered: "Render ready",
+      interrupted: "Interrupted",
       failed: "Failed"
     };
     const activeStatuses = new Set([
@@ -2195,7 +2195,7 @@
       const preview = $("subtitlePreviewText");
       const previewLarge = $("subtitlePreviewTextLarge");
       const guide = $("subtitlePreviewGuide");
-      const previewText = sample || "Bu altyazi secilen stile gore videoda boyle gorunur";
+      const previewText = sample || "These subtitles appear in the video using the selected style";
       preview.textContent = previewText;
       previewLarge.textContent = previewText;
       preview.style.left = `${style.position_x}%`;
@@ -2256,23 +2256,23 @@
         sourceContent.textContent = languageLabel(state.sourceLanguage);
         sourceContent.className = "";
       } else {
-        sourceContent.textContent = "Dil sec";
+        sourceContent.textContent = "Select a language";
         sourceContent.className = "placeholder";
       }
 
       const targetContent = $("targetLanguagesButton").querySelector("span");
       if (state.targetLanguages.length) {
-        targetContent.textContent = `${state.targetLanguages.length} dil secildi`;
+        targetContent.textContent = `${state.targetLanguages.length} languages selected`;
         targetContent.className = "";
       } else {
-        targetContent.textContent = "Dil sec";
+        targetContent.textContent = "Select languages";
         targetContent.className = "placeholder";
       }
 
       $("targetLanguageChips").innerHTML = state.targetLanguages.map((code) => `
         <span class="chip">
           ${escapeHtml(languageLabel(code))}
-          <button type="button" data-remove-target="${escapeHtml(code)}" aria-label="${escapeHtml(languageLabel(code))} kaldir">x</button>
+          <button type="button" data-remove-target="${escapeHtml(code)}" aria-label="Remove ${escapeHtml(languageLabel(code))}">x</button>
         </span>
       `).join("");
     }
@@ -2290,11 +2290,11 @@
 
     function updateSelectedModelIndicator() {
       if (!$("translationEnabled").checked) {
-        $("selectedModelIndicator").textContent = "Ceviri kapali";
+        $("selectedModelIndicator").textContent = "Translation disabled";
         return;
       }
       const model = $("translationModel").value || (state.translationModels || fallbackTranslationModels).default_model;
-      $("selectedModelIndicator").textContent = `${model} modeli kullaniliyor`;
+      $("selectedModelIndicator").textContent = `Using ${model}`;
     }
 
     function updateTranslationModeControls() {
@@ -2314,7 +2314,7 @@
 
     function openLanguageModal(mode) {
       state.languageMode = mode;
-      $("languageModalTitle").textContent = mode === "source" ? "Kaynak dil sec" : "Hedef diller sec";
+      $("languageModalTitle").textContent = mode === "source" ? "Select source language" : "Select target languages";
       $("languageSearch").value = "";
       $("languageModal").hidden = false;
       renderLanguageOptions();
@@ -2341,7 +2341,7 @@
             <small>${escapeHtml(language.code)} - ${escapeHtml(language.name)}</small>
           </button>
         `;
-      }).join("") : '<div class="empty">Sonuc yok.</div>';
+      }).join("") : '<div class="empty">No results.</div>';
     }
 
     function toggleLanguageSelection(code) {
@@ -2376,29 +2376,29 @@
         const health = await requestJson("/health");
         $("healthDot").classList.remove("bad");
         $("healthDot").classList.add("ok");
-        $("healthText").textContent = "API hazir";
+        $("healthText").textContent = "API ready";
         if (health.ffmpeg_ready) {
           $("ffmpegDot").classList.remove("bad");
           $("ffmpegDot").classList.add("ok");
-          $("ffmpegText").textContent = "ffmpeg hazir";
+          $("ffmpegText").textContent = "ffmpeg ready";
         } else {
           $("ffmpegDot").classList.remove("ok");
           $("ffmpegDot").classList.add("bad");
-          $("ffmpegText").textContent = "ffmpeg bulunamadi";
+          $("ffmpegText").textContent = "ffmpeg not found";
         }
       } catch (error) {
         $("healthDot").classList.remove("ok");
         $("healthDot").classList.add("bad");
-        $("healthText").textContent = "API erisilemiyor";
+        $("healthText").textContent = "API unavailable";
         $("ffmpegDot").classList.remove("ok");
         $("ffmpegDot").classList.add("bad");
-        $("ffmpegText").textContent = "ffmpeg kontrol edilemiyor";
+        $("ffmpegText").textContent = "Unable to check ffmpeg";
       }
     }
 
     function setPolling(jobId, updateHash = true) {
       if (!jobId) {
-        showMessage("Job ID girilmedi.", "bad");
+        showMessage("No Job ID entered.", "bad");
         return;
       }
       state.jobId = jobId;
@@ -2472,12 +2472,12 @@
 
     function validateMontage() {
       const montage = state.montage;
-      if (montage.assets.length < 1 || montage.assets.length > 20) return "1-20 video secin.";
-      if (montage.clips.length < 1 || montage.clips.length > 30) return "1-30 kesit ekleyin.";
+      if (montage.assets.length < 1 || montage.assets.length > 20) return "Select 1-20 videos.";
+      if (montage.clips.length < 1 || montage.clips.length > 30) return "Add 1-30 clips.";
       if (montage.clips.some((clip) => Number(clip.outMs) - Number(clip.inMs) < 100)) {
-        return "Kesit en az 100 ms olmali.";
+        return "The clip must be at least 100 ms long.";
       }
-      if (montageTotalDuration() > 7200000) return "Toplam sure 2 saati gecemez.";
+      if (montageTotalDuration() > 7200000) return "The total duration cannot exceed 2 hours.";
       return "";
     }
 
@@ -2516,35 +2516,35 @@
       $("montageAssetCount").textContent = `${state.montage.assets.length} / 20`;
       $("montageFiles").disabled = state.uploading || state.montage.assets.length >= 20;
       const active = state.montage.assets.find((asset) => asset.id === state.montage.activeAssetId);
-      $("montageActiveSource").textContent = active ? active.file.name : "Kaynak secin";
+      $("montageActiveSource").textContent = active ? active.file.name : "Select a source";
       $("montageAssets").innerHTML = state.montage.assets.length
         ? state.montage.assets.map((asset) => `
             <div class="montage-asset ${asset.id === state.montage.activeAssetId ? "active" : ""}">
               <button type="button" data-action="select-asset" data-asset-id="${escapeHtml(asset.id)}">
                 <span>${escapeHtml(asset.file.name)}</span>
-                <small>${asset.durationMs ? montageDuration(asset.durationMs) : "Sure okunmadi"}</small>
+                <small>${asset.durationMs ? montageDuration(asset.durationMs) : "Duration unavailable"}</small>
               </button>
-              <button class="btn ghost" type="button" data-action="remove-asset" data-asset-id="${escapeHtml(asset.id)}">Kaldir</button>
+              <button class="btn ghost" type="button" data-action="remove-asset" data-asset-id="${escapeHtml(asset.id)}">Remove</button>
             </div>
           `).join("")
-        : '<div class="empty">Henuz kaynak video eklenmedi.</div>';
+        : '<div class="empty">No source videos have been added yet.</div>';
       $("montageSummary").textContent = `${montageDuration(montageTotalDuration())} · ${state.montage.clips.length} / 30`;
       $("montageTimeline").innerHTML = state.montage.clips.length
         ? state.montage.clips.map((clip, index) => {
             const source = state.montage.assets.find((asset) => asset.id === clip.assetId);
             return `
               <li class="montage-clip">
-                <strong>${escapeHtml(source ? source.file.name : "Kaynak kaldirildi")}</strong>
+                <strong>${escapeHtml(source ? source.file.name : "Source removed")}</strong>
                 <small>${clip.inMs} - ${clip.outMs} ms · ${montageDuration(clip.outMs - clip.inMs)}</small>
                 <div class="montage-clip-actions">
-                  <button class="btn ghost" type="button" data-action="move-up" data-clip-index="${index}" ${index === 0 ? "disabled" : ""}>Yukari</button>
-                  <button class="btn ghost" type="button" data-action="move-down" data-clip-index="${index}" ${index === state.montage.clips.length - 1 ? "disabled" : ""}>Asagi</button>
-                  <button class="btn ghost" type="button" data-action="remove-clip" data-clip-id="${escapeHtml(clip.id)}">Sil</button>
+                  <button class="btn ghost" type="button" data-action="move-up" data-clip-index="${index}" ${index === 0 ? "disabled" : ""}>Up</button>
+                  <button class="btn ghost" type="button" data-action="move-down" data-clip-index="${index}" ${index === state.montage.clips.length - 1 ? "disabled" : ""}>Down</button>
+                  <button class="btn ghost" type="button" data-action="remove-clip" data-clip-id="${escapeHtml(clip.id)}">Delete</button>
                 </div>
               </li>
             `;
           }).join("")
-        : '<li class="empty">Henuz timeline kesiti eklenmedi.</li>';
+        : '<li class="empty">No timeline clips have been added yet.</li>';
       $("montageProfile").value = state.montage.outputProfile;
       $("montageProfile").disabled = state.uploading;
       $("montageAddClip").disabled = !active || state.montage.clips.length >= 30;
@@ -2602,11 +2602,11 @@
         return !supportedVideoExtensions.has(extension);
       });
       if (unsupported) {
-        showMontageError("Yalniz MP4, MOV, WEBM veya MKV video ekleyin.");
+        showMontageError("Add MP4, MOV, WEBM, or MKV videos only.");
         return;
       }
       if (state.montage.assets.length + incoming.length > 20) {
-        showMontageError("Maksimum 20 video eklenebilir.");
+        showMontageError("You can add a maximum of 20 videos.");
         return;
       }
       const additions = incoming.map((file) => ({
@@ -2644,23 +2644,23 @@
       const inMs = Math.round(Number($("montageInMs").value));
       const outMs = Math.round(Number($("montageOutMs").value));
       if (!active || !Number.isFinite(inMs) || !Number.isFinite(outMs) || inMs < 0 || outMs <= inMs) {
-        showMontageError("Gecerli kaynak, In ve Out degerleri girin.");
+        showMontageError("Enter a valid source, In value, and Out value.");
         return;
       }
       if (outMs - inMs < 100) {
-        showMontageError("Kesit en az 100 ms olmali.");
+        showMontageError("The clip must be at least 100 ms long.");
         return;
       }
       if (active.durationMs && outMs > active.durationMs + 50) {
-        showMontageError("Kesit kaynak suresini asamaz.");
+        showMontageError("The clip cannot exceed the source duration.");
         return;
       }
       if (state.montage.clips.length >= 30) {
-        showMontageError("Maksimum 30 kesit eklenebilir.");
+        showMontageError("You can add a maximum of 30 clips.");
         return;
       }
       if (montageTotalDuration() + outMs - inMs > 7200000) {
-        showMontageError("Toplam sure 2 saati gecemez.");
+        showMontageError("The total duration cannot exceed 2 hours.");
         return;
       }
       state.montage = {
@@ -2703,7 +2703,7 @@
       clearMessage();
       const file = $("videoFile").files[0];
       if (state.inputMode === "single" && !file) {
-        showMessage("Video dosyasi secilmedi.", "bad");
+        showMessage("No video file selected.", "bad");
         return;
       }
       if (state.inputMode === "montage") {
@@ -2714,7 +2714,7 @@
         }
       }
       if (!state.sourceLanguage) {
-        showMessage("Kaynak dil secilmedi.", "bad");
+        showMessage("No source language selected.", "bad");
         openLanguageModal("source");
         return;
       }
@@ -2750,7 +2750,7 @@
 
     async function loadJob(jobId = $("jobLookup").value.trim()) {
       if (!jobId) {
-        showMessage("Job ID girilmedi.", "bad");
+        showMessage("No Job ID entered.", "bad");
         return;
       }
       try {
@@ -2782,29 +2782,29 @@
       state.editorLang = "";
       state.editorDocument = null;
       $("jobLookup").value = "";
-      $("jobId").textContent = "Job secilmedi";
-      $("statusBadge").textContent = "Bekliyor";
+      $("jobId").textContent = "No job selected";
+      $("statusBadge").textContent = "Waiting";
       $("statusBadge").className = "status-badge";
       $("montageProgress").hidden = true;
       renderSteps("created");
-      $("metadata").innerHTML = '<div class="empty">Job yuklenince gorunur.</div>';
-      $("outputs").innerHTML = '<div class="empty">Hazir cikti yok.</div>';
-      $("renders").innerHTML = '<div class="empty">Subtitle hazir olunca render baslatilabilir.</div>';
+      $("metadata").innerHTML = '<div class="empty">Visible when a job is loaded.</div>';
+      $("outputs").innerHTML = '<div class="empty">No outputs are ready.</div>';
+      $("renders").innerHTML = '<div class="empty">Rendering can start when subtitles are ready.</div>';
       $("videoEditEntryPanel").hidden = true;
       $("videoEditEntries").innerHTML = "";
-      $("errorBox").textContent = "Hata yok.";
+      $("errorBox").textContent = "No errors.";
       $("errorBox").className = "empty";
       $("resumeJobAction").innerHTML = "";
       $("editorLanguages").innerHTML = "";
       $("editorActions").hidden = true;
       $("editorRows").innerHTML = "";
-      $("editorStatus").textContent = "Subtitle hazir olunca segmentler duzenlenebilir.";
+      $("editorStatus").textContent = "Segments can be edited when subtitles are ready.";
       $("editorStatus").className = "empty";
     }
 
     function renderProjects(projects) {
       if (!projects.length) {
-        $("projects").innerHTML = '<div class="empty">Kayitli proje yok.</div>';
+        $("projects").innerHTML = '<div class="empty">No saved projects.</div>';
         return;
       }
       const visibleProjects = state.projectsExpanded ? projects : projects.slice(0, 3);
@@ -2819,15 +2819,15 @@
               <span>${escapeHtml(folder)} - ${escapeHtml(project.status)}</span>
             </div>
             <div class="project-row-actions">
-              <button class="btn ghost" type="button" data-project-job="${escapeHtml(project.job_id)}">Ac</button>
+              <button class="btn ghost" type="button" data-project-job="${escapeHtml(project.job_id)}">Open</button>
               <button
                 class="btn icon-danger"
                 type="button"
                 data-delete-job="${escapeHtml(project.job_id)}"
                 data-delete-name="${escapeHtml(name)}"
                 ${deleteDisabled ? "disabled" : ""}
-                title="${deleteDisabled ? "Devam eden proje silinemez" : "Sil"}"
-                aria-label="${escapeHtml(name)} projesini sil"
+                title="${deleteDisabled ? "A project in progress cannot be deleted" : "Delete"}"
+                aria-label="Delete project ${escapeHtml(name)}"
               >${iconTrash()}</button>
             </div>
           </div>
@@ -2835,14 +2835,14 @@
       }).join("");
 
       const toggleHtml = projects.length > 3
-        ? `<button class="btn ghost" type="button" id="toggleProjectsBtn" style="width: 100%; margin-top: 4px;">${state.projectsExpanded ? "Daha Az Goster" : "Tumunu Gor"}</button>`
+        ? `<button class="btn ghost" type="button" id="toggleProjectsBtn" style="width: 100%; margin-top: 4px;">${state.projectsExpanded ? "Show less" : "View all"}</button>`
         : "";
       $("projects").innerHTML = html + toggleHtml;
     }
 
     async function deleteProject(jobId, name) {
       if (!jobId) return;
-      const confirmed = window.confirm(`"${name}" projesini silmek istiyor musunuz? Bu islem geri alinamaz.`);
+      const confirmed = window.confirm(`Delete the project "${name}"? This action cannot be undone.`);
       if (!confirmed) {
         return;
       }
@@ -2877,10 +2877,10 @@
       renderOutputs(metadata);
       renderRenders(metadata);
       renderEditorShell(metadata);
-      $("errorBox").textContent = metadata.error || "Hata yok.";
+      $("errorBox").textContent = metadata.error || "No errors.";
       $("errorBox").className = metadata.error ? "" : "empty";
       $("resumeJobAction").innerHTML = canResumeJob(metadata)
-        ? `<button class="btn warn" type="button" data-resume-job="${escapeHtml(metadata.job_id)}">Devam et</button>`
+        ? `<button class="btn warn" type="button" data-resume-job="${escapeHtml(metadata.job_id)}">Resume</button>`
         : "";
     }
 
@@ -2927,14 +2927,14 @@
     function renderMetadata(metadata) {
       const target = metadata.target_languages.length ? metadata.target_languages.join(", ") : "-";
       $("metadata").innerHTML = [
-        ["Proje", metadata.project_name || "-"],
-        ["Klasor", metadata.storage_dir || metadata.project_slug || metadata.job_id],
-        ["Kaynak dil", metadata.source_lang || "-"],
-        ["Hedef diller", target],
-        ["Ceviri", metadata.translation_enabled === false ? "Kapali" : "Acik"],
-        ["Ceviri modeli", metadata.translation_enabled === false ? "-" : (metadata.translation_model || fallbackTranslationModels.default_model)],
-        ["Olusturma", metadata.created_at],
-        ["Guncelleme", metadata.updated_at]
+        ["Project", metadata.project_name || "-"],
+        ["Folder", metadata.storage_dir || metadata.project_slug || metadata.job_id],
+        ["Source language", metadata.source_lang || "-"],
+        ["Target languages", target],
+        ["Translation", metadata.translation_enabled === false ? "Disabled" : "Enabled"],
+        ["Translation model", metadata.translation_enabled === false ? "-" : (metadata.translation_model || fallbackTranslationModels.default_model)],
+        ["Created", metadata.created_at],
+        ["Updated", metadata.updated_at]
       ].map(([label, value]) => `<div class="meta-row"><span>${label}</span><span>${value}</span></div>`).join("");
     }
 
@@ -2998,12 +2998,12 @@
         links.push(outputLink(`${lang} edited MP4`, renderDownloadHref(metadata, lang, "edited_video")));
       }
       for (const lang of Object.keys(metadata.files.separated_videos || {}).sort()) {
-        links.push(outputLink(`${lang} sessiz video MP4`, `/jobs/${metadata.job_id}/download/separated_video?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(metadata.updated_at || "")}`));
+        links.push(outputLink(`${lang} silent video MP4`, `/jobs/${metadata.job_id}/download/separated_video?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(metadata.updated_at || "")}`));
       }
       for (const lang of Object.keys(metadata.files.separated_audios || {}).sort()) {
-        links.push(outputLink(`${lang} ayri ses M4A`, `/jobs/${metadata.job_id}/download/separated_audio?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(metadata.updated_at || "")}`));
+        links.push(outputLink(`${lang} separated audio M4A`, `/jobs/${metadata.job_id}/download/separated_audio?lang=${encodeURIComponent(lang)}&v=${encodeURIComponent(metadata.updated_at || "")}`));
       }
-      $("outputs").innerHTML = links.length ? links.join("") : '<div class="empty">Hazir cikti yok.</div>';
+      $("outputs").innerHTML = links.length ? links.join("") : '<div class="empty">No outputs are ready.</div>';
     }
 
     function editableLanguages(metadata) {
@@ -3029,7 +3029,7 @@
         $("editorLanguages").innerHTML = "";
         $("editorActions").hidden = true;
         $("editorRows").innerHTML = "";
-        $("editorStatus").textContent = "Subtitle hazir olunca segmentler duzenlenebilir.";
+        $("editorStatus").textContent = "Segments can be edited when subtitles are ready.";
         $("editorStatus").className = "empty";
         return;
       }
@@ -3044,7 +3044,7 @@
         return `<button class="btn ${active ? "secondary" : "ghost"}" type="button" data-edit-lang="${escapeHtml(lang)}">${escapeHtml(lang)}</button>`;
       }).join("");
       if (!state.editorLang) {
-        $("editorStatus").textContent = "Duzenlemek icin bir dil sec.";
+        $("editorStatus").textContent = "Select a language to edit.";
         $("editorStatus").className = "empty";
       }
     }
@@ -3056,7 +3056,7 @@
         const document = await requestJson(`/jobs/${state.jobId}/subtitles/${encodeURIComponent(lang)}/edit`);
         state.editorLang = lang;
         state.editorDocument = document;
-        $("editorStatus").textContent = `${lang} segmentleri yuklendi${document.edited ? " (edited)" : ""}.`;
+        $("editorStatus").textContent = `${lang} segments loaded${document.edited ? " (edited)" : ""}.`;
         $("editorStatus").className = "";
         $("editorActions").hidden = false;
         renderEditorShell(state.metadata);
@@ -3072,15 +3072,15 @@
         <div class="editor-row" data-segment-id="${segment.id}">
           <div class="editor-id">#${segment.id}</div>
           <div>
-            <div class="editor-label">Baslangic</div>
+            <div class="editor-label">Start</div>
             <input type="text" data-field="start" value="${escapeHtml(segment.start)}" inputmode="numeric" aria-label="Segment ${segment.id} start">
           </div>
           <div>
-            <div class="editor-label">Bitis</div>
+            <div class="editor-label">End</div>
             <input type="text" data-field="end" value="${escapeHtml(segment.end)}" inputmode="numeric" aria-label="Segment ${segment.id} end">
           </div>
           <div class="editor-text">
-            <div class="editor-label">Metin</div>
+            <div class="editor-label">Text</div>
             <textarea data-field="text" aria-label="Segment ${segment.id} text">${escapeHtml(segment.text)}</textarea>
           </div>
         </div>
@@ -3107,7 +3107,7 @@
         renderEditorRows(document);
         const metadata = await requestJson(`/jobs/${state.jobId}`);
         renderJob(metadata);
-        $("editorStatus").textContent = `${state.editorLang} kaydedildi.`;
+        $("editorStatus").textContent = `${state.editorLang} saved.`;
         $("editorStatus").className = "";
       } catch (error) {
         showMessage(error.message, "bad");
@@ -3126,7 +3126,7 @@
           const styleLabel = subtitleStyleLabels[value && value.style && value.style.style_preset] || (value && value.style && value.style.style_preset);
           return `${lang}: ${presetLabel}, ${encoder}${styleLabel ? `, ${styleLabel}` : ""}`;
         }).join(" | ")
-        : "Son render bilgisi yok.";
+        : "No recent render information.";
       const langs = [];
       if (metadata.files.source_subtitle || metadata.files.edited_source_subtitle) {
         langs.push("source");
@@ -3142,11 +3142,11 @@
       $("renders").innerHTML = subtitleActionLanguages.map((lang) => {
         const hasSubtitle = langs.includes(lang);
         const rendered = Boolean(metadata.files.renders && metadata.files.renders[lang]);
-        const label = rendered ? "Yeniden render" : "Render";
+        const label = rendered ? "Rerender" : "Render";
         const renderButton = hasSubtitle
           ? `<button class="btn ${rendered ? "ghost" : "warn"}" type="button" data-render-lang="${escapeHtml(lang)}">${label}</button>`
           : "";
-        const uploadLabel = hasSubtitle ? "Değiştir" : "Yükle";
+        const uploadLabel = hasSubtitle ? "Replace" : "Upload";
         return `<div class="render-item"><span>${escapeHtml(lang)}</span><div class="render-item-actions">${renderButton}<button class="btn ghost" type="button" data-upload-srt-lang="${escapeHtml(lang)}">${uploadLabel}</button></div></div>`;
       }).join("");
       renderVideoEditEntryPanel(metadata);
@@ -3163,7 +3163,7 @@
           body: data
         });
         renderJob(metadata);
-        showMessage("SRT yuklendi.", "ok");
+        showMessage("SRT uploaded.", "ok");
       } catch (error) {
         showMessage(error.message, "bad");
       } finally {
@@ -3181,9 +3181,9 @@
     }
 
     function videoEditStatusLabel(metadata, lang) {
-      if (isEditProgressRunning(metadata)) return "Edit devam ediyor";
-      if (metadata.files.edited_videos && metadata.files.edited_videos[lang]) return "Düzenlenmiş video var";
-      return "Render hazır";
+      if (isEditProgressRunning(metadata)) return "Edit in progress";
+      if (metadata.files.edited_videos && metadata.files.edited_videos[lang]) return "Edited video available";
+      return "Ready to render";
     }
 
     function renderVideoEditEntryPanel(metadata) {
@@ -3209,8 +3209,8 @@
               <span>${escapeHtml(videoEditStatusLabel(metadata, lang))}</span>
             </div>
             <div class="video-edit-entry-actions">
-              <button class="btn secondary" type="button" data-video-edit-lang="${escapeHtml(lang)}">Videoyu düzenle</button>
-              <a class="btn ghost" href="${href}">MP4 indir</a>
+              <button class="btn secondary" type="button" data-video-edit-lang="${escapeHtml(lang)}">Edit video</button>
+              <a class="btn ghost" href="${href}">Download MP4</a>
             </div>
           </div>
         `;
@@ -3280,7 +3280,7 @@
       if (!panel || !list) return;
       panel.hidden = false;
       if (!state.importedEditClips.length) {
-        list.innerHTML = '<div class="empty">İçe aktarilan klip yok.</div>';
+        list.innerHTML = '<div class="empty">No imported clips.</div>';
         return;
       }
       const activeId = activeImportId(state.metadata, state.videoEditLang);
@@ -3288,12 +3288,12 @@
         <div class="imported-clip ${clip.importId && clip.importId === activeId ? "active" : ""}" draggable="true" data-clip-id="${escapeHtml(clip.id)}">
           <div class="imported-clip-info">
             <strong>${escapeHtml(clip.name)}</strong>
-            <span>${escapeHtml(formatFileSize(clip.size))} · ${index + 1}. klip${clip.importId ? "" : " · yuklenmedi"}</span>
+            <span>${escapeHtml(formatFileSize(clip.size))} · clip ${index + 1}${clip.importId ? "" : " · not uploaded"}</span>
           </div>
           <div class="imported-clip-actions">
-            <button class="btn ghost" type="button" data-move-clip="${escapeHtml(clip.id)}" data-direction="-1" aria-label="Yukari tasi">↑</button>
-            <button class="btn ghost" type="button" data-move-clip="${escapeHtml(clip.id)}" data-direction="1" aria-label="Asagi tasi">↓</button>
-            <button class="btn ghost" type="button" data-remove-clip="${escapeHtml(clip.id)}">Kaldir</button>
+            <button class="btn ghost" type="button" data-move-clip="${escapeHtml(clip.id)}" data-direction="-1" aria-label="Move up">↑</button>
+            <button class="btn ghost" type="button" data-move-clip="${escapeHtml(clip.id)}" data-direction="1" aria-label="Move down">↓</button>
+            <button class="btn ghost" type="button" data-remove-clip="${escapeHtml(clip.id)}">Remove</button>
           </div>
         </div>
       `).join("");
@@ -3346,7 +3346,7 @@
       for (const file of selectedFiles) {
         const extension = `.${file.name.split(".").pop() || ""}`.toLowerCase();
         if (!supportedVideoExtensions.has(extension)) {
-          showMessage("Desteklenmeyen video formati.", "bad");
+          showMessage("Unsupported video format.", "bad");
           rejected = true;
           continue;
         }
@@ -3368,7 +3368,7 @@
     async function renderLanguage(lang) {
       if (!state.jobId) return;
       const label = lang === "source" ? "Source" : languageLabel(lang);
-      if (!window.confirm(`${label} dilinde render alınacak. Onaylıyor musunuz?`)) return;
+      if (!window.confirm(`Render in ${label}?`)) return;
       clearMessage();
       try {
         const metadata = await requestJson(`/jobs/${state.jobId}/render/${encodeURIComponent(lang)}`, {
@@ -3387,7 +3387,7 @@
     async function separateLanguage(lang) {
       if (!state.jobId) return;
       const label = lang === "source" ? "Source" : languageLabel(lang);
-      if (!window.confirm(`${label} ön izlemedeki videodan ses ayrıştırılacak. Onaylıyor musunuz?`)) return;
+      if (!window.confirm(`Extract audio from the ${label} preview video?`)) return;
       clearMessage();
       try {
         const metadata = await requestJson(`/jobs/${state.jobId}/separate/${encodeURIComponent(lang)}`, {
@@ -3422,7 +3422,7 @@
     }
 
     function chooseEditAudio() {
-      showMessage("Ses dosyasi secin.", "bad");
+      showMessage("Select an audio file.", "bad");
       $("editAudioFile").click();
     }
 
@@ -3430,12 +3430,12 @@
       if (!state.jobId || !state.videoEditLang) return;
       const selectedFile = file || $("editAudioFile").files[0];
       if (!selectedFile) {
-        showMessage("Ses dosyasi secin.", "bad");
+        showMessage("Select an audio file.", "bad");
         return;
       }
       const extension = `.${selectedFile.name.split(".").pop() || ""}`.toLowerCase();
       if (!supportedAudioExtensions.has(extension)) {
-        showMessage("Desteklenmeyen ses formati.", "bad");
+        showMessage("Unsupported audio format.", "bad");
         return;
       }
       const body = new FormData();
@@ -3456,14 +3456,14 @@
     }
 
     function chooseConcatVideos() {
-      showMessage("İçe aktarılacak video dosyasi secin.", "bad");
+      showMessage("Select video files to import.", "bad");
       $("concatEditFiles").click();
     }
 
     function importConcatEditVideos(selectedFiles = null) {
       const files = selectedFiles || Array.from($("concatEditFiles").files || []);
       if (!files.length) {
-        showMessage("İçe aktarılacak video dosyasi secin.", "bad");
+        showMessage("Select video files to import.", "bad");
         return;
       }
       addImportedClips(files);
@@ -3476,7 +3476,7 @@
         .filter((clip) => clip.file && clip.importId !== activeImportId(state.metadata, state.videoEditLang))
         .map((clip) => clip.file);
       if (!files.length && !state.importedEditClips.some((clip) => clip.importId && clip.importId !== activeImportId(state.metadata, state.videoEditLang))) {
-        showMessage("Uygulamak icin once video ice aktar.", "bad");
+        showMessage("Import a video before applying.", "bad");
         return;
       }
       const body = new FormData();
@@ -3540,15 +3540,15 @@
       const end = Number(state.editTrim.end || 0);
       const duration = Number(state.editTrim.duration || 0);
       if (end <= start) {
-        showMessage("Bitis baslangictan buyuk olmali.", "bad");
+        showMessage("The end time must be greater than the start time.", "bad");
         return;
       }
       const trimActive = start > 0.05 || (duration > 0 && end < duration - 0.05);
       if (!trimActive) {
-        showMessage("Tum video seciliyken kesme uygulanmaz.", "bad");
+        showMessage("No trim is applied when the whole video is selected.", "bad");
         return;
       }
-      const confirmMessage = `Secili aralik ${formatEditSeconds(start)} - ${formatEditSeconds(end)} kesilecek. Ön izlemedeki video guncellenecek. Onayliyor musunuz?`;
+      const confirmMessage = `Trim the selected range ${formatEditSeconds(start)} - ${formatEditSeconds(end)}? The preview video will be updated.`;
       if (!window.confirm(confirmMessage)) {
         return;
       }
@@ -3571,10 +3571,10 @@
       if (!state.jobId || !state.videoEditLang) return;
       const speed = Number(state.editTrim.speed || 1);
       if (speed === 1) {
-        showMessage("1x hiz zaten mevcut hizdir.", "bad");
+        showMessage("1x speed is already the current speed.", "bad");
         return;
       }
-      const confirmMessage = `${speed}x hiz uygulanacak. Ön izlemedeki video guncellenecek. Onayliyor musunuz?`;
+      const confirmMessage = `Apply ${speed}x speed? The preview video will be updated.`;
       if (!window.confirm(confirmMessage)) {
         return;
       }
@@ -3673,8 +3673,8 @@
     $("renderPreset").addEventListener("change", (event) => {
       state.renderPreset = event.target.value;
       $("renderPresetHint").textContent = state.renderPreset === "source"
-        ? "GPU encoder yoksa bu mod hata verir; o durumda CPU Quality secin."
-        : "CPU Quality libx264 kullanir; GPU encoder gerektirmez.";
+        ? "This mode fails without a GPU encoder; select CPU Quality instead."
+        : "CPU Quality uses libx264 and does not require a GPU encoder.";
     });
     $("subtitleStylePreset").addEventListener("change", (event) => {
       const preset = subtitleStylePresets[event.target.value];
